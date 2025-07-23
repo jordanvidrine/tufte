@@ -1,0 +1,66 @@
+:root {
+  // --color-1: hsl(161deg, 76%, 92%);
+
+  --color-1: #f7fcf2;
+  --base: oklch(from var(--color-1) l c h);
+  --step: 0.15;
+
+  /* Derived darker colors */
+  --color-2: oklch(from var(--base) calc(l - var(--step) * 0.25) c h);
+  --color-3: oklch(from var(--color-2) calc(l - var(--step) * 0.55) c h);
+  --color-4: oklch(from var(--color-3) calc(l - var(--step)) c h);
+  --color-5: oklch(from var(--color-4) calc(l - var(--step)) c h);
+  /* stylelint-disable-next-line hue-degree-notation */
+  --color-6: oklch(from var(--color-5) 0.35 c h);
+
+  /* accent colors */
+  --accent-color-1: #677559;
+  --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.25) c h);
+  --accent-color-lighter: oklch(from var(--accent-color-1) calc(l * 1.5) c h);
+  --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.75) c h);
+  --accent-color-darker: oklch(from var(--accent-color-1) calc(l * 0.5) c h);
+
+  /* Overwrite color mapping */
+  --header_primary: var(--color-6);
+  --header_background: var(--color-1);
+  --primary-very-low: var(--color-6);
+  --primary-low: var(--color-6);
+  --header_primary-low: var(--color-6);
+  --primary-low-mid: var(--color-6);
+  --header_primary-low-mid: var(--color-6);
+  --primary-medium: var(--color-6);
+  --primary-med-or-secondary-high: var(--color-6);
+  --primary-med-or-secondary-med: var(--color-6);
+  --header_primary-medium: var(--color-6);
+  --hljs-bg: var(--color-2);
+  --primary-high-or-secondary-low: var(--color-6);
+  --primary-high: var(--color-6);
+  --header_primary-high: var(--color-6);
+  --primary-very-high: var(--color-6);
+  --header_primary-very-high: var(--color-6);
+  --blend-primary-secondary-5: var(--color-2);
+  --d-hover: var(--color-3);
+  --mention-background-color: var(--color-4);
+  --link-color: rgb(196, 101, 0);
+  --primary-50: var(--color-6);
+  --primary-100: var(--color-6);
+  --primary-200: var(--color-6);
+  --primary-300: var(--color-6);
+  --primary-400: var(--color-6);
+  --primary-500: var(--color-6);
+  --primary-600: var(--color-6);
+  --primary-700: var(--color-6);
+  --primary-800: var(--color-6);
+  --primary-900: var(--color-6);
+  --primary: var(--color-6); /* Black */
+  --secondary: var(--color-1); /* White */
+  --secondary-rgb: var(--color-1);
+  --tertiary: var(--accent-color-1); /* Blue */
+  --tertiary-hover: var(--accent-color-darker);
+  --tertiary-medium: var(--accent-color-light);
+  --tertiary-med-or-tertiary: var(--accent-color-light);
+  --tertiary-med-or-tertiary-low: var(--accent-color-lighter);
+  --tertiary-very-low: var(--accent-color-lighter);
+  --tertiary-low: var(--accent-color-lighter);
+  --tertiary-25: var(--accent-color-lightest);
+}
