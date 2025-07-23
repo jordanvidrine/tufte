@@ -30,6 +30,7 @@
   --title-color: var(--color-6);
   --title-color--read: var(--color-6);
   --d-table-border-top-height: 1px;
+  --topic-list-item-background-color--visited: var(--color-2);
   --d-topic-list-avatar-size: 20px;
   --topic-title-font-weight: 700;
   --topic-title-font-weight--visited: 400;
@@ -69,7 +70,7 @@
   --d-tag-horizontal-padding: var(--space-2);
   --d-tag-border-radius: 4px;
   --d-tag-font-weight: 500;
-  --d-tag-background-color: var(--color-2);
+  --d-tag-background-color: rgb(0, 0, 0, 0.1);
   --tag-text-color: var(--color-6);
 
   /* misc */

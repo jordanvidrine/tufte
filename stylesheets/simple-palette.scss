@@ -1,7 +1,7 @@
 :root {
   // --color-1: hsl(161deg, 76%, 92%);
 
-  --color-1: #f7fcf2;
+  --color-1: #e6e6e6;
   --base: oklch(from var(--color-1) l c h);
   --step: 0.15;
 
@@ -14,7 +14,7 @@
   --color-6: oklch(from var(--color-5) 0.35 c h);
 
   /* accent colors */
-  --accent-color-1: #677559;
+  --accent-color-1: #717171;
   --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.25) c h);
   --accent-color-lighter: oklch(from var(--accent-color-1) calc(l * 1.5) c h);
   --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.75) c h);
