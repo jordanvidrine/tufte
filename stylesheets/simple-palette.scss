@@ -1,7 +1,5 @@
 :root {
-  // --color-1: hsl(161deg, 76%, 92%);
-
-  --color-1: #e6e6e6;
+  --color-1: #e2e6ec;
   --base: oklch(from var(--color-1) l c h);
   --step: 0.15;
 
@@ -14,7 +12,9 @@
   --color-6: oklch(from var(--color-5) 0.35 c h);
 
   /* accent colors */
-  --accent-color-1: #717171;
+  --accent-color-1: #0867f6;
+
+  // --accent-color-1: oklch(from var(--color-1));
   --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.25) c h);
   --accent-color-lighter: oklch(from var(--accent-color-1) calc(l * 1.5) c h);
   --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.75) c h);
@@ -23,11 +23,11 @@
   /* Overwrite color mapping */
   --header_primary: var(--color-6);
   --header_background: var(--color-1);
-  --primary-very-low: var(--color-6);
+  --primary-very-low: var(--color-2);
   --primary-low: var(--color-6);
   --header_primary-low: var(--color-6);
   --primary-low-mid: var(--color-6);
-  --header_primary-low-mid: var(--color-6);
+  --header_primary-low-mid: var(--color-4);
   --primary-medium: var(--color-6);
   --primary-med-or-secondary-high: var(--color-6);
   --primary-med-or-secondary-med: var(--color-6);
@@ -63,4 +63,83 @@
   --tertiary-very-low: var(--accent-color-lighter);
   --tertiary-low: var(--accent-color-lighter);
   --tertiary-25: var(--accent-color-lightest);
+  --d-unread-notification-background: var(--d-sidebar-active-background);
+
+  // sidebar
+  --d-sidebar-background: var(--color-1);
+  --d-sidebar-admin-background: var(--color-1);
+  --d-sidebar-link-color: var(--color-6);
+  --d-sidebar-link-icon-color: var(--color-6);
+  --d-sidebar-header-color: var(--color-6);
+  --d-sidebar-header-icon-color: var(--color-6);
+  --d-sidebar-footer-fade: transparent;
+  --d-sidebar-active-background: rgb(0, 0, 0, 0.06125);
+  --d-sidebar-highlight-background: rgb(0, 0, 0, 0.06125);
+  --d-sidebar-highlight-color: var(--color-6);
+  --d-sidebar-border-color: var(--content-border-color);
+  --d-sidebar-section-border-color: transparent;
+
+  // topic list
+  --d-topic-list-header-text-color: var(--color-6);
+  --title-color: var(--color-6);
+  --title-color--read: var(--color-6);
+  --topic-list-item-background-color--visited: var(--color-2);
+
+  // nav
+  --d-nav-bg-color--active: var(--color-6);
+  --d-nav-bg-color--hover: var(--d-hover);
+  --d-nav-color--active: var(--color-1);
+  --d-nav-color--hover: var(--color-6);
+
+  // categories
+  --d-category-box-background-color: var(--color-2);
+  --category-badge-title-color: var(--color-6);
+  --category-boxes-description-text-color: var(--color-6);
+
+  // tags
+  --d-tag-background-color: rgb(0, 0, 0, 0.1);
+  --tag-text-color: var(--color-6);
+
+  // misc
+  --onebox-shadow-color: var(--color-2);
+  --onebox-border-color: var(--content-border-color);
+  --d-border-radius: 4px;
+  --content-border-color: var(--color-3);
+  --topic-timeline-border-color: var(--color-6);
+  --d-input-focused-color: var(--color-6);
+  --d-button-default-text-color: var(--color-6);
+  --d-button-default-icon-color: var(--color-6);
+  --d-button-default-bg-color: transparent;
+  --d-button-default-bg-color--hover: var(--d-hover);
+  --d-button-default-text-color--hover: var(--color-6);
+  --d-button-default-icon-color--hover: var(---color-6);
+  --d-post-control-background--hover: var(--d-hover);
+  --d-post-control-create-icon-color: var(--color-6);
+  --d-button-primary-bg-color: var(--color-6);
+  --badge-card-background-color: var(--color-2);
+
+  /* chat */
+  --d-chat-input-border-color: var(--content-border-color);
+  --d-chat-input-focused-shadow: 0 0 1px 0 var(--tertiary);
+}
+
+.navigation-container {
+  #create-topic {
+    --d-button-default-text-color: var(--color-1);
+    --d-button-default-text-color--hover: var(--color-1);
+    --d-button-default-icon-color: var(--color-1);
+    --d-button-default-bg-color: var(--color-6);
+    --d-button-default-bg-color--hover: var(--color-5);
+  }
+}
+
+// hide tag comma
+.discourse-tags__tag-separator {
+  --tag-text-color: transparent;
+}
+
+.topic-list .main-link a.title:hover,
+.topic-list .topic-list-item.visited .main-link a.title:hover {
+  --link-color: rgb(8, 123, 223);
+  color: var(--link-color);
 }

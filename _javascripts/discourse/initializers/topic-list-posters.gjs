@@ -5,7 +5,7 @@ const MainTitleColumn = <template>
   <td class="new-main-title-data topic-list-data">
     <NewMainTitle
       @topic={{@topic}}
-      @style="--d-topic-list-data-padding-x: 0; --d-topic-list-data-padding-y: 0; --space-1: 0; display: flex; flex-direction: column; gap: var(--space-2)"
+      @style="--d-topic-list-data-padding-h: 0; --d-topic-list-data-padding-v: 0; --space-1: 0; display: flex; flex-direction: column; gap: var(--space-2)"
     />
   </td>
 </template>;
