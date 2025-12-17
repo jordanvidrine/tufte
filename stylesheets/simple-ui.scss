@@ -1,6 +1,6 @@
 :root {
   --d-max-width: unset;
-  --d-main-content-gap: 0;
+  --d-main-content-gap: var(--space-4);
 
   /* sidebar edits */
 
@@ -70,25 +70,6 @@
   --d-topic-list-data-padding-inline-start: 0;
 }
 
-// .category-boxes .category-box-inner,
-// .category-boxes-with-topics .category-box-inner {
-//   border-color: var(--color-6);
-// }
-
-// // reverse text & caret location
-// .sidebar-section-wrapper
-//   .sidebar-section-header.sidebar-section-header-collapsable {
-//   flex-direction: row-reverse;
-//   letter-spacing: unset;
-//   justify-content: flex-end;
-//   font-size: 11px;
-
-//   --d-sidebar-section-link-prefix-width: 1rem;
-// }
-
-// .category-boxes h3 {
-//   --category-badge-size: var(--space-4);
-// }
 .topic-list .num.topic-list-data a {
   padding: 0;
   font-weight: normal;
@@ -96,27 +77,18 @@
   margin-bottom: auto;
 }
 
-// .topic-list-item .num {
-//   text-align: center;
-//   vertical-align: baseline;
-// }
+.navigation-topics,
+.navigation-categories,
+.navigation-category {
+  --d-main-content-gap: 0;
+}
 
-// .topic-list .topic-list-data.posters {
-//   --space-1: 0.25rem;
-//   height: unset;
-//   display: flex;
-//   gap: var(--space-1);
-// }
+#category-events-calendar,
+.footer-message {
+  padding-inline: var(--space-4);
+}
 
-// .topic-list .posters > a {
-//   float: unset;
-//   margin-right: unset;
-// }
-
-// .topic-list tr.selected td.main-link {
-//   box-shadow: none;
-// }
-
-// .more-topics__container .topics {
-//   margin: 0 calc(var(--space-4) * -1);
-// }
+.badge-notification {
+  padding: 0.2em 0.4em 0.18em 0.4em;
+  font-size: var(--font-down-3);
+}

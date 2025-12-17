@@ -1,5 +1,5 @@
 :root {
-  --color-1: #e2e6ec;
+  --color-1: #fff;
   --base: oklch(from var(--color-1) l c h);
   --step: 0.15;
 
@@ -12,11 +12,13 @@
   --color-6: oklch(from var(--color-5) 0.35 c h);
 
   /* accent colors */
-  --accent-color-1: #0867f6;
+  --accent-color-1: #3f88c4;
 
   // --accent-color-1: oklch(from var(--color-1));
   --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.25) c h);
-  --accent-color-lighter: oklch(from var(--accent-color-1) calc(l * 1.5) c h);
+  --accent-color-lighter: oklch(
+    from var(--accent-color-1) calc(l * 1.5) calc(c * 0.5) h
+  );
   --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.75) c h);
   --accent-color-darker: oklch(from var(--accent-color-1) calc(l * 0.5) c h);
 
@@ -24,7 +26,7 @@
   --header_primary: var(--color-6);
   --header_background: var(--color-1);
   --primary-very-low: var(--color-2);
-  --primary-low: var(--color-6);
+  --primary-low: var(--color-3);
   --header_primary-low: var(--color-6);
   --primary-low-mid: var(--color-6);
   --header_primary-low-mid: var(--color-4);
@@ -41,16 +43,16 @@
   --blend-primary-secondary-5: var(--color-2);
   --d-hover: var(--color-3);
   --mention-background-color: var(--color-4);
-  --link-color: rgb(196, 101, 0);
-  --primary-50: var(--color-6);
-  --primary-100: var(--color-6);
-  --primary-200: var(--color-6);
-  --primary-300: var(--color-6);
-  --primary-400: var(--color-6);
-  --primary-500: var(--color-6);
-  --primary-600: var(--color-6);
-  --primary-700: var(--color-6);
-  --primary-800: var(--color-6);
+  --link-color: var(--accent-color-1);
+  --primary-50: var(--color-1);
+  --primary-100: var(--color-1);
+  --primary-200: var(--color-2);
+  --primary-300: var(--color-2);
+  --primary-400: var(--color-3);
+  --primary-500: var(--color-3);
+  --primary-600: var(--color-4);
+  --primary-700: var(--color-4);
+  --primary-800: var(--color-5);
   --primary-900: var(--color-6);
   --primary: var(--color-6); /* Black */
   --secondary: var(--color-1); /* White */
@@ -106,10 +108,10 @@
   --d-border-radius: 4px;
   --content-border-color: var(--color-3);
   --topic-timeline-border-color: var(--color-6);
-  --d-input-focused-color: var(--color-6);
+  --d-input-focused-color: var(--color-4);
   --d-button-default-text-color: var(--color-6);
   --d-button-default-icon-color: var(--color-6);
-  --d-button-default-bg-color: transparent;
+  --d-button-default-bg-color: var(--color-3);
   --d-button-default-bg-color--hover: var(--d-hover);
   --d-button-default-text-color--hover: var(--color-6);
   --d-button-default-icon-color--hover: var(---color-6);
@@ -117,6 +119,7 @@
   --d-post-control-create-icon-color: var(--color-6);
   --d-button-primary-bg-color: var(--color-6);
   --badge-card-background-color: var(--color-2);
+  --topic-timeline-handle-color: var(--color-6);
 
   /* chat */
   --d-chat-input-border-color: var(--content-border-color);
@@ -140,6 +143,5 @@
 
 .topic-list .main-link a.title:hover,
 .topic-list .topic-list-item.visited .main-link a.title:hover {
-  --link-color: rgb(8, 123, 223);
   color: var(--link-color);
 }
