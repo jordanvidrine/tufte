@@ -92,3 +92,18 @@
   padding: 0.2em 0.4em 0.18em 0.4em;
   font-size: var(--font-down-3);
 }
+
+.d-header-icons .d-icon,
+.header-sidebar-toggle button .d-icon {
+  font-size: 1.5em;
+}
+
+.d-header-icons .icon img.avatar {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.d-header-icons .icon {
+  height: 2em;
+  width: 2em;
+}
