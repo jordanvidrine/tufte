@@ -1,18 +1,3 @@
 // // Theme's SCSS
 @import "simple-palette";
 @import "simple-ui";
-
-:root {
-  --x-shadow-offset: 3px;
-  --y-shadow-offset: 3px;
-  --blur-shadow: 0px;
-  --spread-shadow: 0px;
-  --d-shadow-color: #72ada588;
-  --d-popover-box-shadow: var(--d-box-shadow);
-  --shadow-dropdown: var(--d-box-shadow);
-}
-
-#navigation-bar {
-  --d-nav-border: 1px solid var(--input-border-color);
-  --d-nav-underline-height: 0;
-}
