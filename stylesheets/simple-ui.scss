@@ -1,5 +1,5 @@
 :root {
-  --d-max-width: unset;
+  --d-max-width: 100vw;
   --d-main-content-gap: var(--space-4);
 
   /* sidebar edits */
@@ -89,24 +89,14 @@
   padding-inline: var(--space-4);
 }
 
-.badge-notification {
+.topic-post-badges .badge-notification {
   padding: 0.2em 0.4em 0.18em 0.4em;
   font-size: var(--font-down-3);
 }
 
-.d-header-icons .d-icon,
-.header-sidebar-toggle button .d-icon {
-  font-size: 1.5em;
-}
-
-.d-header-icons .icon img.avatar {
-  width: 1.5em;
-  height: 1.5em;
-}
-
-.d-header-icons .icon {
-  height: 2em;
-  width: 2em;
+.d-header-icons,
+.header-sidebar-toggle {
+  transform: scale(0.9);
 }
 
 #navigation-bar {
@@ -114,6 +104,48 @@
   --d-nav-underline-height: 0;
 }
 
-.btn-small {
-  font-size: var(--font-down-2);
+.btn {
+  font-size: var(--font-down-1);
+}
+
+#main-outlet > .regular {
+  width: calc(80ch + var(--space-4) + 120px);
+  margin: 0 auto;
+}
+
+.container.posts {
+  gap: var(--space-4);
+  grid-template-columns: 80ch auto;
+}
+
+.extra-info-wrapper .extra-info {
+  width: calc(80ch - 100px);
+  margin: 0 auto;
+}
+
+.grippie {
+  --tertiary: var(--color-1);
+  padding: var(--space-2) 0;
+
+  &::before {
+    height: var(--space-1);
+    width: 3em;
+    background-color: var(--color-4);
+    border-radius: 3px;
+    border: none;
+    transition: background-color 0.15s ease;
+  }
+
+  &:hover::before {
+    background-color: var(--color-6);
+  }
+}
+
+#reply-control .reply-area {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+#reply-control {
+  box-shadow: var(--shadow-dropdown);
+  border: 1px solid var(--content-border-color);
 }
