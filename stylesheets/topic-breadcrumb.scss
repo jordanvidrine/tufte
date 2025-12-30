@@ -1,0 +1,191 @@
+// Hide the default topic title when our breadcrumb is present
+#topic-title {
+  display: none;
+}
+
+// Topic Breadcrumb Bar
+// Block: .topic-breadcrumb
+.topic-breadcrumb {
+  position: sticky;
+
+  // Subtract own height since --header-offset includes breadcrumb height
+  top: calc(var(--header-offset, 60px) - var(--breadcrumb-height, 0px));
+  z-index: 100;
+  background: var(--secondary);
+  border-bottom: 1px solid var(--primary-low);
+  padding: var(--space-3) 0;
+  margin: 0 0 var(--space-4);
+  box-shadow: var(--header-shadow);
+
+  &.is-editing {
+    padding: var(--space-4) 0;
+  }
+
+  &__container {
+    max-width: var(--d-max-width);
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+    display: flex;
+    align-items: center;
+  }
+
+  &__path {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    font-size: var(--font-0);
+    line-height: 1.4;
+  }
+
+  &__separator {
+    color: var(--primary-medium);
+    margin: 0 var(--space-1);
+    font-weight: 300;
+  }
+
+  &__segment {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    // Category badges - make them inline-friendly
+    .badge-category__wrapper {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .badge-category {
+      font-size: var(--font-0);
+    }
+
+    &.--pm {
+      color: var(--primary-medium);
+
+      .d-icon {
+        color: var(--tertiary);
+      }
+    }
+
+    &.--title {
+      font-weight: 600;
+    }
+  }
+
+  &__link {
+    color: var(--primary) !important;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    &:hover {
+      .topic-breadcrumb__edit-icon {
+        opacity: 1;
+      }
+    }
+  }
+
+  &__edit-icon {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    color: var(--primary-medium);
+
+    .d-icon {
+      font-size: var(--font-down-1);
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-left: auto;
+  }
+
+  &__tag {
+    font-size: var(--font-down-2);
+    padding: 0 var(--d-tag-horizontal-padding);
+    background: var(--d-tag-background-color);
+    border-radius: var(--d-tag-border-radius);
+    color: var(--d-tag-color);
+    text-decoration: none;
+  }
+
+  &__tag:hover {
+    color: var(--d-tag-color-hover);
+  }
+
+  // Edit form styles
+  &__edit-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 300px;
+    font-size: var(--font-up-1);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--primary-low);
+    border-radius: var(--d-border-radius);
+    background: var(--secondary);
+    margin-bottom: 0 !important;
+
+    &:focus {
+      border-color: var(--tertiary);
+      outline: none;
+      box-shadow: 0 0 0 2px rgb(var(--tertiary-rgb) / 20%);
+    }
+  }
+
+  &__edit-actions {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  &__save,
+  &__cancel {
+    padding: var(--space-1) var(--space-2);
+  }
+}
+
+// Mobile adjustments
+.mobile-view {
+  .topic-breadcrumb {
+    padding: var(--space-2) 0;
+    margin: 0 0 var(--space-3);
+
+    &__path {
+      font-size: var(--font-down-1);
+    }
+
+    &__edit-icon {
+      // Always show on mobile since no hover
+      opacity: 0.6;
+    }
+
+    &__edit-form {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    &__input {
+      min-width: unset;
+      width: 100%;
+    }
+
+    &__edit-actions {
+      justify-content: flex-end;
+    }
+  }
+}
+
+#post_1 .post__row {
+  .topic-avatar,
+  .post__body {
+    border-top: none;
+  }
+}

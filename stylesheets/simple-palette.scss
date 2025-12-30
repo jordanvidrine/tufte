@@ -1,11 +1,17 @@
 :root {
-  --color-1: #fff;
+  --color-1: #f6f6f3;
   --base: oklch(from var(--color-1) l c h);
-  --step: 0.15;
+  --step: 0.12;
 
   /* Derived darker colors */
-  --color-2: oklch(from var(--base) calc(l - var(--step) * 0.2) c h);
-  --color-3: oklch(from var(--color-2) calc(l - var(--step) * 0.3) c h);
+  --color-2: #f0efea;
+
+  // oklch(
+  //   from var(--base) calc(l - var(--step) * (var(--step) * 2)) c h
+  // );
+  --color-3: oklch(
+    from var(--color-2) calc(l - var(--step) * (var(--step) * 3)) c h
+  );
   --color-4: oklch(from var(--color-3) calc(l - var(--step)) c h);
   --color-5: oklch(from var(--color-4) calc(l - var(--step)) c h);
   /* stylelint-disable-next-line hue-degree-notation */
@@ -68,15 +74,15 @@
   --d-unread-notification-background: var(--d-sidebar-active-background);
 
   // sidebar
-  --d-sidebar-background: var(--color-1);
+  --d-sidebar-background: var(--color-2);
   --d-sidebar-admin-background: var(--color-1);
   --d-sidebar-link-color: var(--color-6);
   --d-sidebar-link-icon-color: var(--color-6);
   --d-sidebar-header-color: var(--color-6);
   --d-sidebar-header-icon-color: var(--color-6);
   --d-sidebar-footer-fade: transparent;
-  --d-sidebar-active-background: rgb(0, 0, 0, 0.06125);
-  --d-sidebar-highlight-background: rgb(0, 0, 0, 0.06125);
+  --d-sidebar-active-background: var(--color-3);
+  --d-sidebar-highlight-background: var(--color-3);
   --d-sidebar-highlight-color: var(--color-6);
   --d-sidebar-border-color: var(--content-border-color);
   --d-sidebar-section-border-color: transparent;
@@ -86,17 +92,22 @@
   --title-color: var(--color-6);
   --title-color--read: var(--color-6);
   --topic-list-item-background-color--visited: var(--color-2);
+  --table-border-color: var(--color-3);
 
   // nav
   --d-nav-bg-color--active: var(--color-6);
   --d-nav-bg-color--hover: var(--d-hover);
   --d-nav-color--active: var(--color-1);
+  --d-nav-border-color--active: var(--color-5);
   --d-nav-color--hover: var(--color-6);
 
-  // categories
-  --d-category-box-background-color: var(--color-2);
-  --category-badge-title-color: var(--color-6);
-  --category-boxes-description-text-color: var(--color-6);
+  // subnavs
+  .topic-replies-toggle-wrapper {
+    --d-nav-bg-color--active: var(--color-1);
+    --d-nav-color--active: var(--color-6);
+    --d-nav-underline-height: 2px;
+    --d-nav-bg-color--hover: var(--color-1);
+  }
 
   // tags
   --d-tag-background-color: rgb(0, 0, 0, 0.1);
@@ -111,7 +122,7 @@
   --d-input-focused-color: var(--color-4);
   --d-button-default-text-color: var(--color-6);
   --d-button-default-icon-color: var(--color-6);
-  --d-button-default-bg-color: var(--color-2);
+  --d-button-default-bg-color: var(--color-3);
   --d-button-default-bg-color--hover: var(--d-hover);
   --d-button-default-text-color--hover: var(--color-6);
   --d-button-default-icon-color--hover: var(---color-6);
@@ -144,4 +155,11 @@
 .topic-list .main-link a.title:hover,
 .topic-list .topic-list-item.visited .main-link a.title:hover {
   color: var(--link-color);
+}
+
+.badge-category__wrapper .d-icon {
+  color: light-dark(
+    oklch(from var(--category-badge-color) 20% calc(c * 1) h),
+    oklch(from var(--category-badge-color) 100% calc(c * 0.9) h)
+  );
 }

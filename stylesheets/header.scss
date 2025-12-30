@@ -1,0 +1,23 @@
+// .header-sidebar-toggle {
+//   width: calc(var(--d-sidebar-width) * 1 / 4);
+//   height: 100%;
+//   background-color: var(--d-sidebar-background);
+// }
+
+// .home-logo-wrapper-outlet {
+//   width: calc((var(--d-sidebar-width) * 3 / 4) - 1px);
+//   height: 100%;
+//   border-right: 1px solid var(--color-3);
+//   background-color: var(--d-sidebar-background);
+// }
+
+//   .contents > div:not(.header-sidebar-toggle, .home-logo-wrapper-outlet) {
+//     height: 100%;
+//     border-bottom: 1px solid var(--color-3);
+//   }
+// }
+.d-header {
+  height: 3em;
+
+  --d-header-padding-x: var(--space-4);
+}

@@ -1,10 +1,12 @@
+@use "lib/viewport";
+
 :root {
   --d-max-width: 100vw;
   --d-main-content-gap: var(--space-4);
 
   /* sidebar edits */
 
-  --d-sidebar-width: 14rem;
+  --d-sidebar-width: 16rem;
   --d-sidebar-row-height: 1.85rem;
   --d-sidebar-row-horizontal-padding: 0.5rem;
   --sidebar-section-wrapper-padding: 1rem 0.75rem 0.75rem;
@@ -18,14 +20,14 @@
   --d-topic-list-margin-y: var(--space-4);
   --d-table-border-top-height: 1px;
   --d-topic-list-avatar-size: 20px;
-  --topic-title-font-weight: 700;
+  --topic-title-font-weight: 600;
   --topic-title-font-weight--visited: 400;
   --d-topic-list-data-padding-x: var(--space-4);
   --d-topic-list-data-padding-y: var(--space-2);
   --d-topic-list-metadata-top-space: var(--space-1);
   --d-topic-list-data-padding-inline-start: var(--space-4);
   --d-topic-list-data-padding-inline-end: var(--space-4);
-  --d-topic-list-likes-views-posts-width: 12%;
+  --d-topic-list-likes-views-posts-width: min-content;
   --d-topic-list-data-font-size: var(--font-down-1-rem);
   --d-topic-list-title-font-size: var(--font-0);
 
@@ -33,7 +35,8 @@
   --d-nav-font-size: var(--font-down-1);
   --d-nav-underline-height: 0;
   --nav-horizontal-padding: var(--space-4);
-  --nav-space: 0;
+
+  // --nav-space: 0;
 
   /* categories */
   --category-boxes-title-font-size: var(--font-up-3-rem);
@@ -47,14 +50,15 @@
   --d-categories-list-title-margin-bottom: var(--space-2);
 
   /* tags */
-  --d-tag-horizontal-padding: var(--space-2);
+  --d-tag-horizontal-padding: var(--space);
   --d-tag-border-radius: 4px;
-  --d-tag-font-weight: 500;
+  --d-tag-font-weight: 400;
+  --d-tag-font-size: var(--font-down-1);
 
   /* misc */
   --main-outlet-padding-top: var(--space-4);
   --base-font-size: 15px;
-  --d-header-padding-x: var(--space-4);
+  --d-header-padding-x: 0;
   --font-family: "Inter";
   --list-container-padding-x: var(--space-4);
   --list-container-topiclist-padding-x: 0em;
@@ -80,7 +84,9 @@
 
 .navigation-topics,
 .navigation-categories,
-.navigation-category {
+.navigation-category,
+.archetype-regular,
+.tags-page {
   --d-main-content-gap: 0;
 }
 
@@ -92,11 +98,6 @@
 .topic-post-badges .badge-notification {
   padding: 0.2em 0.4em 0.18em 0.4em;
   font-size: var(--font-down-3);
-}
-
-.d-header-icons,
-.header-sidebar-toggle {
-  transform: scale(0.9);
 }
 
 #navigation-bar {
@@ -147,5 +148,52 @@
 
 #reply-control {
   box-shadow: var(--shadow-dropdown);
+  background-color: var(--color-2);
   border: 1px solid var(--content-border-color);
+}
+
+.mobile-view .list-control-toggle-link-trigger {
+  font-size: var(--font-0);
+}
+
+.topic-list-header tr {
+  --table-border-width: 0;
+}
+
+.topic-list-data {
+  min-height: 29px;
+}
+
+@include viewport.from(lg) {
+  .main-link.topic-list-data {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .link-bottom-line {
+      margin-top: 0;
+      gap: var(--space-1);
+      justify-content: flex-end;
+    }
+
+    .discourse-tags {
+      display: flex;
+      gap: var(--space-1);
+      justify-content: flex-end;
+    }
+
+    .discourse-tags__tag-separator {
+      display: none;
+    }
+  }
+}
+
+.archetype-regular #main-outlet {
+  --main-outlet-padding-top: 0;
+}
+
+.sidebar-section-wrapper .sidebar-section-header {
+  text-transform: capitalize;
+  letter-spacing: unset;
+  color: var(--color-6);
 }
