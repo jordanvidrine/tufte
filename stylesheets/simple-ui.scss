@@ -64,10 +64,6 @@
   --list-container-topiclist-padding-x: 0em;
 }
 
-.wrap {
-  --d-wrap-padding-x: 0;
-}
-
 .new-main-title-data .topic-list-data:first-of-type,
 .new-main-title-data .topic-list-data:last-of-type {
   --d-topic-list-data-padding-y: 0;
@@ -109,49 +105,6 @@
   font-size: var(--font-down-1);
 }
 
-#main-outlet > .regular {
-  width: calc(80ch + var(--space-4) + 120px);
-  margin: 0 auto;
-}
-
-.container.posts {
-  gap: var(--space-4);
-  grid-template-columns: 80ch auto;
-}
-
-.extra-info-wrapper .extra-info {
-  width: calc(80ch - 100px);
-  margin: 0 auto;
-}
-
-.grippie {
-  --tertiary: var(--color-1);
-  padding: var(--space-2) 0;
-
-  &::before {
-    height: var(--space-1);
-    width: 3em;
-    background-color: var(--color-4);
-    border-radius: 3px;
-    border: none;
-    transition: background-color 0.15s ease;
-  }
-
-  &:hover::before {
-    background-color: var(--color-6);
-  }
-}
-
-#reply-control .reply-area {
-  padding: 0 var(--space-2) var(--space-2);
-}
-
-#reply-control {
-  box-shadow: var(--shadow-dropdown);
-  background-color: var(--color-2);
-  border: 1px solid var(--content-border-color);
-}
-
 .mobile-view .list-control-toggle-link-trigger {
   font-size: var(--font-0);
 }
@@ -164,11 +117,45 @@
   min-height: 29px;
 }
 
+@include viewport.until(lg) {
+  .topic-list .topic-list-data {
+    padding: var(--space-2);
+  }
+
+  .navigation-topics,
+  .navigation-categories,
+  .navigation-category,
+  .tags-page {
+    --d-wrap-padding-x: 0;
+  }
+}
+
 @include viewport.from(lg) {
+  .wrap {
+    --d-wrap-padding-x: 0;
+  }
+
+  #main-outlet > .regular {
+    width: calc(80ch + var(--space-4) + 120px);
+    margin: 0 auto;
+  }
+
+  .container.posts {
+    gap: var(--space-4);
+    grid-template-columns: 80ch auto;
+  }
+
+  .extra-info-wrapper .extra-info {
+    width: calc(80ch - 100px);
+    margin: 0 auto;
+  }
+
   .main-link.topic-list-data {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    --d-nav-color--active: var(--color-4);
 
     .link-bottom-line {
       margin-top: 0;

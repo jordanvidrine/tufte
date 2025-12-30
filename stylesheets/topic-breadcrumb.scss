@@ -1,4 +1,5 @@
-// Hide the default topic title when our breadcrumb is present
+@use "lib/viewport";
+
 #topic-title {
   display: none;
 }
@@ -154,9 +155,19 @@
 
 // Mobile adjustments
 .mobile-view {
+  .archetype-regular #main-outlet {
+    padding-top: 0;
+  }
+
+  .topic-post > article {
+    border-top: none;
+  }
+
   .topic-breadcrumb {
     padding: var(--space-2) 0;
     margin: 0 0 var(--space-3);
+    margin-left: calc(var(--d-wrap-padding-x) * -1);
+    margin-right: calc(var(--d-wrap-padding-x) * -1);
 
     &__path {
       font-size: var(--font-down-1);

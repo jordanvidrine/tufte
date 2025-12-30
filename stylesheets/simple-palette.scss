@@ -163,3 +163,12 @@
     oklch(from var(--category-badge-color) 100% calc(c * 0.9) h)
   );
 }
+
+.small-action .small-action-desc,
+.small-action button .d-icon {
+  color: var(--color-5);
+}
+
+.cooked .discourse-post-event .discourse-post-event-widget {
+  border: 1px solid var(--content-border-color);
+}
