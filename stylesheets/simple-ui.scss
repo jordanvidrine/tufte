@@ -130,23 +130,27 @@
   }
 }
 
-@include viewport.from(lg) {
+@include viewport.from(xl) {
+  :root {
+    --max-post-width: 80ch;
+  }
+
   .wrap {
     --d-wrap-padding-x: 0;
   }
 
   #main-outlet > .regular {
-    width: calc(80ch + var(--space-4) + 120px);
+    width: calc(var(--max-post-width) + var(--space-4) + 120px);
     margin: 0 auto;
   }
 
   .container.posts {
     gap: var(--space-4);
-    grid-template-columns: 80ch auto;
+    grid-template-columns: var(--max-post-width) auto;
   }
 
   .extra-info-wrapper .extra-info {
-    width: calc(80ch - 100px);
+    width: calc(var(--max-post-width) - 100px);
     margin: 0 auto;
   }
 
