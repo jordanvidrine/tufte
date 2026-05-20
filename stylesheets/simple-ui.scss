@@ -6,12 +6,12 @@
 
   /* sidebar edits */
 
-  --d-sidebar-width: 16rem;
-  --d-sidebar-row-height: 1.85rem;
-  --d-sidebar-row-horizontal-padding: 0.5rem;
-  --sidebar-section-wrapper-padding: 1rem 0.75rem 0.75rem;
-  --d-sidebar-header-font-weight: 400;
-  --d-sidebar-active-font-weight: 600;
+  // --d-sidebar-width: 16rem;
+  // --d-sidebar-row-height: 1.85rem;
+  // --d-sidebar-row-horizontal-padding: 0.5rem;
+  // --sidebar-section-wrapper-padding: 1rem 0.75rem 0.75rem;
+  // --d-sidebar-header-font-weight: 400;
+  // --d-sidebar-active-font-weight: 600;
 
   /* topic list */
   --d-topic-list-header-font-size: var(--font-down-1);
@@ -32,22 +32,22 @@
   --d-topic-list-title-font-size: var(--font-0);
 
   /* nav */
-  --d-nav-font-size: var(--font-down-1);
-  --d-nav-underline-height: 0;
+  // --d-nav-font-size: var(--font-down-1);
+  // --d-nav-underline-height: 0;
   --nav-horizontal-padding: var(--space-4);
 
   // --nav-space: 0;
 
   /* categories */
-  --category-boxes-title-font-size: var(--font-up-3-rem);
-  --category-boxes-text-alignment: left;
-  --d-category-border-accent-width: 0px;
-  --d-category-border-box-width: 0px;
-  --d-category-boxes-margin-top: var(--space-4);
-  --d-category-boxes-gap: var(--space-4);
-  --category-badge-size: var(--space-2);
-  --category-badge-border-radius: 50%;
-  --d-categories-list-title-margin-bottom: var(--space-2);
+  // --category-boxes-title-font-size: var(--font-up-3-rem);
+  // --category-boxes-text-alignment: left;
+  // --d-category-border-accent-width: 0px;
+  // --d-category-border-box-width: 0px;
+  // --d-category-boxes-margin-top: var(--space-4);
+  // --d-category-boxes-gap: var(--space-4);
+  // --category-badge-size: var(--space-2);
+  // --category-badge-border-radius: 50%;
+  // --d-categories-list-title-margin-bottom: var(--space-2);
 
   /* tags */
   --d-tag-horizontal-padding: var(--space);
@@ -56,12 +56,12 @@
   --d-tag-font-size: var(--font-down-1);
 
   /* misc */
-  --main-outlet-padding-top: var(--space-4);
-  --base-font-size: 15px;
-  --d-header-padding-x: 0;
-  --font-family: "Inter";
-  --list-container-padding-x: var(--space-4);
-  --list-container-topiclist-padding-x: 0em;
+  // --main-outlet-padding-top: var(--space-4);
+  // --base-font-size: 15px;
+  // --d-header-padding-x: 0;
+  // --font-family: "Inter";
+  // --list-container-padding-x: var(--space-4);
+  // --list-container-topiclist-padding-x: 0em;
 }
 
 .new-main-title-data .topic-list-data:first-of-type,
