@@ -1,19 +1,19 @@
 import Component from "@glimmer/component";
+import { registerDestructor } from "@ember/destroyable";
 import { action } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { schedule } from "@ember/runloop";
 import { service } from "@ember/service";
-import { modifier } from "ember-modifier";
 import DSegmentedControl from "discourse/components/d-segmented-control";
 import HomeLogo from "discourse/components/header/home-logo";
-import SearchMenu from "discourse/components/search-menu";
+import DMenu from "discourse/float-kit/components/d-menu";
+import { bind } from "discourse/lib/decorators";
 import getURL from "discourse/lib/get-url";
 import { MAIN_PANEL } from "discourse/lib/sidebar/panels";
 import DButton from "discourse/ui-kit/d-button";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-
-/** The search input's id, which the search service is pointed at. */
-export const SIDEBAR_SEARCH_INPUT_ID = "sidebar-search-input";
+import SidebarSearch from "./sidebar-search";
 
 // Panel keys registered by the chat and Discourse AI plugins.
 const CHAT_PANEL = "chat";
@@ -27,8 +27,8 @@ const ASK = "ask";
 /**
  * @component SidebarHeader
  * The top of the full-height sidebar: a collapse button and the site logo,
- * with the messages and new-topic buttons beside them, the header search
- * field when the site uses one, and a Forum / Chat / Ask switch between the
+ * with the messages and new-topic buttons beside them, a search bar that
+ * opens core's search in a menu, and a Forum / Chat / Ask switch between the
  * sidebar's panels.
  */
 export default class SidebarHeader extends Component {
@@ -43,18 +43,39 @@ export default class SidebarHeader extends Component {
   @service site;
   @service siteSettings;
 
+  /** The search menu's API, once its trigger is rendered. */
+  searchMenu = null;
+
+  constructor() {
+    super(...arguments);
+    this.appEvents.on("header:keyboard-trigger", this.onKeyboardTrigger);
+    registerDestructor(this, () => {
+      this.appEvents.off("header:keyboard-trigger", this.onKeyboardTrigger);
+    });
+  }
+
   // Core's search shortcut (/) is answered by its header search field, which
-  // is not rendered here, so the sidebar's field answers it the same way.
-  handleSearchShortcut = modifier(() => {
-    const callback = (appEvent) => {
-      if (appEvent.type === "search") {
-        this.search.focusSearchInput();
-        appEvent.event?.preventDefault();
-      }
-    };
-    this.appEvents.on("header:keyboard-trigger", callback);
-    return () => this.appEvents.off("header:keyboard-trigger", callback);
-  });
+  // is not rendered here; it opens the search menu instead, whose field
+  // takes focus on its own.
+  @bind
+  onKeyboardTrigger({ type, event }) {
+    if (type !== "search" || !this.searchMenu) {
+      return;
+    }
+
+    event?.preventDefault();
+
+    if (this.searchMenu.expanded) {
+      this.search.focusSearchInput();
+    } else {
+      this.searchMenu.show();
+    }
+  }
+
+  @action
+  registerSearchMenu(api) {
+    this.searchMenu = api;
+  }
 
   get chat() {
     return getOwner(this).lookup("service:chat");
@@ -243,28 +264,26 @@ export default class SidebarHeader extends Component {
       </div>
 
       {{#if this.showSearch}}
-        {{! Core's header search field, with the same markup so its styles
-            apply, under an id of its own: core's copy stays in the (hidden)
-            header and the search service is pointed at this one. Without
-            the header's separate advanced-search button, which the header's
-            CSS lays out and the field's own toggle covers. }}
-        <div
-          class="sidebar-header__search floating-search-input-wrapper"
-          {{this.handleSearchShortcut}}
+        {{! A search bar that opens core's search in a menu }}
+        <DMenu
+          @ariaLabel={{i18n (themePrefix "sidebar_header.search")}}
+          @component={{SidebarSearch}}
+          @contentClass="sidebar-search-menu"
+          @identifier="sidebar-search"
+          @maxWidth={{720}}
+          @modalForMobile={{true}}
+          @onRegisterApi={{this.registerSearchMenu}}
+          @placement="bottom-start"
+          @triggerClass="btn-transparent sidebar-header__search"
         >
-          <div class="floating-search-input">
-            <div class="search-banner">
-              <div class="search-banner-inner wrap">
-                <div class="search-menu">
-                  <SearchMenu
-                    @location="header"
-                    @searchInputId={{SIDEBAR_SEARCH_INPUT_ID}}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          <:trigger>
+            {{dIcon "magnifying-glass"}}
+            <span class="sidebar-header__search-label">
+              {{i18n (themePrefix "sidebar_header.search")}}
+            </span>
+            <kbd class="sidebar-header__search-kbd" aria-hidden="true">/</kbd>
+          </:trigger>
+        </DMenu>
       {{/if}}
 
       {{#if this.showPanels}}

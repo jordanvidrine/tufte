@@ -1,9 +1,8 @@
 import { tracked } from "@glimmer/tracking";
 import { apiInitializer } from "discourse/lib/api";
 import HiddenHeader from "../components/hidden-header";
-import SidebarHeader, {
-  SIDEBAR_SEARCH_INPUT_ID,
-} from "../components/sidebar-header";
+import SidebarHeader from "../components/sidebar-header";
+import { SIDEBAR_SEARCH_INPUT_ID } from "../components/sidebar-search";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
 import UserPanel from "../components/user-panel";
 
@@ -105,8 +104,8 @@ export default apiInitializer((api) => {
       }
   );
 
-  // The search field lives in the sidebar header, so the search shortcut and
-  // core's own header search wiring focus that field.
+  // The search field lives in the sidebar's search menu while it is open, so
+  // the search shortcut and core's own header search wiring focus that field.
   api.modifyClass(
     "service:search",
     (Superclass) =>

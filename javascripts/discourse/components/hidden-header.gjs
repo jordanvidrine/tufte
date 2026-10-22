@@ -15,7 +15,7 @@ import DButton from "discourse/ui-kit/d-button";
  * logo, search, navigation and user menu. This stands in for what the header
  * still did there: a reopen button at the top left while the sidebar is
  * collapsed, and the keyboard shortcuts that opened the header's search and
- * user menu, which now reopen the sidebar and land in its field or bell.
+ * user menu, which now reopen the sidebar and open its search menu or bell.
  *
  * Narrow desktop and mobile keep the header: there the sidebar is a slide-in
  * opened from it.
@@ -24,7 +24,6 @@ export default class HiddenHeader extends Component {
   @service appEvents;
   @service header;
   @service navigationMenu;
-  @service search;
   @service site;
 
   // Core measures its offsets from the header and only writes them when they
@@ -96,7 +95,9 @@ export default class HiddenHeader extends Component {
     } else if (type === "search") {
       event?.preventDefault();
       this.reopenSidebar();
-      schedule("afterRender", () => this.search.focusSearchInput());
+      schedule("afterRender", () => {
+        document.querySelector(".sidebar-search-trigger")?.click();
+      });
     }
   }
 
