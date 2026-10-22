@@ -1,0 +1,81 @@
+// Horizontal topic timeline
+// A 4px progress line on the bottom edge of the sticky breadcrumb bar,
+// replacing core's vertical timeline on desktop.
+// Block: .horizontal-timeline
+.horizontal-timeline {
+  --horizontal-timeline-percent: 0;
+  --horizontal-timeline-unread: 0;
+  position: relative;
+  height: 4px;
+  background: var(--primary-low);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+
+  // Focus ring on keyboard focus only
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tertiary);
+    outline-offset: 6px;
+  }
+
+  // Invisible layer extending 8px above and below the line (20px total)
+  &__hit-area {
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  // From the left edge to the current position; follows the scroll
+  // continuously, so no transition.
+  &__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--horizontal-timeline-percent) * 100%);
+    background: var(--color-4);
+    border-radius: 0 1px 1px 0;
+    pointer-events: none;
+  }
+
+  // Centred on the current position; only rendered on hover, drag or focus
+  &__handle {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--horizontal-timeline-percent) * 100%);
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    box-sizing: border-box;
+    background: var(--secondary);
+    border: 2px solid var(--tertiary);
+    border-radius: 50%;
+    cursor: grab;
+  }
+
+  // Centred on the first unread post from when the topic was opened
+  &__unread {
+    position: absolute;
+    top: -3px;
+    left: calc(var(--horizontal-timeline-unread) * 100%);
+    width: 2px;
+    height: 10px;
+    margin-left: -1px;
+    background: var(--tertiary);
+    pointer-events: none;
+  }
+}
+
+// Core's vertical timeline is disabled through the
+// `topic-navigation-render-timeline` transformer, which makes core render the
+// topic-progress widget instead. On desktop neither is wanted, so hide the
+// whole navigation column and let the posts take the full width.
+.desktop-view .container.posts {
+  grid-template-areas: "posts";
+  grid-template-columns: minmax(0, 1fr);
+
+  .topic-navigation {
+    display: none;
+  }
+}

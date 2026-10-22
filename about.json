@@ -9,5 +9,9 @@
   "maximum_discourse_version": null,
   "assets": {},
   "modifiers": {},
-  "color_schemes": {}
+  "color_schemes": {},
+  "theme_site_settings": {
+    "search_experience": "search_field"
+  },
+  "components": ["https://github.com/discourse/discourse-lucide-icons"]
 }

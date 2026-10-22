@@ -3,3 +3,14 @@ en:
     description: ''
     settings:
       example_setting: A description of a setting.
+  horizontal_timeline:
+    label: "Topic progress"
+    value_text: "%{current} of %{total}, %{date}"
+    value_text_no_date: "%{current} of %{total}"
+  sidebar_header:
+    panels_label: "Sidebar section"
+    forum: "Forum"
+    chat: "Chat"
+    ask: "Ask"
+    messages: "Messages"
+    new_topic: "New topic"

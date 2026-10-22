@@ -1,0 +1,147 @@
+@use "lib/viewport";
+
+// Sidebar user panel
+// Block: .sidebar-user-panel
+//
+// The current user at the foot of the sidebar, in place of core's sidebar
+// footer and the header's avatar: the name opens the user menu's profile tab,
+// the bell opens the rest of the user menu. Ported from the Concord theme.
+.sidebar-user-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 0.5em;
+  border-top: 1px solid var(--d-sidebar-border-color);
+  background: var(--d-sidebar-background);
+
+  &__me {
+    // Plain text colours, rather than a link's, even while its menu has focus.
+    --d-button-transparent-text-color--hover: var(--primary);
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 0.5em;
+    min-width: 0;
+    padding: 0.25em;
+    border-radius: var(--d-border-radius);
+    text-align: left;
+
+    &:hover {
+      background: var(--primary-very-low);
+    }
+  }
+
+  &__avatar {
+    position: relative;
+
+    .avatar {
+      width: 2em;
+      height: 2em;
+    }
+
+    // Core only places the status emoji on the avatar in its own header.
+    .user-status-background {
+      position: absolute;
+      right: -3px;
+      bottom: -1px;
+    }
+  }
+
+  &__names {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  &__name {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The bell carries the unread badge, so the avatar doesn't.
+  &__avatar .badge-notification {
+    display: none;
+  }
+
+  &__notifications {
+    position: relative;
+
+    .badge-notification {
+      position: absolute;
+      top: 0;
+      right: 0;
+      min-width: 0.6em;
+      padding: 0.1em 0.35em;
+      background: var(--tertiary);
+      color: var(--secondary);
+      font-size: var(--font-down-3);
+    }
+  }
+
+  &__subtitle {
+    overflow: hidden;
+    color: var(--primary-medium);
+    font-size: var(--font-down-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Core's footer moves out of the way of the user panel; its keyboard
+// shortcut and colour scheme buttons are reachable elsewhere.
+.sidebar-wrapper .sidebar-footer-wrapper {
+  display: none;
+}
+
+// Below md core opens the sidebar as a slide-in panel from its header, whose
+// avatar already opens the user menu there; the panel then only signs in.
+@include viewport.until(md) {
+  .sidebar-hamburger-dropdown {
+    .sidebar-footer-wrapper,
+    .sidebar-user-panel:has(.sidebar-user-panel__me) {
+      display: none;
+    }
+  }
+}
+
+// The user menu normally hangs off the header, so it's absolutely placed.
+.sidebar-user-menu .user-menu.revamped,
+.sidebar-profile-menu .user-menu.revamped {
+  position: static;
+  border: none;
+  box-shadow: none;
+}
+
+.sidebar-user-menu .user-menu.revamped {
+  height: min(32em, 70vh);
+
+  // The user's name in the user panel opens the profile tab.
+  .bottom-tabs {
+    display: none;
+  }
+
+  // Tabs on the left, nearer the bell at the left of the screen.
+  .panel-body-contents {
+    flex-direction: row;
+  }
+
+  .quick-access-panel {
+    border-right: none;
+    border-left: var(--user-menu-border-width) solid var(--content-border-color);
+  }
+}
+
+.sidebar-profile-menu .user-menu.revamped {
+  height: auto;
+  max-height: 70vh;
+
+  .quick-access-panel {
+    border-right: none;
+  }
+}

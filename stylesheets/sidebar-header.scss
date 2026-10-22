@@ -1,0 +1,191 @@
+@use "lib/viewport";
+
+// Full-height sidebar
+//
+// On wide desktop the site header is hidden (a body class set by the
+// hidden-header component) and the sidebar runs from the top of the page to
+// the bottom; its own header carries the logo, search and navigation. Narrow
+// desktop and mobile keep core's header and slide-in sidebar.
+body.no-site-header .d-header-wrap {
+  display: none;
+}
+
+html.desktop-view body.has-sidebar-page {
+  // Flush to the left edge: the page wrapper's padding would otherwise
+  // inset the sidebar.
+  #main-outlet-wrapper {
+    padding-left: 0;
+  }
+
+  // Core places the sidebar under the header; pulled up to the top of the
+  // page and given the whole height.
+  .sidebar-wrapper {
+    top: 0;
+    margin-top: calc(-1 * var(--main-outlet-offset, 0px));
+    height: calc(var(--composer-vh, 1dvh) * 100);
+  }
+
+  // Clipped but not scrollable: core focuses the sidebar's first control as
+  // the sidebar animates open, and with `hidden` that focus scrolls the still
+  // narrow container sideways and leaves it offset. The sections scroll on
+  // their own.
+  .sidebar-container {
+    overflow-x: clip;
+  }
+}
+
+// Forum, chat and Ask each have their own panel, switched from the sidebar
+// header, so the panels' own "back to forum" links are redundant.
+.sidebar-sections__back-to-forum {
+  display: none;
+}
+
+// Messages are reached from the icon in the sidebar header instead.
+.sidebar-section-link-wrapper:has(
+    > .sidebar-section-link[data-link-name="my-messages"]
+  ) {
+  display: none;
+}
+
+// One size for the sidebar header's icon buttons and for core's header
+// toggle, which stands in for the collapse button while the sidebar is
+// collapsed. Core's `DButton` and the toggle's own markup differ, so the box
+// is set outright rather than left to their padding.
+@mixin sidebar-header-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5em;
+  height: 2.5em;
+  padding: 0;
+
+  .d-icon {
+    font-size: 1em;
+  }
+}
+
+// The reopen button while the sidebar is collapsed, where the sidebar
+// header's collapse button sits when it is open.
+.sidebar-reopen {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: z("header");
+
+  @include sidebar-header-button;
+}
+
+// Sidebar header
+// Block: .sidebar-header
+.sidebar-header {
+  // Ahead of anything else rendered in the same outlet (Discourse AI's
+  // new-conversation button, say).
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 2em;
+
+    .title {
+      --d-logo-height: 2em;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+
+    #site-logo {
+      max-width: 100%;
+      max-height: var(--d-logo-height);
+      width: auto;
+    }
+
+    .text-logo {
+      overflow: hidden;
+      font-size: var(--font-up-1);
+      font-weight: 700;
+      color: var(--primary);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__toggle,
+  &__messages,
+  &__new-topic {
+    @include sidebar-header-button;
+  }
+
+  &__toggle {
+    flex-shrink: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  &__messages {
+    position: relative;
+
+    .badge-notification {
+      position: absolute;
+      top: 0;
+      right: 0;
+      min-width: 0.6em;
+      padding: 0.1em 0.35em;
+      background: var(--tertiary);
+      color: var(--secondary);
+      font-size: var(--font-down-3);
+    }
+  }
+
+  // Core caps the header's field at half the page width; here it fills the
+  // sidebar. The results drop down over whatever is below the field, so the
+  // block stacks above the panel switch (whose labels carry a z-index).
+  &__search {
+    position: relative;
+    z-index: 3;
+
+    .floating-search-input {
+      max-width: none;
+    }
+  }
+
+  // Three labelled segments across the sidebar's width: a fieldset refuses
+  // to shrink below its content, and core's label padding is sized for a
+  // wider control.
+  &__panels {
+    width: 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    padding: var(--space-1);
+
+    .d-segmented-control__label {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: var(--space-1);
+      font-size: var(--font-down-1);
+    }
+  }
+}
+
+// Below md the sidebar is core's slide-in panel from the header, which
+// already shows the logo and search; the panel switch is still useful there.
+@include viewport.until(md) {
+  .sidebar-hamburger-dropdown .sidebar-header {
+    &__brand,
+    &__search {
+      display: none;
+    }
+  }
+}
