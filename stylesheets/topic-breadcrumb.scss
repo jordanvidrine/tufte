@@ -15,9 +15,13 @@
   --topic-breadcrumb-padding-x: 0.67em;
   position: sticky;
 
-  // Subtract own height since --header-offset includes breadcrumb height
-  top: 0;
-  z-index: z("header");
+  // `--header-offset` includes this bar's own height (and the app frame's
+  // inset on wide desktop), so subtracting it lands the bar at the frame's
+  // edge, or under the site header where that is shown.
+  top: calc(var(--header-offset, 0px) - var(--breadcrumb-height, 0px));
+
+  // Above the posts, below the app frame's edges and everything floating.
+  z-index: z("timeline");
   background: var(--secondary);
   border-bottom: 1px solid var(--content-border-color);
 

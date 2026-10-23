@@ -1,37 +1,14 @@
 @use "lib/viewport";
 
-// Full-height sidebar
+// Hidden site header
 //
 // On wide desktop the site header is hidden (a body class set by the
-// hidden-header component) and the sidebar runs from the top of the page to
-// the bottom; its own header carries the logo, search and navigation. Narrow
-// desktop and mobile keep core's header and slide-in sidebar.
+// hidden-header component): the sidebar's own header carries the logo,
+// search and navigation, and app-frame.scss lays the sidebar and the content
+// out as two full-height cards. Narrow desktop and mobile keep core's header
+// and slide-in sidebar.
 body.no-site-header .d-header-wrap {
   display: none;
-}
-
-html.desktop-view body.has-sidebar-page {
-  // Flush to the left edge: the page wrapper's padding would otherwise
-  // inset the sidebar.
-  #main-outlet-wrapper {
-    padding-left: 0;
-  }
-
-  // Core places the sidebar under the header; pulled up to the top of the
-  // page and given the whole height.
-  .sidebar-wrapper {
-    top: 0;
-    margin-top: calc(-1 * var(--main-outlet-offset, 0px));
-    height: calc(var(--composer-vh, 1dvh) * 100);
-  }
-
-  // Clipped but not scrollable: core focuses the sidebar's first control as
-  // the sidebar animates open, and with `hidden` that focus scrolls the still
-  // narrow container sideways and leaves it offset. The sections scroll on
-  // their own.
-  .sidebar-container {
-    overflow-x: clip;
-  }
 }
 
 // Forum, chat and Ask each have their own panel, switched from the sidebar
@@ -243,7 +220,7 @@ html.desktop-view body.has-sidebar-page {
 .fk-d-menu.sidebar-search-menu {
   /* stylelint-disable declaration-no-important */
   position: fixed !important;
-  top: 1rem !important;
+  top: calc(var(--app-frame-gap, 0px) + var(--space-4)) !important;
   left: 50% !important;
   transform: translateX(-50%) !important;
   /* stylelint-enable declaration-no-important */

@@ -1,0 +1,239 @@
+// App frame
+//
+// On wide desktop (the site header hidden, see hidden-header.gjs) the page
+// is laid out like a desktop app: a gutter of page background all round, the
+// sidebar in one bordered, rounded card and the content in another.
+//
+// The window stays the scroller: jump-to-post, the timeline, keyboard
+// navigation, scroll restoration and the topic list's load-more all scroll
+// it. So the content card is not a scroll container. Its top and bottom
+// edges are redrawn by two sticky boxes laid over the content column, whose
+// page-coloured shadow also masks whatever scrolls into the gutters, and the
+// list nav bar and the topic bar stick to the card's top edge.
+:root {
+  --app-frame-gap: 1rem;
+  --app-frame-border-width: 1px;
+  --app-frame-border-color: var(--content-border-color);
+  --app-frame-radius: 8px;
+  --app-frame-background: var(--secondary);
+  --app-frame-padding: 1rem; // inner padding of the content card
+}
+
+// Viewport top to the inside of the content card's top edge. Registered so
+// it computes to pixels: hidden-header.gjs reads it into the header
+// service's offset, which core's sticky elements, post landing and keyboard
+// navigation all use. 0 outside the frame.
+@property --app-frame-inset {
+  syntax: "<length>";
+  inherits: true;
+  /* stylelint-disable-next-line length-zero-no-unit */
+  initial-value: 0px;
+}
+
+html.desktop-view
+  body.no-site-header:not(
+    .wizard,
+    .login-page,
+    .signup-page,
+    .activate-account-page,
+    .account-created-page
+  ) {
+  --app-frame-inset: calc(var(--app-frame-gap) + var(--app-frame-border-width));
+
+  // The cards sit a gutter apart (simple-ui.scss closes the gap on list and
+  // topic routes).
+  --d-main-content-gap: var(--app-frame-gap);
+
+  // Left edge of the content card, for fixed elements that line up with it.
+  --app-frame-content-left: var(--app-frame-gap);
+
+  &.has-sidebar-page {
+    --app-frame-content-left: calc(
+      var(--app-frame-gap) + var(--d-sidebar-width) + var(--d-main-content-gap)
+    );
+  }
+
+  // Gutters as padding, not margin: core measures `--main-outlet-offset`
+  // from this element's top, which padding keeps at 0.
+  #main-outlet-wrapper {
+    padding: var(--app-frame-gap);
+  }
+
+  // The content card. Its own border and radius are what shows before
+  // scrolling; the sticky edges below take over once they scroll away. The
+  // inner padding is core's own outlet padding; list and topic pages hand
+  // the top and sides over to their pinned bars further down.
+  #main-outlet {
+    --main-outlet-padding-top: var(--app-frame-padding);
+    --main-outlet-padding-x: var(--app-frame-padding);
+    --main-outlet-padding-bottom: var(--app-frame-padding);
+    box-sizing: border-box;
+    min-height: calc(var(--composer-vh, 1dvh) * 100 - 2 * var(--app-frame-gap));
+    border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+    border-radius: var(--app-frame-radius);
+  }
+
+  // Topic pages: the topic bar runs edge to edge and the posts bring their
+  // own spacing.
+  &.archetype-regular #main-outlet,
+  &.archetype-private_message #main-outlet {
+    --main-outlet-padding-top: 0;
+    --main-outlet-padding-x: 0;
+  }
+
+  // Sticky card edges: grid items laid over the content column, each the
+  // height of one rounded corner, drawing that end of the border. The
+  // page-coloured shadow, clipped to the gutter on that end, covers content
+  // that has scrolled past the edge and the square corners outside the
+  // radius. Living in the column, they follow the sidebar's collapse and
+  // the scroll lock's margin on their own.
+  #main-outlet-wrapper::before,
+  #main-outlet-wrapper::after {
+    content: "";
+    grid-area: content;
+    position: sticky;
+    z-index: z("timeline") + 1;
+    box-sizing: border-box;
+    height: calc(var(--app-frame-radius) + var(--app-frame-border-width));
+    border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+    box-shadow: 0 0 0 100vmax var(--app-frame-background);
+    pointer-events: none;
+  }
+
+  #main-outlet-wrapper::before {
+    align-self: start;
+    top: var(--app-frame-gap);
+    border-bottom: 0;
+    border-radius: var(--app-frame-radius) var(--app-frame-radius) 0 0;
+    clip-path: inset(
+      calc(-1 * var(--app-frame-gap)) calc(-1 * var(--app-frame-gap)) 0
+    );
+  }
+
+  #main-outlet-wrapper::after {
+    align-self: end;
+    bottom: var(--app-frame-gap);
+    border-top: 0;
+    border-radius: 0 0 var(--app-frame-radius) var(--app-frame-radius);
+    clip-path: inset(
+      0 calc(-1 * var(--app-frame-gap)) calc(-1 * var(--app-frame-gap))
+    );
+  }
+
+  // Sidebar card: the viewport's height less the gutters. The empty wrapper
+  // core keeps while the sidebar is collapsed gets the height too, so it
+  // never makes the grid taller than the viewport; only the open sidebar
+  // gets the border.
+  .sidebar-wrapper {
+    top: var(--app-frame-gap);
+    box-sizing: border-box;
+    height: calc(var(--composer-vh, 1dvh) * 100 - 2 * var(--app-frame-gap));
+    margin-top: 0;
+  }
+
+  &.has-sidebar-page .sidebar-wrapper {
+    border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+    border-radius: var(--app-frame-radius);
+  }
+
+  // Core's right border is the card's now. Clipped but not scrollable: core
+  // focuses the sidebar's first control as the sidebar animates open, and
+  // with `hidden` that focus scrolls the still narrow container sideways and
+  // leaves it offset. The sections scroll on their own.
+  .sidebar-container {
+    border-right: 0;
+    overflow-x: clip;
+  }
+
+  // Topic list nav bar (breadcrumbs, Latest/New/Hot, New Topic): pinned to
+  // the card's top edge with the list scrolling under it. It carries the
+  // card's inner top padding so the rows slide under something opaque. On
+  // category pages the block starts with the category heading; the sticky
+  // top is lifted by its height (list-nav-offset.gjs) so the heading scrolls
+  // away above the edge, into the masked gutter, and only the nav pins.
+  &.navigation-topics,
+  &.navigation-categories,
+  &.navigation-category,
+  &.tags-page {
+    #main-outlet {
+      --main-outlet-padding-top: 0;
+      --main-outlet-padding-x: 0;
+    }
+  }
+
+  #main-outlet > .list-controls {
+    position: sticky;
+    top: calc(var(--app-frame-inset) - var(--list-heading-height, 0px));
+    z-index: z("timeline");
+    padding-top: var(--space-4);
+    background: var(--secondary);
+  }
+
+  // Collapsed sidebar: the reopen button sits in the content card's corner,
+  // where the sidebar header's toggle is while the sidebar is open, and the
+  // bars make room for it.
+  .sidebar-reopen {
+    top: calc(var(--app-frame-inset) + var(--space-1));
+    left: calc(var(--app-frame-inset) + var(--space-2));
+  }
+
+  &:not(.has-sidebar-page) {
+    --app-frame-reopen-space: 2.75rem;
+
+    .list-controls .navigation-container {
+      width: calc(
+        100% - 2 * var(--nav-horizontal-padding) - var(--app-frame-reopen-space)
+      );
+      padding-left: calc(
+        var(--nav-horizontal-padding) + var(--app-frame-reopen-space)
+      );
+    }
+
+    .topic-breadcrumb__container {
+      padding-left: calc(
+        var(--topic-breadcrumb-padding-x) + var(--app-frame-reopen-space)
+      );
+    }
+  }
+
+  // Composer: spans the content card rather than the viewport. Core aligns
+  // the previewless composer with `--d-max-width`, which this theme sets to
+  // the viewport width, so its wide-screen rule lands it over the sidebar.
+  #reply-control:not(.fullscreen) {
+    left: var(--app-frame-content-left);
+    right: var(--app-frame-gap);
+    width: auto;
+    margin-inline: auto;
+
+    &.hide-preview {
+      width: auto;
+      margin-inline: 0;
+    }
+  }
+
+  // The gap between the cards opens and closes with the sidebar column; core
+  // transitions only the columns.
+  &.sidebar-animate #main-outlet-wrapper {
+    @media (prefers-reduced-motion: no-preference) {
+      transition-property: grid-template-columns, max-width, column-gap;
+    }
+  }
+}
+
+// Full-page chat inside the card. Chat sizes itself to the viewport minus
+// `--main-outlet-offset` (chat-height-mixin.scss); core writes that inline on
+// the root element, so redefining it on the body shrinks every chat height
+// by the gutters and card borders. The card's border replaces chat's own.
+html.desktop-view.has-full-page-chat body.no-site-header {
+  --main-outlet-offset: calc(
+    2 * var(--app-frame-gap) + 2 * var(--app-frame-border-width)
+  );
+
+  #main-outlet-wrapper {
+    gap: 0 var(--d-main-content-gap);
+  }
+
+  .full-page-chat {
+    border-inline: 0;
+  }
+}

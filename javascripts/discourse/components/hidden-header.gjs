@@ -20,6 +20,18 @@ import DButton from "discourse/ui-kit/d-button";
  * Narrow desktop and mobile keep the header: there the sidebar is a slide-in
  * opened from it.
  */
+/**
+ * The frame's inset in whole pixels, like core's own offsets. It is a
+ * registered custom property (app-frame.scss), so it computes to pixels
+ * whatever units the stylesheet uses, and to 0 where the frame is off.
+ */
+function frameInset() {
+  const value = getComputedStyle(document.body).getPropertyValue(
+    "--app-frame-inset"
+  );
+  return Math.floor(parseFloat(value)) || 0;
+}
+
 export default class HiddenHeader extends Component {
   @service appEvents;
   @service header;
@@ -31,9 +43,11 @@ export default class HiddenHeader extends Component {
   // pages without the topic bar would be left with no offset at all. Seeded
   // here; core corrects them whenever something above the main outlet gives
   // them a real value. The values are tracked state that this render has
-  // already read, so the write waits for the render to finish.
+  // already read, so the write waits for the render to finish. The app
+  // frame's inset goes with the hidden header, so it is cleared on teardown.
   seedOffsets = modifier(() => {
     scheduleOnce("afterRender", this, this.applyOffsets);
+    return () => scheduleOnce("afterRender", this.header, "setFrameInset", 0);
   });
 
   constructor() {
@@ -51,6 +65,7 @@ export default class HiddenHeader extends Component {
     this.header.headerOffset = 0;
     this.header.mainOutletOffset = 0;
     document.documentElement.style.setProperty("--main-outlet-offset", "0px");
+    this.header.setFrameInset(frameInset());
   }
 
   get applicationController() {

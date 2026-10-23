@@ -1,6 +1,7 @@
 import { tracked } from "@glimmer/tracking";
 import { apiInitializer } from "discourse/lib/api";
 import HiddenHeader from "../components/hidden-header";
+import ListNavOffset from "../components/list-nav-offset";
 import SidebarHeader from "../components/sidebar-header";
 import { SIDEBAR_SEARCH_INPUT_ID } from "../components/sidebar-search";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
@@ -16,6 +17,15 @@ export default apiInitializer((api) => {
         /** Height of the theme's sticky breadcrumb bar, stacked under the site header. */
         @tracked breadcrumbHeight = 0;
 
+        /**
+         * Viewport top to the inside of the content card's top edge while
+         * the app frame is on (see app-frame.scss); 0 otherwise.
+         */
+        @tracked frameInset = 0;
+
+        /** Height of the list nav bar while the app frame pins it; 0 elsewhere. */
+        @tracked listNavHeight = 0;
+
         get topicInfoVisible() {
           return false;
         }
@@ -27,7 +37,12 @@ export default apiInitializer((api) => {
         // boundary sits a bar's height too high and every jump reports the
         // post before the one it landed on.
         get headerOffset() {
-          return super.headerOffset + this.breadcrumbHeight;
+          return (
+            super.headerOffset +
+            this.frameInset +
+            this.breadcrumbHeight +
+            this.listNavHeight
+          );
         }
 
         set headerOffset(value) {
@@ -45,6 +60,22 @@ export default apiInitializer((api) => {
             return;
           }
           this.breadcrumbHeight = height;
+          this.syncHeaderOffsetProperty();
+        }
+
+        setFrameInset(inset) {
+          if (this.frameInset === inset) {
+            return;
+          }
+          this.frameInset = inset;
+          this.syncHeaderOffsetProperty();
+        }
+
+        setListNavHeight(height) {
+          if (this.listNavHeight === height) {
+            return;
+          }
+          this.listNavHeight = height;
           this.syncHeaderOffsetProperty();
         }
 
@@ -123,6 +154,10 @@ export default apiInitializer((api) => {
   );
 
   api.renderInOutlet("before-sidebar-sections", SidebarHeader);
+
+  // The list nav bar's height joins the header offset while the app frame
+  // pins the bar (see app-frame.scss).
+  api.renderInOutlet("discovery-navigation-bar-above", ListNavOffset);
 
   // On wide desktop the site header is hidden; this stands in for the parts
   // of it still needed (see the component).
