@@ -2,9 +2,7 @@ import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import SearchMenu from "discourse/components/search-menu";
 import { bind } from "discourse/lib/decorators";
-import DButton from "discourse/ui-kit/d-button";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
-import { i18n } from "discourse-i18n";
 
 /** The search input's id, which the search service is pointed at. */
 export const SIDEBAR_SEARCH_INPUT_ID = "sidebar-search-input";
@@ -15,7 +13,8 @@ export const SIDEBAR_SEARCH_INPUT_ID = "sidebar-search-input";
  * core's search field and its results (recent searches, suggestions, and
  * results as you type), with the results flowing under the field rather
  * than in a dropdown of their own. Laid out like chat's channel palette: the
- * magnifier inside the field, a close button beside it, padded rows below.
+ * magnifier inside the field, padded rows below. Escape or a click outside
+ * closes it, as with any menu.
  *
  * @param {Function} close - closes the menu (from the menu instance)
  */
@@ -54,13 +53,6 @@ export default class SidebarSearch extends Component {
           @location="header"
           @onClose={{@close}}
           @searchInputId={{SIDEBAR_SEARCH_INPUT_ID}}
-        />
-
-        <DButton
-          @action={{@close}}
-          @icon="xmark"
-          @translatedTitle={{i18n "close"}}
-          class="btn-flat sidebar-search__close"
         />
       </div>
     </div>

@@ -19,12 +19,35 @@
   --accent-color-1: #14489c;
 
   // --accent-color-1: oklch(from var(--color-1));
-  --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.25) c h);
+  --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.35) c h);
   --accent-color-lighter: oklch(
-    from var(--accent-color-1) calc(l * 1.5) calc(c * 0.5) h
+    from var(--accent-color-1) calc(l * 1.85) calc(c * 0.5) h
   );
-  --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.75) c h);
+  --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.95) c h);
   --accent-color-darker: oklch(from var(--accent-color-1) calc(l * 0.5) c h);
+
+  /* Overwrite color mapping - tertiary */
+  --tertiary: var(--accent-color-1); /* Blue */
+  --tertiary-hover: var(--accent-color-darker);
+  --tertiary-high: var(--accent-color-1);
+  --tertiary-medium: var(--accent-color-light);
+  --tertiary-low: var(--accent-color-lighter);
+  --tertiary-very-low: var(--accent-color-lighter);
+  --tertiary-25: var(--accent-color-lightest);
+  --tertiary-50: var(--accent-color-lighter);
+  --tertiary-100: var(--accent-color-lighter);
+  --tertiary-200: var(--accent-color-lighter);
+  --tertiary-300: var(--accent-color-lighter);
+  --tertiary-400: var(--accent-color-lighter);
+  --tertiary-500: var(--accent-color-lighter);
+  --tertiary-600: var(--accent-color-light);
+  --tertiary-700: var(--accent-color-light);
+  --tertiary-800: var(--accent-color-light);
+  --tertiary-900: var(--accent-color-1);
+  --tertiary-or-tertiary-low: var(--accent-color-1);
+  --tertiary-low-or-tertiary-high: var(--accent-color-lighter);
+  --tertiary-med-or-tertiary: var(--accent-color-light);
+  --tertiary-or-white: var(--accent-color-1);
 
   /* Overwrite color mapping */
   --header_primary: var(--color-6);
@@ -61,14 +84,6 @@
   --primary: var(--color-6); /* Black */
   --secondary: var(--color-1); /* White */
   --secondary-rgb: var(--color-1);
-  --tertiary: var(--accent-color-1); /* Blue */
-  --tertiary-hover: var(--accent-color-darker);
-  --tertiary-medium: var(--accent-color-light);
-  --tertiary-med-or-tertiary: var(--accent-color-light);
-  --tertiary-med-or-tertiary-low: var(--accent-color-lighter);
-  --tertiary-very-low: var(--accent-color-lighter);
-  --tertiary-low: var(--accent-color-lighter);
-  --tertiary-25: var(--accent-color-lightest);
   --d-unread-notification-background: var(--d-sidebar-active-background);
 
   // sidebar
@@ -150,6 +165,11 @@
     --d-button-default-bg-color: var(--color-6);
     --d-button-default-bg-color--hover: var(--color-5);
   }
+}
+
+.user-menu .quick-access-panel .user-menu-button-profile .d-icon,
+.user-notifications-list .user-menu-button-profile .d-icon {
+  color: var(--d-sidebar-link-icon-color);
 }
 
 // hide tag comma

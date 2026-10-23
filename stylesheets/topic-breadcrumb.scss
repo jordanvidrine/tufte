@@ -16,7 +16,7 @@
   position: sticky;
 
   // Subtract own height since --header-offset includes breadcrumb height
-  top: calc(var(--header-offset, 60px) - var(--breadcrumb-height, 0px) + 1px);
+  top: 0;
   z-index: z("header");
   background: var(--secondary);
   border-bottom: 1px solid var(--content-border-color);
