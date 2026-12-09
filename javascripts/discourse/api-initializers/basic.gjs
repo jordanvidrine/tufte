@@ -1,5 +1,8 @@
 import { tracked } from "@glimmer/tracking";
 import { apiInitializer } from "discourse/lib/api";
+import ComposerDock from "../components/composer-dock";
+import ComposerDockResizer from "../components/composer-dock-resizer";
+import ComposerDockToggle from "../components/composer-dock-toggle";
 import HiddenHeader from "../components/hidden-header";
 import ListBreadcrumb from "../components/list-breadcrumb";
 import ListNavOffset from "../components/list-nav-offset";
@@ -128,4 +131,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("discovery-navigation-bar-above", ListBreadcrumb);
   api.renderInOutlet("before-create-topic-button", ListSearchButton);
   api.renderInOutlet("below-site-header", HiddenHeader);
+  api.renderInOutlet("below-site-header", ComposerDock);
+  api.renderInOutlet("before-composer-toggles", ComposerDockToggle);
+  api.renderInOutlet("composer-open", ComposerDockResizer);
 });

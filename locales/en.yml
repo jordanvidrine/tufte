@@ -1,6 +1,6 @@
 en:
   theme_metadata:
-    description: ''
+    description: ""
     settings:
       example_setting: A description of a setting.
   horizontal_timeline:
@@ -15,3 +15,7 @@ en:
     clear: "Remove filter"
   topic_breadcrumb:
     messages: "Messages"
+  composer_dock:
+    dock: "Dock beside the content"
+    undock: "Move to the bottom"
+    resize: "Resize composer"

@@ -1,0 +1,46 @@
+// Docked composer
+// Block: .composer-dock (composer-dock.gjs and its toggle and resizer)
+//
+// In the app frame the composer can be a third card after the content, as
+// tall as the frame. Core still owns the composer; this only moves it.
+:root {
+  --composer-dock-width: clamp(22rem, 33vw, 42rem);
+}
+
+// The card is too narrow for core's side-by-side preview, so the preview
+// goes under the editor instead.
+body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
+  .d-editor-container {
+    display: grid;
+    grid-template-rows: min-content minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "fields"
+      "editor"
+      "preview";
+  }
+
+  .d-editor-textarea-column {
+    grid-area: editor;
+  }
+
+  .d-editor-preview-wrapper {
+    grid-area: preview;
+    margin: 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--primary-low);
+  }
+}
+
+.composer-dock-resizer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  width: var(--space-2);
+}
+
+// Points the panel icon at the side the composer docks to
+.composer-dock-toggle .d-icon {
+  transform: scaleX(-1);
+}

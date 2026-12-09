@@ -233,6 +233,44 @@ body.has-app-frame:not(
     }
   }
 
+  // A third card after the content (composer-dock.scss)
+  &.has-docked-composer {
+    // Core's offsets for a composer along the bottom of the page
+    --composer-height: 0px;
+
+    #main-outlet-wrapper {
+      padding-inline-end: calc(
+        2 * var(--app-frame-gap) + var(--composer-dock-width)
+      );
+    }
+
+    #reply-control:is(.open, .saving):not(.fullscreen) {
+      inset-block: var(--app-frame-gap);
+      inset-inline: auto var(--app-frame-gap);
+      box-sizing: border-box;
+      width: var(--composer-dock-width);
+      max-width: none;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      margin: 0;
+      border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+      border-radius: var(--app-frame-radius);
+      box-shadow: none;
+      pointer-events: auto;
+      transition: none;
+
+      .grippie {
+        display: none;
+      }
+
+      .composer-popup {
+        width: auto;
+        inset-inline: 1rem;
+      }
+    }
+  }
+
   // Core transitions only the columns
   &.sidebar-animate #main-outlet-wrapper {
     @media (prefers-reduced-motion: no-preference) {
