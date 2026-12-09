@@ -255,6 +255,11 @@ html.has-full-page-chat body.has-app-frame {
   .full-page-chat {
     border-inline: 0;
   }
+
+  // Core hides the powered-by link on chat, so it needs no room
+  #main-outlet-wrapper:has(> .powered-by-discourse) #main-outlet {
+    padding-bottom: 0;
+  }
 }
 
 // Overscroll and short pages show the root's background
