@@ -292,28 +292,29 @@ export default class TopicBreadcrumb extends Component {
               {{/if}}
 
               {{#if this.topicTitle}}
-                <span class="topic-breadcrumb__segment --title">
+                {{! The page's heading: the stylesheet hides core's title }}
+                <h1 class="topic-breadcrumb__segment --title">
                   {{#if this.canEdit}}
                     <a
                       href={{this.topicUrl}}
                       class="topic-breadcrumb__link"
                       {{on "click" this.startEditing}}
                     >
-                      <span class="topic-breadcrumb__title">{{trustHTML
-                          this.topicTitle
-                        }}</span>
+                      <span
+                        class="topic-breadcrumb__title fancy-title"
+                      >{{trustHTML this.topicTitle}}</span>
                       <span class="topic-breadcrumb__edit-icon">
                         {{dIcon "pencil"}}
                       </span>
                     </a>
                   {{else}}
                     <a href={{this.topicUrl}} class="topic-breadcrumb__link">
-                      <span class="topic-breadcrumb__title">{{trustHTML
-                          this.topicTitle
-                        }}</span>
+                      <span
+                        class="topic-breadcrumb__title fancy-title"
+                      >{{trustHTML this.topicTitle}}</span>
                     </a>
                   {{/if}}
-                </span>
+                </h1>
               {{/if}}
 
               {{#if this.timelineState.showReadout}}

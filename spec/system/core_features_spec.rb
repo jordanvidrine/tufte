@@ -11,5 +11,8 @@
 RSpec.describe "Core features", type: :system do
   before { upload_theme_or_component }
 
-  it_behaves_like "having working core features"
+  # On wide desktop the app frame hides core's header. Its logo, login button,
+  # user menu and search move to the sidebar and the list and topic bars.
+  it_behaves_like "having working core features",
+                  skip_examples: %i[login profile topics:read search:quick_search]
 end

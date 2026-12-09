@@ -88,9 +88,11 @@
 
     // The one segment that shrinks
     &.--title {
-      font-weight: 700;
       flex-shrink: 1;
       min-width: 0;
+      margin: 0;
+      font: inherit;
+      font-weight: 700;
     }
   }
 
