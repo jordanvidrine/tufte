@@ -17,12 +17,18 @@ import ListViewsMenu from "./list-views-menu";
  */
 export default class ListBreadcrumb extends Component {
   @service currentUser;
+  @service mobileTabBar;
   @service router;
   @service site;
   @service siteSettings;
 
   get show() {
     return !!this.#filterType && !this.#additionalTags;
+  }
+
+  // Core's mobile tab bar carries the list's views itself.
+  get showViewsMenu() {
+    return !this.mobileTabBar.enabled;
   }
 
   get category() {
@@ -118,14 +124,16 @@ export default class ListBreadcrumb extends Component {
               @noSubcategories={{this.noSubcategories}}
               @tag={{this.tag}}
             />
-            <span class="topic-breadcrumb__divider"></span>
-            <ListViewsMenu
-              @category={{this.category}}
-              @filterMode={{this.filterMode}}
-              @navItems={{this.navItems}}
-              @noSubcategories={{this.noSubcategories}}
-              @tag={{this.tag}}
-            />
+            {{#if this.showViewsMenu}}
+              <span class="topic-breadcrumb__divider"></span>
+              <ListViewsMenu
+                @category={{this.category}}
+                @filterMode={{this.filterMode}}
+                @navItems={{this.navItems}}
+                @noSubcategories={{this.noSubcategories}}
+                @tag={{this.tag}}
+              />
+            {{/if}}
           </div>
         </div>
       </div>

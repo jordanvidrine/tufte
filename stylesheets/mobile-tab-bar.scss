@@ -1,0 +1,17 @@
+// Core's mobile tab bar
+//
+// The border is laid over each floating strip rather than set on it: the
+// controls row has a fixed height its buttons fill, so a real border would
+// sit under them.
+.mobile-tab-bar__controls,
+.mobile-tab-bar__views {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border: 1px solid var(--content-border-color);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}

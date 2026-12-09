@@ -19,7 +19,7 @@
 
 .sidebar-wrapper {
   .sidebar-sections {
-    gap: var(--space-3);
+    gap: 0;
   }
 
   .sidebar-section-wrapper {
@@ -52,8 +52,20 @@
     font-size: 0.375rem;
   }
 
+  // Highlighted on hover like the links under it
   .sidebar-section-header-wrapper {
     min-height: 1.75rem;
+    border-radius: var(--token-radius-normal);
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--d-sidebar-highlight-background);
+
+        .sidebar-section-header {
+          color: var(--d-sidebar-highlight-color);
+        }
+      }
+    }
   }
 
   // The wrapper already carries the row padding
@@ -63,10 +75,17 @@
     color: var(--ink-faint);
     text-transform: none;
     letter-spacing: 0.01em;
+    gap: var(--space-1);
 
-    .sidebar-section-header-caret .d-icon {
-      font-size: 0.625rem;
-      color: var(--ink-faint);
+    // After the name rather than before it
+    .sidebar-section-header-caret {
+      order: 1;
+      width: auto;
+
+      .d-icon {
+        font-size: 0.625rem;
+        color: currentcolor;
+      }
     }
   }
 

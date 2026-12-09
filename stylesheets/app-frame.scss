@@ -137,10 +137,6 @@ body.has-app-frame:not(
   }
 
   // The brand row spans the content bar's height, so the two line up
-  .sidebar-header {
-    padding-top: 0;
-  }
-
   .sidebar-header__brand {
     min-height: var(--topic-breadcrumb-height);
   }
