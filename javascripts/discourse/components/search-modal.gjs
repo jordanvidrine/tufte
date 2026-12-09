@@ -10,11 +10,8 @@ export const SEARCH_INPUT_ID = "search-modal-input";
 
 /**
  * @component SearchModal
- * Core's search field and its results (recent searches, suggestions, and
- * results as you type) in a quick palette modal, like chat's: pinned near
- * the top of the window over a dimmed page, the results flowing under the
- * field rather than in a dropdown of their own. Opened from the search
- * icons (search-button.gjs) and core's search shortcut (/).
+ * Core's search field and results in a quick palette modal, opened from the
+ * search icons (search-button.gjs) and core's search shortcut.
  *
  * @param {Function} closeModal
  */
@@ -23,18 +20,17 @@ export default class SearchModal extends Component {
 
   constructor() {
     super(...arguments);
-    // Choosing a result closes the modal through `onClose`; this covers any
-    // other navigation while it is open.
-    this.router.on("routeDidChange", this.close);
+    // Choosing a result closes through `onClose`; this covers other navigation.
+    this.router.on("routeDidChange", this._close);
   }
 
   willDestroy() {
     super.willDestroy(...arguments);
-    this.router.off("routeDidChange", this.close);
+    this.router.off("routeDidChange", this._close);
   }
 
   @bind
-  close() {
+  _close() {
     this.args.closeModal();
   }
 
@@ -45,10 +41,8 @@ export default class SearchModal extends Component {
       @hideHeader={{true}}
       @title="search.title"
     >
-      {{! Core's component renders its own block with the field and the
-          results; the stylesheet flattens it so these all share one grid.
-          The search service only walks the arrow keys through results that
-          sit inside a `.search-menu`, so the wrapper carries that class. }}
+      {{! The search service only arrow-keys through results inside a
+          `.search-menu`. The stylesheet flattens SearchMenu into this grid. }}
       <div class="search-modal__menu search-menu">
         {{dIcon "magnifying-glass" class="search-modal__icon"}}
 

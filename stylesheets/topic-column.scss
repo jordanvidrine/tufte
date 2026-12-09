@@ -1,10 +1,8 @@
 // Centred topic column
 //
-// The horizontal timeline in the topic bar replaces core's right-hand
-// timeline (horizontal-timeline.scss), which leaves the posts hugging the
-// left of a wide card. The posts and what follows them are centred as one
-// column of a post's width instead; the topic bar above them still runs
-// edge to edge.
+// Without core's timeline column the posts would hug one side of the card,
+// so they and what follows them are centred as one column. Desktop only, as
+// is the timeline transformer (basic.gjs).
 .desktop-view {
   --topic-column-width: calc(
     var(--topic-avatar-width) + var(--topic-body-width) + 2 *
@@ -21,10 +19,21 @@
     margin-inline: auto;
   }
 
-  // Core already sizes this to the post column (it holds the topic timer
-  // and slow mode notices, and the loading spinner) but leaves it on the
-  // left.
+  // Core sizes it to the post column but doesn't centre it
   .topic-area > .loading-container {
     margin-inline: auto;
   }
+}
+
+// Core caps it at a share of `--d-max-width`, which this theme sets to the
+// viewport width; on desktop the column above sizes it instead.
+.more-topics__container {
+  max-width: none;
+}
+
+// A note under the list, not a heading
+.more-topics__browse-more {
+  color: var(--primary-medium);
+  font-size: var(--font-0);
+  font-weight: normal;
 }

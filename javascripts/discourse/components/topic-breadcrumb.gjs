@@ -5,18 +5,20 @@ import { action, get } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { cancel, scheduleOnce } from "@ember/runloop";
 import { service } from "@ember/service";
-import { htmlSafe } from "@ember/template";
+import { trustHTML } from "@ember/template";
 import { modifier } from "ember-modifier";
-import DButton from "discourse/components/d-button";
-import TextField from "discourse/components/text-field";
 import TopicAdminMenu from "discourse/components/topic-admin-menu";
-import categoryLink from "discourse/helpers/category-link";
-import icon from "discourse/helpers/d-icon";
+import bodyClass from "discourse/helpers/body-class";
 import routeAction from "discourse/helpers/route-action";
 import discourseDebounce from "discourse/lib/debounce";
-import autoFocus from "discourse/modifiers/auto-focus";
 import TopicNotificationsButton from "discourse/select-kit/components/topic-notifications-button";
 import { and } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
+import DTextField from "discourse/ui-kit/d-text-field";
+import dCategoryLink from "discourse/ui-kit/helpers/d-category-link";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
+import dAutoFocus from "discourse/ui-kit/modifiers/d-auto-focus";
 import { i18n } from "discourse-i18n";
 import { isAppFrame } from "../lib/app-frame";
 import HorizontalTimelineState from "../lib/horizontal-timeline-state";
@@ -27,74 +29,74 @@ const DEBOUNCE_DELAY = 10;
 
 /**
  * @component TopicBreadcrumb
- * Renders a sticky breadcrumb bar at the top of topic pages
- * Shows: category / subcategory / topic title (editable), tags,
- * search and the timeline actions (admin, reply, notifications) on the right,
- * and the horizontal topic timeline along its bottom edge (desktop only).
+ * The sticky bar at the top of topic pages: the category path and the topic's
+ * title (editable in place), its tags, search and core's timeline actions,
+ * and the horizontal timeline along its bottom edge on desktop.
  */
 export default class TopicBreadcrumb extends Component {
   @service currentUser;
   @service header;
-  @service site;
   @service router;
+  @service site;
 
   trackOffset = modifier((element) => {
-    this._element = element;
+    this.#element = element;
+    this.#updateBreadcrumbHeight();
 
-    // Initial calculation
-    this._updateBreadcrumbHeight();
-
-    // Watch for size changes
-    this._resizeObserver = new ResizeObserver(() => {
-      this._debouncedUpdateHeight();
+    this.#resizeObserver = new ResizeObserver(() => {
+      this.#recalculationTimer = discourseDebounce(
+        this,
+        this.#updateBreadcrumbHeight,
+        DEBOUNCE_DELAY
+      );
     });
-    this._resizeObserver.observe(element);
+    this.#resizeObserver.observe(element);
 
-    // Cleanup on destroy
     return () => {
-      this._resizeObserver?.disconnect();
-      cancel(this._recalculationTimer);
-      this._removeBreadcrumbHeight();
+      this.#resizeObserver?.disconnect();
+      cancel(this.#recalculationTimer);
+      document.documentElement.style.removeProperty("--breadcrumb-height");
+      this.#syncHeaderOffset(0);
     };
   });
 
-  _element = null;
-  _resizeObserver = null;
-  _recalculationTimer = null;
+  #element = null;
+  #recalculationTimer = null;
+  #resizeObserver = null;
 
   /** @type {HorizontalTimelineState | null} */
-  _timelineState = null;
+  #timelineState = null;
 
-  get topicController() {
-    return getOwner(this).lookup("controller:topic");
+  get isTopicRoute() {
+    return this.router.currentRouteName?.startsWith("topic.");
   }
 
   get topic() {
     return this.header.topicInfo;
   }
 
-  get isTopicRoute() {
-    return this.router.currentRouteName?.startsWith("topic.");
+  get topicController() {
+    return getOwner(this).lookup("controller:topic");
+  }
+
+  get canEdit() {
+    return get(this.topic, "details.can_edit");
   }
 
   get category() {
     return this.topic?.category;
   }
 
-  get parentCategory() {
-    return this.category?.parentCategory;
-  }
-
   get grandparentCategory() {
     return this.parentCategory?.parentCategory;
   }
 
-  get topicTitle() {
-    return this.topic?.fancyTitle;
+  get isPrivateMessage() {
+    return this.topic?.isPrivateMessage && !this.topic?.is_warning;
   }
 
-  get topicUrl() {
-    return this.topic?.url;
+  get parentCategory() {
+    return this.category?.parentCategory;
   }
 
   get tags() {
@@ -106,19 +108,38 @@ export default class TopicBreadcrumb extends Component {
     );
   }
 
-  get isPrivateMessage() {
-    return this.topic?.isPrivateMessage && !this.topic?.is_warning;
+  get topicTitle() {
+    return this.topic?.fancyTitle;
   }
 
-  get canEdit() {
-    return get(this.topic, "details.can_edit");
+  get topicUrl() {
+    return this.topic?.url;
   }
 
-  // ---- Horizontal timeline -------------------------------------------------
+  get showTimeline() {
+    return this.site.desktopView && !!this.timelineTopic;
+  }
+
+  /** One per topic visit, so the line and the readout always agree. */
+  get timelineState() {
+    const topic = this.timelineTopic;
+    if (!topic) {
+      return null;
+    }
+
+    if (this.#timelineState?.topic !== topic) {
+      this.#timelineState = new HorizontalTimelineState(
+        topic,
+        this.topicController.enteredIndex
+      );
+    }
+
+    return this.#timelineState;
+  }
 
   /**
-   * The topic controller's model, which is what carries the post stream the
-   * timeline reads. Only used while it is the same topic the header shows.
+   * The topic controller's model, which carries the post stream. Only while
+   * it is the topic the header shows.
    */
   get timelineTopic() {
     const model = this.topicController?.model;
@@ -128,30 +149,6 @@ export default class TopicBreadcrumb extends Component {
     return model;
   }
 
-  get showTimeline() {
-    return this.site.desktopView && !!this.timelineTopic;
-  }
-
-  /**
-   * One shared state object per topic visit, so the line and the readout in
-   * this bar always agree. Recreated whenever the topic changes.
-   */
-  get timelineState() {
-    const topic = this.timelineTopic;
-    if (!topic) {
-      return null;
-    }
-
-    if (this._timelineState?.topic !== topic) {
-      this._timelineState = new HorizontalTimelineState(
-        topic,
-        this.topicController.enteredIndex
-      );
-    }
-
-    return this._timelineState;
-  }
-
   get canReply() {
     return !!this.currentUser && !!get(this.topic, "details.can_create_post");
   }
@@ -159,74 +156,6 @@ export default class TopicBreadcrumb extends Component {
   // In the app frame core's header, and its search, is hidden.
   get showSearch() {
     return isAppFrame(getOwner(this));
-  }
-
-  @action
-  reply() {
-    this.topicController.replyToPost(null);
-  }
-
-  // ---- Sticky offset -------------------------------------------------------
-
-  _debouncedUpdateHeight() {
-    this._recalculationTimer = discourseDebounce(
-      this,
-      this._updateBreadcrumbHeight,
-      DEBOUNCE_DELAY
-    );
-  }
-
-  _updateBreadcrumbHeight() {
-    if (!this._element) {
-      return;
-    }
-
-    const breadcrumbHeight = Math.floor(
-      this._element.getBoundingClientRect().height
-    );
-
-    // Set the breadcrumb height so CSS can subtract it for self-positioning
-    document.documentElement.style.setProperty(
-      "--breadcrumb-height",
-      `${breadcrumbHeight}px`
-    );
-
-    this._syncHeaderOffset(breadcrumbHeight);
-  }
-
-  _removeBreadcrumbHeight() {
-    document.documentElement.style.removeProperty("--breadcrumb-height");
-    this._syncHeaderOffset(0);
-  }
-
-  // The header service folds the bar's height into `headerOffset` and
-  // `--header-offset`, so core's jump offsets and viewport tracking account
-  // for the bar. That is tracked state, and this runs from the insert
-  // modifier and the destructor, both inside a render pass, so the write is
-  // deferred until the pass has finished.
-  _syncHeaderOffset(breadcrumbHeight) {
-    scheduleOnce(
-      "afterRender",
-      this.header,
-      "setBreadcrumbHeight",
-      breadcrumbHeight
-    );
-  }
-
-  // ---- Title editing -------------------------------------------------------
-
-  @action
-  startEditing(event) {
-    event?.preventDefault();
-
-    if (!this.canEdit) {
-      return;
-    }
-
-    const controller = this.topicController;
-    if (controller) {
-      controller.set("editingTopic", true);
-    }
   }
 
   @action
@@ -245,25 +174,68 @@ export default class TopicBreadcrumb extends Component {
     }
   }
 
+  @action
+  reply() {
+    this.topicController.replyToPost(null);
+  }
+
+  @action
+  startEditing(event) {
+    event?.preventDefault();
+
+    if (!this.canEdit) {
+      return;
+    }
+
+    this.topicController?.set("editingTopic", true);
+  }
+
+  // The header service folds the height into the header offset. That is
+  // state this render read, so the write waits for the render to finish.
+  #syncHeaderOffset(breadcrumbHeight) {
+    scheduleOnce(
+      "afterRender",
+      this.header,
+      "setBreadcrumbHeight",
+      breadcrumbHeight
+    );
+  }
+
+  #updateBreadcrumbHeight() {
+    if (!this.#element) {
+      return;
+    }
+
+    const breadcrumbHeight = Math.floor(
+      this.#element.getBoundingClientRect().height
+    );
+    document.documentElement.style.setProperty(
+      "--breadcrumb-height",
+      `${breadcrumbHeight}px`
+    );
+    this.#syncHeaderOffset(breadcrumbHeight);
+  }
+
   <template>
     {{#if (and this.topic this.isTopicRoute)}}
       {{! template-lint-disable no-invalid-interactive }}
       <div
-        class="topic-breadcrumb
-          {{if this.topicController.editingTopic 'is-editing'}}
-          {{if this.showTimeline '--with-timeline'}}"
+        class={{dConcatClass
+          "topic-breadcrumb"
+          (if this.topicController.editingTopic "is-editing")
+          (if this.showTimeline "--with-timeline")
+        }}
         {{on "keydown" this.handleKeyDown}}
         {{this.trackOffset}}
       >
         <div class="topic-breadcrumb__container">
           {{#if this.topicController.editingTopic}}
-            {{! Edit mode }}
             <div class="topic-breadcrumb__edit-form">
-              <TextField
+              <DTextField
                 @id="breadcrumb-edit-title"
                 @value={{this.topicController.buffered.title}}
                 class="topic-breadcrumb__input"
-                {{autoFocus}}
+                {{dAutoFocus}}
               />
               <div class="topic-breadcrumb__edit-actions">
                 <DButton
@@ -281,18 +253,19 @@ export default class TopicBreadcrumb extends Component {
               </div>
             </div>
           {{else}}
-            {{! Display mode }}
             <div class="topic-breadcrumb__path">
               {{#if this.isPrivateMessage}}
                 <span class="topic-breadcrumb__segment --pm">
-                  {{icon "envelope"}}
-                  <span>Messages</span>
+                  {{dIcon "envelope"}}
+                  <span>{{i18n
+                      (themePrefix "topic_breadcrumb.messages")
+                    }}</span>
                 </span>
                 <span class="topic-breadcrumb__separator">/</span>
               {{else}}
                 {{#if this.grandparentCategory}}
                   <span class="topic-breadcrumb__segment --category">
-                    {{categoryLink
+                    {{dCategoryLink
                       this.grandparentCategory
                       (hash hideParent=true allowUncategorized=true)
                     }}
@@ -302,7 +275,7 @@ export default class TopicBreadcrumb extends Component {
 
                 {{#if this.parentCategory}}
                   <span class="topic-breadcrumb__segment --category">
-                    {{categoryLink
+                    {{dCategoryLink
                       this.parentCategory
                       (hash hideParent=true allowUncategorized=true)
                     }}
@@ -312,7 +285,7 @@ export default class TopicBreadcrumb extends Component {
 
                 {{#if this.category}}
                   <span class="topic-breadcrumb__segment --category">
-                    {{categoryLink
+                    {{dCategoryLink
                       this.category
                       (hash hideParent=true allowUncategorized=true)
                     }}
@@ -329,21 +302,23 @@ export default class TopicBreadcrumb extends Component {
                       class="topic-breadcrumb__link"
                       {{on "click" this.startEditing}}
                     >
-                      {{htmlSafe this.topicTitle}}
+                      <span class="topic-breadcrumb__title">{{trustHTML
+                          this.topicTitle
+                        }}</span>
                       <span class="topic-breadcrumb__edit-icon">
-                        {{icon "pencil"}}
+                        {{dIcon "pencil"}}
                       </span>
                     </a>
                   {{else}}
                     <a href={{this.topicUrl}} class="topic-breadcrumb__link">
-                      {{htmlSafe this.topicTitle}}
+                      <span class="topic-breadcrumb__title">{{trustHTML
+                          this.topicTitle
+                        }}</span>
                     </a>
                   {{/if}}
                 </span>
               {{/if}}
 
-              {{! Transient position readout: only while dragging the
-                  timeline or while it has keyboard focus }}
               {{#if this.timelineState.showReadout}}
                 <div class="topic-breadcrumb__readout" aria-hidden="true">
                   <span class="topic-breadcrumb__readout-position">
@@ -376,11 +351,11 @@ export default class TopicBreadcrumb extends Component {
           {{/if}}
 
           {{#if this.showTimeline}}
-            {{! Timeline actions, moved here from core's vertical timeline }}
             <div class="topic-breadcrumb__actions">
               {{#if this.showSearch}}
+                {{bodyClass "has-bar-search"}}
                 <SearchButton
-                  @triggerClass="btn-transparent topic-breadcrumb__action topic-breadcrumb__search"
+                  class="btn-transparent topic-breadcrumb__action topic-breadcrumb__search"
                 />
               {{/if}}
 
@@ -409,9 +384,9 @@ export default class TopicBreadcrumb extends Component {
               {{#if this.canReply}}
                 <DButton
                   class="btn-transparent topic-breadcrumb__action topic-breadcrumb__reply"
-                  title={{i18n "topic.reply.help"}}
                   @action={{this.reply}}
                   @icon="reply"
+                  @title="topic.reply.help"
                 />
               {{/if}}
 

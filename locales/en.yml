@@ -13,3 +13,5 @@ en:
     new_topic: "New topic"
   list_filters:
     clear: "Remove filter"
+  topic_breadcrumb:
+    messages: "Messages"

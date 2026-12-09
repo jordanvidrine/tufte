@@ -233,9 +233,7 @@
   --d-chat-input-focused-shadow: 0 0 1px 0 var(--accent);
 }
 
-// Views: core colours busy topics orange; here they keep the text colour
-// and the busiest stay bold (core's own weight), which keeps the list to
-// ink and the accent.
+// Core's heat colours for busy topics are !important; the list keeps to ink
 .topic-list,
 .topic-map {
   .heatmap-low,
@@ -266,7 +264,6 @@
   color: var(--d-sidebar-link-icon-color);
 }
 
-// hide tag comma
 .discourse-tags__tag-separator {
   --tag-text-color: transparent;
 }

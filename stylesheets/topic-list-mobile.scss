@@ -1,0 +1,45 @@
+// Mobile topic list
+//
+// Core's mobile row runs a size or two above the desktop list. These match
+// it to desktop: the title at the list's title size, a smaller avatar, and
+// the counts and badges at the list's data size. The classes are only on
+// core's mobile row.
+.topic-list-item {
+  --topic-list-mobile-avatar-size: 2rem;
+  --topic-list-mobile-avatar-gap: 0.625rem;
+
+  .pull-left .avatar {
+    width: var(--topic-list-mobile-avatar-size);
+    height: var(--topic-list-mobile-avatar-size);
+  }
+
+  // Core offsets the text by the large avatar with a physical margin
+  .topic-item-metadata.right {
+    margin-left: calc(
+      var(--topic-list-mobile-avatar-size) + var(--topic-list-mobile-avatar-gap)
+    );
+  }
+
+  .topic-item-metadata .main-link {
+    font-size: var(--d-topic-list-title-font-size);
+  }
+
+  // No taller than the title, or the stats line wraps beside it
+  .topic-item-metadata .num.posts-map {
+    min-height: 0;
+    font-size: var(--d-topic-list-data-font-size);
+  }
+
+  .topic-item-metadata .badge-notification {
+    font-size: var(--font-down-3);
+  }
+
+  .topic-item-stats {
+    margin-top: var(--space-1);
+  }
+
+  // The desktop list's data size, which badges scale down from as they do there
+  .topic-item-stats__category-tags {
+    font-size: var(--d-topic-list-data-font-size);
+  }
+}

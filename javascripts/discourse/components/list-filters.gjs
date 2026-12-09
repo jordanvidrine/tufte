@@ -16,11 +16,9 @@ import { i18n } from "discourse-i18n";
 
 /**
  * @component ListFilters
- * The list bar's category and tag filters, as pills: core's category and tag
- * pickers, laid out as core's breadcrumbs lay them out, each in a pill that
- * says whether it filters the list. An unset filter is an outlined pill with
- * a plus; a set one is tinted, with a button that clears it the way the
- * picker's "all categories" and "all tags" do.
+ * The list bar's category and tag filters: core's pickers, laid out as core's
+ * breadcrumbs lay them out, each in a pill. A set filter is tinted and has a
+ * button that clears it the way the picker's "all categories" and "all tags" do.
  *
  * @param {Category[]} categories - the categories the pickers offer
  * @param {Category} [category]
@@ -30,7 +28,7 @@ import { i18n } from "discourse-i18n";
 export default class ListFilters extends Component {
   @service siteSettings;
 
-  // As core's breadcrumbs: a picker for the top level, then one under each
+  // As core's breadcrumbs: one picker for the top level, then one under each
   // chosen category that has subcategories.
   @cached
   get categoryFilters() {
@@ -66,8 +64,7 @@ export default class ListFilters extends Component {
     return !!this.args.tag;
   }
 
-  // Back to the chosen category's parent (or none), keeping the tag, as the
-  // picker's "all categories" does.
+  // Back to the parent category, keeping the tag, as "all categories" does.
   @action
   clearCategory(filter) {
     DiscourseURL.routeToUrl(

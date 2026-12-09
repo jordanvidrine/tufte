@@ -1,14 +1,13 @@
 // Search modal
 // Block: .search-modal (search-modal.gjs)
 //
-// Core's search field and results in core's quick palette modal (the one
-// chat's Cmd+K switcher uses): pinned near the top over a dimmed page. In
-// the app frame it is centred over the content card rather than the window.
+// Core's search in core's quick palette modal, centred over the content card
+// in the app frame.
 .d-modal.search-modal {
   // The modal centres its box in this layer, so padding it by the sidebar
-  // column centres the box over the content card.
+  // column centres the box over the card.
   box-sizing: border-box;
-  padding-left: calc(
+  padding-inline-start: calc(
     var(--app-frame-content-left, 0px) - var(--app-frame-gap, 0px)
   );
 
@@ -17,9 +16,7 @@
     padding-block: 1rem 0.5rem;
   }
 
-  // One grid for the magnifier, the field and the results. Core's search
-  // component wraps the field and the results in a block of its own, which
-  // is flattened into the grid.
+  // One grid for the magnifier, the field and the results
   .search-modal__menu {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -46,12 +43,12 @@
     }
   }
 
-  // The magnifier sits over the field's left padding
+  // Over the field's start padding
   .search-modal__icon {
     grid-area: 1 / 1;
     z-index: 2;
     justify-self: start;
-    margin-left: 0.75rem;
+    margin-inline-start: 0.75rem;
     color: var(--ink-faint);
     pointer-events: none;
   }
@@ -87,12 +84,7 @@
     }
   }
 
-  // Result rows after Notion's search palette: the title in the text
-  // colour, a muted line of category, tags and date, then a muted excerpt.
-  // The hovered or focused row gets a rounded highlight inset from the
-  // panel edges, with the text lined up under the input's magnifier.
-  // Core's markup is kept; the rows are laid out on a grid so the
-  // excerpt's date can sit beside the category instead.
+  // Each result is a grid, so the excerpt's date can sit beside the category
   .results {
     --search-modal-row-inset: 0.75rem;
 
@@ -112,8 +104,7 @@
       border-radius: var(--d-border-radius);
       color: var(--primary);
 
-      // Chat's palette uses the tertiary tint here; in this palette that
-      // maps to a strong accent, so the theme's hover shade is used instead.
+      // Core's quick palette tint maps to the strong accent in this palette
       &:hover,
       &:focus {
         background: var(--d-hover);
@@ -161,8 +152,7 @@
         grid-area: 2 / 2 / 3 / 3;
       }
 
-      // The date follows the category and tags on their line, separated
-      // by a dot when there is something in front of it.
+      // A separator only when something comes before the date
       .search-link:has(.second-line > *) .relative-date::before {
         content: "·";
         margin-inline: 0.5em;
@@ -193,9 +183,7 @@
     }
   }
 
-  // Core's suggestions under an empty or partial field (recent searches,
-  // users, filters): rows like the results', each led by core's icon as a
-  // small faint mark in one column, without core's separator lines.
+  // Suggestions under an empty or partial field
   .search-menu-recent,
   .search-menu-assistant {
     border-top: 0;
@@ -225,15 +213,17 @@
     height: 1.25rem;
   }
 
-  // Clearing recent searches: a quiet action under them, lined up with
-  // their text rather than a full-width link
+  // Lined up with the recent searches' text
   .search-menu-recent .btn.clear-recent-searches {
     --d-button-transparent-text-color: var(--ink-faint);
     --d-button-transparent-text-color--hover: var(--primary);
     --d-button-transparent-bg-color--hover: transparent;
     width: auto;
-    margin: var(--space-1) 0 var(--space-1)
-      calc(var(--search-modal-row-inset) + 1rem + 1rem + var(--space-2));
+    margin-block: var(--space-1);
+    margin-inline: calc(
+        var(--search-modal-row-inset) + 1rem + 1rem + var(--space-2)
+      )
+      0;
     padding: 0;
     font-size: var(--font-down-1);
   }
@@ -242,7 +232,6 @@
     display: none;
   }
 
-  // Tags in results at the size of the line they sit on
   .results .discourse-tags {
     font-size: inherit;
 

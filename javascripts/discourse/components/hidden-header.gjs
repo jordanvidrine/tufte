@@ -11,21 +11,9 @@ import DButton from "discourse/ui-kit/d-button";
 import { isAppFrame } from "../lib/app-frame";
 
 /**
- * @component HiddenHeader
- * On wide desktop the site header is hidden (app-frame.scss): the sidebar
- * header carries the logo, search and navigation, and the user panel the
- * user menu. This stands in for what the rest of the
- * header still did there: a reopen button at the top left while the sidebar
- * is collapsed, and the keyboard shortcut that opened the header's user
- * menu, which now reopens the sidebar and opens its bell.
- *
- * Narrow desktop and mobile keep the header: there the sidebar is a slide-in
- * opened from it.
- */
-/**
- * The frame's inset in whole pixels, like core's own offsets. It is a
- * registered custom property (app-frame.scss), so it computes to pixels
- * whatever units the stylesheet uses, and to 0 where the frame is off.
+ * The frame's inset in whole pixels. `--app-frame-inset` is a registered
+ * custom property (app-frame.scss), so it computes to pixels whatever units
+ * the stylesheet uses, and to 0 where the frame is off.
  */
 function frameInset() {
   const value = getComputedStyle(document.body).getPropertyValue(
@@ -34,31 +22,55 @@ function frameInset() {
   return Math.floor(parseFloat(value)) || 0;
 }
 
+/**
+ * @component HiddenHeader
+ * Stands in for the site header the app frame hides: a reopen button while
+ * the sidebar is collapsed, and core's user menu shortcut, which reopens the
+ * sidebar and opens its bell.
+ */
 export default class HiddenHeader extends Component {
   @service appEvents;
   @service header;
 
-  // Core measures its offsets from the header and only writes them when they
-  // change, and an unset offset and a hidden header's zero compare equal, so
-  // pages without the topic bar would be left with no offset at all. Seeded
-  // here; core corrects them whenever something above the main outlet gives
-  // them a real value. The values are tracked state that this render has
-  // already read, so the write waits for the render to finish. The app
-  // frame's inset goes with the hidden header, so it is cleared on teardown.
+  /**
+   * Core only writes its offsets when they change, and an unset offset equals
+   * a hidden header's zero, so they are seeded here. This render read them,
+   * so the writes wait for it to finish.
+   *
+   * The frame inset goes with the hidden header, so teardown clears it.
+   */
   seedOffsets = modifier(() => {
-    scheduleOnce("afterRender", this, this.applyOffsets);
+    scheduleOnce("afterRender", this, this.#applyOffsets);
     return () => scheduleOnce("afterRender", this.header, "setFrameInset", 0);
   });
 
   constructor() {
     super(...arguments);
-    this.appEvents.on("header:keyboard-trigger", this.onKeyboardTrigger);
+    this.appEvents.on("header:keyboard-trigger", this._onKeyboardTrigger);
     registerDestructor(this, () => {
-      this.appEvents.off("header:keyboard-trigger", this.onKeyboardTrigger);
+      this.appEvents.off("header:keyboard-trigger", this._onKeyboardTrigger);
     });
   }
 
-  applyOffsets() {
+  get headerHidden() {
+    return isAppFrame(getOwner(this));
+  }
+
+  get sidebarCollapsed() {
+    return this.headerHidden && !this.#applicationController.showSidebar;
+  }
+
+  get #applicationController() {
+    return getOwner(this).lookup("controller:application");
+  }
+
+  // Core's header owns the sidebar toggle and keeps working while hidden.
+  @action
+  reopenSidebar() {
+    this.appEvents.trigger("header:keyboard-trigger", { type: "hamburger" });
+  }
+
+  #applyOffsets() {
     if (this.isDestroying || this.isDestroyed) {
       return;
     }
@@ -68,29 +80,10 @@ export default class HiddenHeader extends Component {
     this.header.setFrameInset(frameInset());
   }
 
-  get applicationController() {
-    return getOwner(this).lookup("controller:application");
-  }
-
-  get headerHidden() {
-    return isAppFrame(getOwner(this));
-  }
-
-  get sidebarCollapsed() {
-    return this.headerHidden && !this.applicationController.showSidebar;
-  }
-
-  // Through core's header, which owns the sidebar's toggling and animation
-  // and keeps working while hidden.
-  @action
-  reopenSidebar() {
-    this.appEvents.trigger("header:keyboard-trigger", { type: "hamburger" });
-  }
-
-  // Core has already handled the event by now and opened its menu inside the
-  // hidden header, so that is closed again and the sidebar opened instead.
+  // Core has already opened its user menu in the hidden header, so close it
+  // and open the sidebar's bell instead.
   @bind
-  onKeyboardTrigger({ type }) {
+  _onKeyboardTrigger({ type }) {
     if (!this.sidebarCollapsed) {
       return;
     }
@@ -106,7 +99,7 @@ export default class HiddenHeader extends Component {
 
   <template>
     {{#if this.headerHidden}}
-      {{bodyClass "no-site-header"}}
+      {{bodyClass "has-app-frame"}}
       <span hidden {{this.seedOffsets}}></span>
 
       {{#if this.sidebarCollapsed}}

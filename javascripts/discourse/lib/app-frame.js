@@ -1,13 +1,11 @@
 import { get } from "@ember/object";
 
 /**
- * Whether the page is laid out as the app frame (app-frame.scss): wide
- * desktop, where the site header is reduced to its search field and the
- * sidebar and content sit in cards. Narrow desktop and mobile keep core's
- * header and slide-in sidebar.
+ * Whether the page uses the app frame (app-frame.scss): wide desktop, where
+ * the site header is hidden and the sidebar and content sit in cards.
  *
- * Core flips `narrowDesktopView` with a classic `set` on a property that is
- * not tracked, so it is read through `get` to follow window resizes.
+ * Core sets `narrowDesktopView` with a classic `set` on an untracked
+ * property, so it is read through `get` to follow window resizes.
  *
  * @param {import("@ember/owner").default} owner
  * @returns {boolean}

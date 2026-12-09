@@ -9,6 +9,7 @@ import DMenu from "discourse/float-kit/components/d-menu";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { filterTypeForMode } from "discourse/lib/filter-mode";
 import { eq } from "discourse/truth-helpers";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
 
 const NEW = "new";
@@ -16,9 +17,8 @@ const NEW = "new";
 /**
  * @component ListViewsMenu
  * The list bar's last segment: the list's view (Latest, New, Hot...) as a
- * menu, like core's view picker on mobile. Under New it lists New's own
- * subsets (all, new topics, new replies), which core otherwise shows as a
- * row of toggles above the list.
+ * menu. Under New it lists New's subsets, which core otherwise shows as a row
+ * of toggles above the list.
  *
  * @param {NavItem[]} navItems - core's nav items for the list
  * @param {string} filterMode
@@ -31,8 +31,7 @@ export default class ListViewsMenu extends Component {
   @service router;
   @service topicTrackingState;
 
-  /** The menu's API, to close it once an item is chosen. */
-  dMenu = null;
+  #dMenu = null;
 
   get selectedNavItem() {
     const { navItems } = this.args;
@@ -45,39 +44,18 @@ export default class ListViewsMenu extends Component {
     );
   }
 
+  /** The chosen subset, shown after the view's name on the trigger. */
+  get currentSubsetLabel() {
+    return this.subsets.find((subset) => subset.key === this.#currentSubset)
+      ?.label;
+  }
+
   // Core only splits New into topics and replies when it folds unread into
   // New.
   get showSubsets() {
     return !!this.currentUser?.unified_new_enabled;
   }
 
-  get onNew() {
-    return this.selectedNavItem?.name === NEW;
-  }
-
-  get currentSubset() {
-    return this.onNew ? this.router.currentRoute?.queryParams?.subset : null;
-  }
-
-  get newTopicsCount() {
-    this.topicTrackingState.get("messageCount"); // Autotrack this
-    return this.topicTrackingState.countNew(this.countOptions);
-  }
-
-  get newRepliesCount() {
-    this.topicTrackingState.get("messageCount"); // Autotrack this
-    return this.topicTrackingState.countUnread(this.countOptions);
-  }
-
-  get countOptions() {
-    return {
-      categoryId: this.args.category?.id,
-      noSubcategories: this.args.noSubcategories,
-      tagId: this.args.tag?.id,
-    };
-  }
-
-  /** New's subsets, with core's labels and counts. */
   get subsets() {
     const newItem = this.args.navItems.find((item) => item.name === NEW);
     if (!newItem) {
@@ -97,47 +75,68 @@ export default class ListViewsMenu extends Component {
         key: "all",
         label: i18n("filters.new.all"),
         href: href(null),
-        active: this.onNew && !this.currentSubset,
+        active: this.#onNew && !this.#currentSubset,
       },
       {
         key: "topics",
         label:
-          this.newTopicsCount > 0
+          this.#newTopicsCount > 0
             ? i18n("filters.new.topics_with_count", {
-                count: this.newTopicsCount,
+                count: this.#newTopicsCount,
               })
             : i18n("filters.new.topics"),
         href: href("topics"),
-        active: this.currentSubset === "topics",
+        active: this.#currentSubset === "topics",
       },
       {
         key: "replies",
         label:
-          this.newRepliesCount > 0
+          this.#newRepliesCount > 0
             ? i18n("filters.new.replies_with_count", {
-                count: this.newRepliesCount,
+                count: this.#newRepliesCount,
               })
             : i18n("filters.new.replies"),
         href: href("replies"),
-        active: this.currentSubset === "replies",
+        active: this.#currentSubset === "replies",
       },
     ];
   }
 
-  /** The chosen subset, shown after the view's name on the trigger. */
-  get currentSubsetLabel() {
-    return this.subsets.find((subset) => subset.key === this.currentSubset)
-      ?.label;
+  get #countOptions() {
+    return {
+      categoryId: this.args.category?.id,
+      noSubcategories: this.args.noSubcategories,
+      tagId: this.args.tag?.id,
+    };
   }
 
-  @action
-  onRegisterApi(api) {
-    this.dMenu = api;
+  get #currentSubset() {
+    return this.#onNew ? this.router.currentRoute?.queryParams?.subset : null;
+  }
+
+  // Reading `messageCount` makes the counts autotrack tracking-state updates.
+  get #newRepliesCount() {
+    this.topicTrackingState.get("messageCount");
+    return this.topicTrackingState.countUnread(this.#countOptions);
+  }
+
+  get #newTopicsCount() {
+    this.topicTrackingState.get("messageCount");
+    return this.topicTrackingState.countNew(this.#countOptions);
+  }
+
+  get #onNew() {
+    return this.selectedNavItem?.name === NEW;
   }
 
   @action
   close() {
-    this.dMenu?.close();
+    this.#dMenu?.close();
+  }
+
+  @action
+  onRegisterApi(api) {
+    this.#dMenu = api;
   }
 
   <template>
@@ -165,7 +164,10 @@ export default class ListViewsMenu extends Component {
         <ul class="list-views-menu__items" {{on "click" this.close}}>
           {{#each @navItems as |navItem|}}
             <NavigationItem
-              class={{concat "list-views-menu__item nav-item_" navItem.name}}
+              class={{dConcatClass
+                "list-views-menu__item"
+                (concat "nav-item_" navItem.name)
+              }}
               @category={{@category}}
               @content={{navItem}}
               @filterMode={{@filterMode}}

@@ -1,22 +1,18 @@
 @use "lib/viewport";
 
-// On lists and topics search sits in the bar over the content instead.
-body:has(.list-search-button, .topic-breadcrumb__search)
-  .sidebar-header__search {
+// The list and topic bars have their own search (`has-bar-search`)
+body.has-bar-search .sidebar-header__search {
   display: none;
 }
 
-// Messages are reached from the icon in the sidebar header instead.
+// Messages are reached from the sidebar header's icon
 .sidebar-section-link-wrapper:has(
     > .sidebar-section-link[data-link-name="my-messages"]
   ) {
   display: none;
 }
 
-// One size for the sidebar header's icon buttons and for core's header
-// toggle, which stands in for the collapse button while the sidebar is
-// collapsed. Core's `DButton` and the toggle's own markup differ, so the box
-// is set outright rather than left to their padding.
+// The box is set outright: the buttons' own padding differs
 @mixin sidebar-header-button {
   box-sizing: border-box;
   display: inline-flex;
@@ -31,12 +27,11 @@ body:has(.list-search-button, .topic-breadcrumb__search)
   }
 }
 
-// The reopen button while the sidebar is collapsed (placed in the content
-// card's corner by app-frame.scss).
+// Placed in the content card's corner by app-frame.scss
 .sidebar-reopen {
   position: fixed;
   top: var(--space-3);
-  left: var(--space-3);
+  inset-inline-start: var(--space-3);
   z-index: z("header");
 
   @include sidebar-header-button;
@@ -45,8 +40,7 @@ body:has(.list-search-button, .topic-breadcrumb__search)
 // Sidebar header
 // Block: .sidebar-header
 .sidebar-header {
-  // Ahead of anything else rendered in the same outlet (Discourse AI's
-  // new-conversation button, say).
+  // Ahead of anything else rendered in the same outlet
   order: -1;
   display: flex;
   flex-direction: column;
@@ -93,7 +87,7 @@ body:has(.list-search-button, .topic-breadcrumb__search)
     display: flex;
     align-items: center;
     gap: 2px;
-    margin-left: auto;
+    margin-inline-start: auto;
     flex-shrink: 0;
   }
 
@@ -106,8 +100,7 @@ body:has(.list-search-button, .topic-breadcrumb__search)
   }
 }
 
-// Below md the sidebar is core's slide-in panel from the header, which
-// already shows the logo.
+// Below md the sidebar slides in from core's header, which shows the logo
 @include viewport.until(md) {
   .sidebar-hamburger-dropdown .sidebar-header__brand {
     display: none;

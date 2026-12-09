@@ -10,13 +10,9 @@ import SearchModal, { SEARCH_INPUT_ID } from "./search-modal";
 
 /**
  * @component SearchButton
- * A search icon that opens core's search in a modal (search-modal.gjs),
- * also on core's search shortcut (/). Core's header, which otherwise answers
- * the shortcut, is hidden in the app frame. Several may be rendered at once
- * (the sidebar header's, the list or topic bar's); only one on screen
- * answers it.
- *
- * @param {string} [triggerClass] - classes for the button
+ * A search icon that opens search-modal.gjs, and answers core's search
+ * shortcut in place of core's header. Several may render at once; only the
+ * one on screen answers the shortcut.
  */
 export default class SearchButton extends Component {
   @service appEvents;
@@ -26,19 +22,19 @@ export default class SearchButton extends Component {
   @service site;
   @service siteSettings;
 
-  /** @type {HTMLElement | null} */
-  button = null;
-
   registerButton = modifier((element) => {
-    this.button = element;
-    return () => (this.button = null);
+    this.#button = element;
+    return () => (this.#button = null);
   });
+
+  /** @type {HTMLElement | null} */
+  #button = null;
 
   constructor() {
     super(...arguments);
-    this.appEvents.on("header:keyboard-trigger", this.onKeyboardTrigger);
+    this.appEvents.on("header:keyboard-trigger", this._onKeyboardTrigger);
     registerDestructor(this, () => {
-      this.appEvents.off("header:keyboard-trigger", this.onKeyboardTrigger);
+      this.appEvents.off("header:keyboard-trigger", this._onKeyboardTrigger);
     });
   }
 
@@ -50,12 +46,16 @@ export default class SearchButton extends Component {
     );
   }
 
-  // Left alone while this icon isn't on screen (hidden on this page, the
-  // mobile slide-in, a collapsed sidebar), where another icon or core's
-  // header search is the one.
+  @action
+  open() {
+    this.modal.show(SearchModal);
+  }
+
+  // While this icon is off screen, another icon or core's header search
+  // answers instead.
   @bind
-  onKeyboardTrigger({ type, event }) {
-    if (type !== "search" || !this.button?.offsetParent) {
+  _onKeyboardTrigger({ type, event }) {
+    if (type !== "search" || !this.#button?.offsetParent) {
       return;
     }
 
@@ -68,18 +68,13 @@ export default class SearchButton extends Component {
     }
   }
 
-  @action
-  open() {
-    this.modal.show(SearchModal);
-  }
-
   <template>
     {{#if this.show}}
       <DButton
+        ...attributes
         @action={{this.open}}
         @icon="magnifying-glass"
         @translatedTitle={{i18n (themePrefix "sidebar_header.search")}}
-        class={{@triggerClass}}
         {{this.registerButton}}
       />
     {{/if}}

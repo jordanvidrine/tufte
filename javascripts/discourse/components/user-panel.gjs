@@ -15,12 +15,9 @@ import UserMenuPopover from "./user-menu-popover";
 
 /**
  * @component UserPanel
- * The panel at the foot of the sidebar: who you are, with the profile menu
- * behind your name and notifications behind the bell. Signed-out visitors get
- * log in and sign up buttons instead. Core's light and dark switch, which
- * lives in the sidebar footer this panel replaces, sits by the bell.
- *
- * Ported from the Concord theme's user panel.
+ * The panel at the foot of the sidebar: the profile menu behind your name,
+ * notifications behind the bell, and core's light and dark switch from the
+ * sidebar footer this replaces. Signed-out visitors get log in and sign up.
  */
 export default class UserPanel extends Component {
   @service appEvents;
@@ -31,24 +28,22 @@ export default class UserPanel extends Component {
   @service site;
   @service siteSettings;
 
-  /** @type {HTMLElement | null} */
-  notificationsButton = null;
-
   registerNotificationsButton = modifier((element) => {
-    this.notificationsButton = element;
-    return () => (this.notificationsButton = null);
+    this.#notificationsButton = element;
+    return () => (this.#notificationsButton = null);
   });
+
+  /** @type {HTMLElement | null} */
+  #notificationsButton = null;
 
   constructor() {
     super(...arguments);
-    this.appEvents.on("header:keyboard-trigger", this.onKeyboardTrigger);
+    this.appEvents.on("header:keyboard-trigger", this._onKeyboardTrigger);
     registerDestructor(this, () => {
-      this.appEvents.off("header:keyboard-trigger", this.onKeyboardTrigger);
+      this.appEvents.off("header:keyboard-trigger", this._onKeyboardTrigger);
     });
   }
 
-  // Display name over username, as in a chat app, so the username isn't said
-  // twice; with no display name, the username stands alone.
   get name() {
     return (
       (this.siteSettings.enable_names && this.currentUser.name?.trim()) ||
@@ -73,24 +68,14 @@ export default class UserPanel extends Component {
     return this.name.toLowerCase() === username.toLowerCase() ? "" : username;
   }
 
-  // Core's user menu shortcut (p) toggles the menu in the header, where the
-  // avatar is hidden while this panel is on screen. Core has already handled
-  // the event by now, so its menu is closed again and the bell's opened.
-  // Left alone when the bell isn't visible (mobile slide-in, collapsed
-  // sidebar), where the header's own menu is the right one.
-  @bind
-  onKeyboardTrigger({ type }) {
-    if (
-      type !== "user" ||
-      this.site.mobileView ||
-      this.site.narrowDesktopView ||
-      !this.notificationsButton?.offsetParent
-    ) {
-      return;
-    }
-
-    this.header.userVisible = false;
-    this.notificationsButton.click();
+  @action
+  openProfileMenu(event) {
+    this.menu.show(event.currentTarget, {
+      identifier: "sidebar-profile-menu",
+      component: ProfileMenuPopover,
+      placement: "top-end",
+      modalForMobile: true,
+    });
   }
 
   @action
@@ -104,16 +89,6 @@ export default class UserPanel extends Component {
   }
 
   @action
-  openProfileMenu(event) {
-    this.menu.show(event.currentTarget, {
-      identifier: "sidebar-profile-menu",
-      component: ProfileMenuPopover,
-      placement: "top-end",
-      modalForMobile: true,
-    });
-  }
-
-  @action
   showLogin() {
     getOwner(this).lookup("route:application").send("showLogin");
   }
@@ -121,6 +96,23 @@ export default class UserPanel extends Component {
   @action
   showSignup() {
     getOwner(this).lookup("route:application").send("showCreateAccount");
+  }
+
+  // Core has already opened the header's user menu; open the bell's instead.
+  // While the bell is off screen (mobile, collapsed sidebar) core's stays.
+  @bind
+  _onKeyboardTrigger({ type }) {
+    if (
+      type !== "user" ||
+      this.site.mobileView ||
+      this.site.narrowDesktopView ||
+      !this.#notificationsButton?.offsetParent
+    ) {
+      return;
+    }
+
+    this.header.userVisible = false;
+    this.#notificationsButton.click();
   }
 
   <template>

@@ -1,9 +1,7 @@
 // Admin onboarding checklist
 //
-// List and topic pages drop the content card's side padding so their bars
-// can run edge to edge (app-frame.scss, simple-ui.scss); the checklist above
-// them gets that inset back, lined up with the list nav below it, and reads
-// as a quiet card rather than a full-width band.
+// List and topic pages drop the card's side padding for their bars, so the
+// checklist above them gets an inset back, lined up with the list nav.
 :is(
     .navigation-topics,
     .navigation-categories,

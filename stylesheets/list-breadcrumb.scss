@@ -1,151 +1,152 @@
+@use "lib/viewport";
+
 // List bar
 // Block: .topic-breadcrumb.--list (list-breadcrumb.gjs)
 //
-// The topic bar on topic lists and the categories page, inside the app
-// frame: the list's filters as pills, a rule, then the list's view.
+// The topic bar on lists: the filters as pills, a divider, then the view.
 .topic-breadcrumb.--list {
   --list-pill-height: 1.75rem;
 
-  // The list controls it sits in are already pinned to the card's edge,
-  // and core's actions are laid over it.
+  // The list controls around it are already pinned, and core's actions are
+  // laid over it, so it must not stack above them.
   position: static;
   z-index: auto;
 
   .topic-breadcrumb__path {
     gap: var(--space-2);
   }
+}
 
-  // Filters
-  // Block: .list-filters (list-filters.gjs)
-  //
-  // Each filter is a pill around core's picker. Unset, it is a dashed
-  // outline with a plus: a filter there to add. Set, it is tinted with the
-  // accent, the one place the bar uses it, with a button that clears it. The
-  // chevron says the pill opens a picker either way.
-  .list-filters {
-    display: flex;
+// Filters
+// Block: .list-filters (list-filters.gjs)
+//
+// A pill around each of core's pickers: dashed while unset, tinted with the
+// accent and clearable once set.
+.list-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  &__filter {
+    position: relative;
+    display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
+    box-sizing: border-box;
+    height: var(--list-pill-height);
     margin: 0;
-    padding: 0;
-    list-style: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--primary-medium);
+    font-size: 0.875rem;
 
-    &__filter {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      box-sizing: border-box;
-      height: var(--list-pill-height);
-      margin: 0;
-      border: 1px solid var(--rule);
-      border-radius: 999px;
-      color: var(--primary-medium);
-      font-size: 0.875rem;
-
-      &.--empty {
-        border-style: dashed;
-        border-color: var(--rule-strong);
-
-        &:hover,
-        &:focus-within {
-          border-style: solid;
-          background: var(--paper-deep);
-          color: var(--primary);
-        }
-      }
-
-      &.--active {
-        border-color: var(--accent-rule);
-        background: var(--accent-wash);
-        color: var(--primary);
-
-        &:hover,
-        &:focus-within {
-          border-color: var(--accent);
-        }
-      }
-    }
-
-    &__add-icon {
-      position: absolute;
-      left: 0.625rem;
-      color: var(--ink-faint);
-      font-size: 0.625rem;
-      pointer-events: none;
-    }
-
-    // Core's picker, as the pill's label
-    .select-kit.combo-box {
-      align-self: stretch;
-      min-width: 0;
-
-      .select-kit-header {
-        display: flex;
-        align-items: center;
-        height: 100%;
-        min-height: 0;
-        padding: 0 0.625rem 0 0.75rem;
-        border: 0;
-        border-radius: 999px;
-        background: transparent;
-        color: inherit;
-        font-size: inherit;
-        font-weight: normal;
-      }
-
-      .select-kit-header-wrapper {
-        gap: var(--space-1);
-      }
-
-      .select-kit-selected-name,
-      .badge-category__name {
-        color: inherit;
-      }
-
-      // Core's chevron, turned to point down while the picker is closed
-      .select-kit-header-wrapper > .d-icon {
-        margin: 0;
-        color: var(--ink-faint);
-        font-size: 0.625rem;
-      }
-
-      .select-kit-header-wrapper > .d-icon-angle-right {
-        transform: rotate(90deg);
-      }
-    }
-
-    .--empty .select-kit.combo-box .select-kit-header {
-      padding-left: 1.5rem;
-    }
-
-    .--active .select-kit.combo-box .select-kit-header {
-      padding-right: 0.25rem;
-    }
-
-    &__clear.btn {
-      height: 100%;
-      min-height: 0;
-      padding: 0 0.625rem 0 0.25rem;
-      border-radius: 0 999px 999px 0;
-
-      .d-icon {
-        color: var(--ink-faint);
-        font-size: 0.625rem;
-      }
+    &.--empty {
+      border-style: dashed;
+      border-color: var(--rule-strong);
 
       &:hover,
-      &:focus-visible {
-        background: transparent;
+      &:focus-within {
+        border-style: solid;
+        background: var(--paper-deep);
+        color: var(--primary);
+      }
+    }
 
-        .d-icon {
-          color: var(--primary);
-        }
+    &.--active {
+      border-color: var(--accent-rule);
+      background: var(--accent-wash);
+      color: var(--primary);
+
+      &:hover,
+      &:focus-within {
+        border-color: var(--accent);
+      }
+    }
+  }
+
+  &__add-icon {
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    color: var(--ink-faint);
+    font-size: 0.625rem;
+    pointer-events: none;
+  }
+
+  .select-kit.combo-box {
+    align-self: stretch;
+    min-width: 0;
+
+    .select-kit-header {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      min-height: 0;
+      padding-block: 0;
+      padding-inline: 0.75rem 0.625rem;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+      font-weight: normal;
+    }
+
+    .select-kit-header-wrapper {
+      gap: var(--space-1);
+    }
+
+    .select-kit-selected-name,
+    .badge-category__name {
+      color: inherit;
+    }
+
+    .select-kit-header-wrapper > .d-icon {
+      margin: 0;
+      color: var(--ink-faint);
+      font-size: 0.625rem;
+    }
+
+    // Core points the closed picker's chevron sideways
+    .select-kit-header-wrapper > .d-icon-angle-right {
+      transform: rotate(90deg);
+    }
+  }
+
+  .--empty .select-kit.combo-box .select-kit-header {
+    padding-inline-start: 1.5rem;
+  }
+
+  .--active .select-kit.combo-box .select-kit-header {
+    padding-inline-end: 0.25rem;
+  }
+
+  &__clear.btn {
+    height: 100%;
+    min-height: 0;
+    padding-block: 0;
+    padding-inline: 0.25rem 0.625rem;
+    border-radius: 0;
+    border-start-end-radius: 999px;
+    border-end-end-radius: 999px;
+
+    .d-icon {
+      color: var(--ink-faint);
+      font-size: 0.625rem;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: transparent;
+
+      .d-icon {
+        color: var(--primary);
       }
     }
   }
 }
 
-// Between the filters and the view
 .topic-breadcrumb__divider {
   align-self: center;
   width: 1px;
@@ -154,10 +155,9 @@
   background: var(--rule);
 }
 
-// The list controls around the bar: the bar takes the controls' row, below
-// a category's heading (logo and description) where it has one, and core's
-// own navigation is laid over its right end, with only its actions showing.
-// Hiding the rest keeps everything core and plugins render there working.
+// The bar takes the list controls' row, under a category's heading, and
+// core's navigation is laid over its end with only its actions showing.
+// Hiding the rest, rather than removing it, keeps core's and plugins' wiring.
 #main-outlet > .list-controls:has(.topic-breadcrumb.--list) {
   display: grid;
   grid-template-areas:
@@ -184,11 +184,14 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
+    width: auto;
     min-width: 0;
     margin: 0;
+
+    // Core's width subtracts its own padding, not this one
     padding: 0 var(--topic-breadcrumb-padding-x);
 
-    // The bar's path stays clickable through the empty part of the row.
+    // Lets clicks through to the bar under its empty part
     pointer-events: none;
 
     > * {
@@ -201,10 +204,10 @@
     }
   }
 
-  // Quiet, like the topic bar's actions; the primary New Topic stays solid.
   .navigation-controls {
     align-items: center;
-    margin: 0 0 0 auto;
+    margin: 0;
+    margin-inline-start: auto;
 
     .btn-default,
     .notifications-tracking-trigger,
@@ -219,8 +222,56 @@
   }
 }
 
-// The view menu (list-views-menu.gjs): the list's view, not a filter, so a
-// filled pill in ink rather than an outlined one.
+// Below md the view and core's actions share the first line and the filters
+// get the full width under them. The filters can't scroll sideways instead:
+// the pickers open inside the bar and would be clipped.
+@include viewport.until(md) {
+  #main-outlet > .list-controls:has(.topic-breadcrumb.--list) {
+    .navigation-container {
+      align-self: start;
+      min-height: calc(var(--list-pill-height, 1.75rem) + 2 * var(--space-2));
+    }
+
+    .navigation-controls {
+      flex-wrap: nowrap;
+    }
+  }
+
+  // The list's own top border follows close under it
+  .topic-breadcrumb.--list {
+    border-bottom: 0;
+
+    .topic-breadcrumb__container {
+      padding-block: var(--space-2);
+    }
+
+    .topic-breadcrumb__path {
+      flex-wrap: wrap;
+      row-gap: var(--space-2);
+    }
+
+    .list-views-menu__trigger {
+      order: -1;
+    }
+
+    .topic-breadcrumb__divider {
+      display: none;
+    }
+
+    .list-filters {
+      flex-basis: 100%;
+      flex-wrap: wrap;
+    }
+  }
+}
+
+// The bar's view menu has New's subsets, so core's row of them goes
+#main-outlet:has(.topic-breadcrumb.--list) .topic-replies-toggle-wrapper {
+  display: none;
+}
+
+// Views menu
+// Block: .list-views-menu (list-views-menu.gjs)
 .list-views-menu__trigger.btn {
   display: inline-flex;
   align-items: center;
@@ -244,14 +295,13 @@
   }
 }
 
-// The chosen New subset, after "New": quieter, as a refinement of it.
 .list-views-menu__subset-label {
   color: var(--primary-medium);
   font-weight: normal;
 
   &::before {
     content: "·";
-    margin-right: var(--space-1);
+    margin-inline-end: var(--space-1);
   }
 }
 
@@ -286,16 +336,15 @@
   }
 }
 
-// With its subsets listed, New is their heading: the chosen subset is the
-// highlighted row, New only stays bold.
+// Under New, its subsets carry the highlight
 .list-views-menu__item:has(+ .list-views-menu__subsets) a.active {
   background: transparent;
 }
 
-// New's subsets: indented under New, a size down and muted until chosen.
 .list-views-menu__subsets ul {
   margin: 0 0 var(--space-1);
-  padding: 0 0 0 var(--space-3);
+  padding: 0;
+  padding-inline-start: var(--space-3);
   list-style: none;
 
   a {
@@ -307,9 +356,4 @@
       color: var(--primary);
     }
   }
-}
-
-// The bar's menu replaces core's row of New subsets above the list.
-#main-outlet:has(.topic-breadcrumb.--list) .topic-replies-toggle-wrapper {
-  display: none;
 }

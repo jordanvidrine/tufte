@@ -1,7 +1,10 @@
 import UserMenu from "discourse/components/user-menu/menu";
 
-// Core's user menu (notifications, messages, bookmarks), opened from the user
-// panel's bell. Its profile tab is behind the user's name instead.
+/**
+ * @component UserMenuPopover
+ * Core's user menu, opened from the user panel's bell. Its profile tab is
+ * behind the user's name instead (profile-menu-popover.gjs).
+ */
 const UserMenuPopover = <template>
   <div class="sidebar-user-menu">
     <UserMenu @closeUserMenu={{@close}} />

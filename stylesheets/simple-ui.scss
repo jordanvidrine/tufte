@@ -9,8 +9,7 @@
   --d-max-width: 100vw;
   --d-main-content-gap: var(--space-4);
 
-  /* sidebar edits (type and rhythm in sidebar.scss) */
-
+  /* sidebar (type and rhythm in sidebar.scss) */
   --d-sidebar-width: 16rem;
 
   /* topic list */
@@ -36,8 +35,6 @@
   --d-nav-underline-height: 0;
   --nav-horizontal-padding: var(--space-4);
 
-  // --nav-space: 0;
-
   /* categories */
   --category-boxes-title-font-size: var(--font-up-3-rem);
   --category-boxes-text-alignment: left;
@@ -61,7 +58,7 @@
   );
 
   .topic-avatar {
-    padding-left: 10px;
+    padding-inline-start: 10px;
   }
 
   .cooked {
@@ -117,6 +114,8 @@
 .topic-list .num.topic-list-data a {
   padding: 0;
   font-weight: normal;
+
+  // Core's heat colours for busy topics are !important
   color: var(--ink) !important;
   margin-bottom: auto;
 }
@@ -166,7 +165,16 @@
 }
 
 :where(.uc-modernize-foundation-theme) .d-header-icons .badge-notification {
-  right: 0;
+  inset-inline-end: 0;
+}
+
+// The app frame's card pads the content from md up; below it the page keeps
+// core's side padding. List pages still run edge to edge (below).
+@include viewport.until(md) {
+  :root {
+    --d-wrap-padding-x: 0.67em;
+    --d-header-padding-x: 0.67em;
+  }
 }
 
 @include viewport.until(lg) {
@@ -182,59 +190,11 @@
   }
 }
 
-// @include viewport.from(xl) {
-//   :root {
-//     --max-post-width: 80ch;
-//   }
-
-//   .wrap {
-//     --d-wrap-padding-x: 0;
-//   }
-
-//   #main-outlet > .regular {
-//     width: calc(var(--max-post-width) + var(--space-4) + 120px);
-//     margin: 0 auto;
-//   }
-
-//   .container.posts {
-//     gap: var(--space-4);
-//     grid-template-columns: var(--max-post-width) auto;
-//   }
-
-//   .extra-info-wrapper .extra-info {
-//     width: calc(var(--max-post-width) - 100px);
-//     margin: 0 auto;
-//   }
-
-//   .main-link.topic-list-data {
-//     display: flex;
-//     justify-content: space-between;
-//     align-items: center;
-
-//     .link-bottom-line {
-//       margin-top: 0;
-//       gap: var(--space-1);
-//       justify-content: flex-end;
-//     }
-
-//     .discourse-tags {
-//       display: flex;
-//       gap: var(--space-1);
-//       justify-content: flex-end;
-//     }
-
-//     .discourse-tags__tag-separator {
-//       display: none;
-//     }
-//   }
-// }
 .archetype-regular #main-outlet {
   --main-outlet-padding-top: 0;
 }
 
-// List pages run their content edge to edge so the topic list's rows reach
-// the card's sides; category boxes are cards of their own and need the nav
-// bar's inset instead, so they line up with it.
+// Category boxes line up with the nav bar rather than running edge to edge
 .list-container.--categories {
   padding-inline: var(--nav-horizontal-padding);
 }

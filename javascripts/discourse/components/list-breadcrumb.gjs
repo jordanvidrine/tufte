@@ -1,101 +1,45 @@
 import Component from "@glimmer/component";
-import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { calculateFilterMode } from "discourse/lib/filter-mode";
 import { TRACKED_QUERY_PARAM_VALUE } from "discourse/lib/topic-list-tracked-filter";
 import { applyValueTransformer } from "discourse/lib/transformer";
 import NavItem from "discourse/models/nav-item";
-import { isAppFrame } from "../lib/app-frame";
 import ListFilters from "./list-filters";
 import ListViewsMenu from "./list-views-menu";
 
 /**
  * @component ListBreadcrumb
  * The topic bar (topic-breadcrumb.gjs) for topic lists and the categories
- * page: the same bar, with the list's filters and view in place of the
- * topic's path: category and tag filters as pills (list-filters.gjs), then
- * the list's view (Latest, New, Hot...) as a menu (list-views-menu.gjs).
+ * page, with the list's filters and view in place of the topic's path.
  *
- * The list's actions (new topic, dismiss, category settings and
- * notifications, and whatever plugins add there) stay core's own: the
- * stylesheet lays its controls over the right end of this bar.
- *
- * Only inside the app frame; elsewhere core's list controls are shown.
+ * The list's own actions stay core's; the stylesheet lays them over the
+ * right end of this bar.
  */
 export default class ListBreadcrumb extends Component {
   @service currentUser;
-  @service discovery;
   @service router;
   @service site;
   @service siteSettings;
 
   get show() {
-    return (
-      isAppFrame(getOwner(this)) && !!this.filterType && !this.additionalTags
-    );
-  }
-
-  get isCategoriesRoute() {
-    return this.router.currentRouteName === "discovery.categories";
-  }
-
-  get attributes() {
-    return this.router.currentRoute?.attributes;
+    return !!this.#filterType && !this.#additionalTags;
   }
 
   get category() {
-    return this.isCategoriesRoute
-      ? this.attributes?.parentCategory
-      : this.attributes?.category;
-  }
-
-  get tag() {
-    return this.attributes?.tag;
-  }
-
-  // Tag intersections keep core's controls: the view picker does not apply
-  // to them.
-  get additionalTags() {
-    return this.attributes?.additionalTags;
+    return this.#isCategoriesRoute
+      ? this.#attributes?.parentCategory
+      : this.#attributes?.category;
   }
 
   get noSubcategories() {
-    return this.attributes?.noSubcategories;
+    return this.#attributes?.noSubcategories;
   }
 
-  get filterType() {
-    return this.isCategoriesRoute ? "categories" : this.attributes?.filterType;
+  get tag() {
+    return this.#attributes?.tag;
   }
 
-  get filterMode() {
-    return calculateFilterMode({
-      category: this.category,
-      filterType: this.filterType,
-      noSubcategories: this.noSubcategories,
-    });
-  }
-
-  // As core's list navigation builds them, so plugins' items and transforms
-  // apply here too.
-  get navItems() {
-    const items = NavItem.buildList(this.category, {
-      filterType: this.filterType,
-      noSubcategories: this.noSubcategories,
-      currentRouteQueryParams: this.router.currentRoute?.queryParams,
-      tag: this.tag,
-      siteSettings: this.siteSettings,
-      skipCategoriesNavItem:
-        this.router.currentRoute?.queryParams?.f === TRACKED_QUERY_PARAM_VALUE,
-    });
-
-    return applyValueTransformer("navigation-items", items, {
-      category: this.category,
-      tag: this.tag,
-      filterType: this.filterType,
-    });
-  }
-
-  // The categories core's own pickers offer.
+  // Mirrors the categories core's own pickers offer.
   get categories() {
     let categories = this.site.categoriesList;
 
@@ -113,6 +57,54 @@ export default class ListBreadcrumb extends Component {
     }
 
     return categories;
+  }
+
+  get filterMode() {
+    return calculateFilterMode({
+      category: this.category,
+      filterType: this.#filterType,
+      noSubcategories: this.noSubcategories,
+    });
+  }
+
+  // Built as core's list navigation builds them, so plugins' items and
+  // transforms apply here too.
+  get navItems() {
+    const items = NavItem.buildList(this.category, {
+      filterType: this.#filterType,
+      noSubcategories: this.noSubcategories,
+      currentRouteQueryParams: this.router.currentRoute?.queryParams,
+      tag: this.tag,
+      siteSettings: this.siteSettings,
+      skipCategoriesNavItem:
+        this.router.currentRoute?.queryParams?.f === TRACKED_QUERY_PARAM_VALUE,
+    });
+
+    return applyValueTransformer("navigation-items", items, {
+      category: this.category,
+      tag: this.tag,
+      filterType: this.#filterType,
+    });
+  }
+
+  // Tag intersections keep core's controls: the view picker does not apply
+  // to them.
+  get #additionalTags() {
+    return this.#attributes?.additionalTags;
+  }
+
+  get #attributes() {
+    return this.router.currentRoute?.attributes;
+  }
+
+  get #filterType() {
+    return this.#isCategoriesRoute
+      ? "categories"
+      : this.#attributes?.filterType;
+  }
+
+  get #isCategoriesRoute() {
+    return this.router.currentRouteName === "discovery.categories";
   }
 
   <template>

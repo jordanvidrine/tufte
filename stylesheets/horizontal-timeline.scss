@@ -1,7 +1,7 @@
 // Horizontal topic timeline
-// A 4px progress line on the bottom edge of the sticky breadcrumb bar,
-// replacing core's vertical timeline on desktop.
-// Block: .horizontal-timeline
+// Block: .horizontal-timeline (horizontal-timeline.gjs)
+//
+// A progress line on the topic bar's bottom edge, in place of core's timeline
 .horizontal-timeline {
   --horizontal-timeline-percent: 0;
   --horizontal-timeline-unread: 0;
@@ -12,7 +12,7 @@
   user-select: none;
   touch-action: none;
 
-  // Focus ring on keyboard focus only
+  // The ring is for keyboard focus only
   &:focus {
     outline: none;
   }
@@ -22,14 +22,14 @@
     outline-offset: 6px;
   }
 
-  // Invisible layer extending 8px above and below the line (20px total)
+  // A larger target than the line
   &__hit-area {
     position: absolute;
     inset: -8px 0;
   }
 
-  // From the left edge to the current position; follows the scroll
-  // continuously, so no transition.
+  // Positions are physical: the pointer maths measures from the left edge.
+  // The fill follows the scroll continuously, so no transition.
   &__fill {
     position: absolute;
     inset: 0 auto 0 0;
@@ -39,7 +39,6 @@
     pointer-events: none;
   }
 
-  // Centred on the current position; only rendered on hover, drag or focus
   &__handle {
     position: absolute;
     top: 50%;
@@ -54,7 +53,7 @@
     cursor: grab;
   }
 
-  // Centred on the first unread post from when the topic was opened
+  // The first post unread when the topic was opened
   &__unread {
     position: absolute;
     top: -3px;
@@ -67,10 +66,8 @@
   }
 }
 
-// Core's vertical timeline is disabled through the
-// `topic-navigation-render-timeline` transformer, which makes core render the
-// topic-progress widget instead. On desktop neither is wanted, so hide the
-// whole navigation column and let the posts take the full width.
+// The timeline transformer makes core render its progress widget instead,
+// which isn't wanted either on desktop (where the transformer applies).
 .desktop-view .container.posts {
   grid-template-areas: "posts";
   grid-template-columns: minmax(0, 1fr);

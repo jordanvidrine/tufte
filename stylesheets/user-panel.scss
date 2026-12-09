@@ -3,9 +3,8 @@
 // Sidebar user panel
 // Block: .sidebar-user-panel
 //
-// The current user at the foot of the sidebar, in place of core's sidebar
-// footer and the header's avatar: the name opens the user menu's profile tab,
-// the bell opens the rest of the user menu. Ported from the Concord theme.
+// The current user at the foot of the sidebar, in place of the header's
+// avatar: the name opens the profile tab, the bell the rest of the user menu.
 .sidebar-user-panel {
   display: flex;
   align-items: center;
@@ -18,7 +17,7 @@
   background: var(--d-sidebar-background);
 
   &__me {
-    // Plain text colours, rather than a link's, even while its menu has focus.
+    // Keeps text colours while its menu has focus
     --d-button-transparent-text-color--hover: var(--primary);
     display: flex;
     flex: 1 1 auto;
@@ -27,7 +26,7 @@
     min-width: 0;
     padding: 0.25em;
     border-radius: var(--d-border-radius);
-    text-align: left;
+    text-align: start;
 
     &:hover {
       background: var(--primary-very-low);
@@ -45,7 +44,7 @@
     // Core only places the status emoji on the avatar in its own header.
     .user-status-background {
       position: absolute;
-      right: -3px;
+      inset-inline-end: -3px;
       bottom: -1px;
     }
   }
@@ -65,7 +64,7 @@
     white-space: nowrap;
   }
 
-  // The bell carries the unread badge, so the avatar doesn't.
+  // The bell carries the unread badge
   &__avatar .badge-notification {
     display: none;
   }
@@ -85,7 +84,6 @@
   &__notifications {
     position: relative;
 
-    // The sidebar's icon size, in the sidebar header buttons' ink
     .d-icon {
       color: var(--ink-muted);
       font-size: var(--d-sidebar-section-link-icon-size, 0.9375rem);
@@ -109,8 +107,7 @@
   }
 }
 
-// Core's footer moves out of the way of the user panel, which carries its
-// colour scheme switch; its keyboard shortcut is reachable elsewhere.
+// The user panel carries the footer's colour scheme switch
 .sidebar-wrapper .sidebar-footer-wrapper {
   display: none;
 }
@@ -126,7 +123,7 @@
   }
 }
 
-// The user menu normally hangs off the header, so it's absolutely placed.
+// Core places the user menu absolutely, under the header
 .sidebar-user-menu .user-menu.revamped,
 .sidebar-profile-menu .user-menu.revamped {
   position: static;
@@ -137,19 +134,20 @@
 .sidebar-user-menu .user-menu.revamped {
   height: min(32em, 70vh);
 
-  // The user's name in the user panel opens the profile tab.
+  // The user's name opens the profile tab
   .bottom-tabs {
     display: none;
   }
 
-  // Tabs on the left, nearer the bell at the left of the screen.
+  // Tabs nearer the bell
   .panel-body-contents {
     flex-direction: row;
   }
 
   .quick-access-panel {
-    border-right: none;
-    border-left: var(--user-menu-border-width) solid var(--content-border-color);
+    border-inline-end: none;
+    border-inline-start: var(--user-menu-border-width) solid
+      var(--content-border-color);
   }
 }
 
@@ -158,6 +156,6 @@
   max-height: 70vh;
 
   .quick-access-panel {
-    border-right: none;
+    border-inline-end: none;
   }
 }

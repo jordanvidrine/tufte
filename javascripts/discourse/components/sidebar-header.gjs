@@ -10,9 +10,9 @@ import SearchButton from "./search-button";
 
 /**
  * @component SidebarHeader
- * The top of the full-height sidebar: the site logo, with the search,
- * collapse, messages and new-topic buttons at the other end. Search is
- * hidden on lists and topics, where the bar over the content has it.
+ * The top of the full-height sidebar: the site logo, then the search,
+ * collapse, messages and new-topic buttons. The stylesheet hides search on
+ * lists and topics, where the bar over the content has it.
  */
 export default class SidebarHeader extends Component {
   @service appEvents;
@@ -20,23 +20,22 @@ export default class SidebarHeader extends Component {
   @service currentUser;
   @service discovery;
 
-  // Through core's header, which owns the sidebar's toggling and animation;
-  // the reopen button takes over at the top left once the sidebar is
-  // collapsed, so focus moves there.
-  @action
-  collapseSidebar() {
-    this.appEvents.trigger("header:keyboard-trigger", { type: "hamburger" });
-    schedule("afterRender", () => {
-      document.querySelector(".sidebar-reopen")?.focus();
-    });
-  }
-
   get messagesHref() {
     return getURL(`/u/${this.currentUser.username_lower}/messages`);
   }
 
   get unreadMessagesCount() {
     return this.currentUser.new_personal_messages_notifications_count;
+  }
+
+  // Core's header owns the sidebar toggle. Once collapsed, the reopen button
+  // replaces this one, so focus moves there.
+  @action
+  collapseSidebar() {
+    this.appEvents.trigger("header:keyboard-trigger", { type: "hamburger" });
+    schedule("afterRender", () => {
+      document.querySelector(".sidebar-reopen")?.focus();
+    });
   }
 
   @action
@@ -50,9 +49,7 @@ export default class SidebarHeader extends Component {
         <HomeLogo @minimized={{false}} />
 
         <div class="sidebar-header__actions">
-          <SearchButton
-            @triggerClass="btn-transparent sidebar-header__search"
-          />
+          <SearchButton class="btn-transparent sidebar-header__search" />
 
           <DButton
             @action={{this.collapseSidebar}}

@@ -8,16 +8,13 @@ const DEBOUNCE_DELAY = 10;
 
 /**
  * @component ListNavOffset
- * On list pages inside the app frame the nav bar (`.list-controls`) is
- * pinned to the content card's top edge, so its height belongs in the header
- * offset just like the topic bar's: core's bulk-select header, keyboard row
- * selection and toasts then land below it. Rendered in the bar's own outlet,
- * it measures the bar it sits in.
+ * Adds the list nav bar (`.list-controls`), which the app frame pins to the
+ * content card's top, to the header offset, so core's bulk-select header,
+ * row selection and toasts land below it. Rendered inside the bar it measures.
  *
- * On category pages core puts the category heading (logo, description) in
- * the same block. That is let scroll out above the card's edge rather than
- * pin with the nav: the stylesheet lifts the bar's sticky top by the
- * heading's height, published here, and only the nav's own height counts.
+ * On category pages the category heading in the same bar scrolls out above
+ * the card instead: its height is published for the stylesheet to lift the
+ * bar's sticky top by, and only the nav's own height counts.
  */
 export default class ListNavOffset extends Component {
   @service header;
@@ -31,8 +28,6 @@ export default class ListNavOffset extends Component {
     const measure = () => {
       const barRect = bar.getBoundingClientRect();
       const nav = bar.querySelector(".navigation-container");
-      // Everything between the bar's own top padding and the nav (the
-      // category heading and its margins) scrolls out above the edge.
       const headingHeight = nav
         ? Math.max(
             0,
@@ -52,33 +47,34 @@ export default class ListNavOffset extends Component {
         "--list-heading-height",
         `${headingHeight}px`
       );
-      this.sync(height);
+      this.#sync(height);
     };
 
     measure();
     const observer = new ResizeObserver(() => {
-      this.timer = discourseDebounce(this, measure, DEBOUNCE_DELAY);
+      this.#timer = discourseDebounce(this, measure, DEBOUNCE_DELAY);
     });
     observer.observe(bar);
 
     return () => {
       observer.disconnect();
-      cancel(this.timer);
+      cancel(this.#timer);
       document.documentElement.style.removeProperty("--list-nav-height");
       document.documentElement.style.removeProperty("--list-heading-height");
-      this.sync(0);
+      this.#sync(0);
     };
   });
 
-  // The offset is tracked state this render has read, so the write waits
-  // for the render to finish.
-  sync(height) {
-    scheduleOnce("afterRender", this.header, "setListNavHeight", height);
-  }
+  #timer = null;
 
   // Only while the frame pins the bar; elsewhere it scrolls with the page.
   get active() {
     return this.header.frameInset > 0;
+  }
+
+  // This render has read the offset, so the write waits for it to finish.
+  #sync(height) {
+    scheduleOnce("afterRender", this.header, "setListNavHeight", height);
   }
 
   <template>
