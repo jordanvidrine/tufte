@@ -15,7 +15,10 @@ en:
     clear: "Remove filter"
   topic_breadcrumb:
     messages: "Messages"
-  composer_dock:
+  dock:
     dock: "Dock beside the content"
-    undock: "Move to the bottom"
+    undock: "Float over the content"
+  composer_dock:
     resize: "Resize composer"
+  chat_dock:
+    resize: "Resize chat"

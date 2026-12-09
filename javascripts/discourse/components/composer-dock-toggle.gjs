@@ -1,40 +1,30 @@
 import Component from "@glimmer/component";
-import { action } from "@ember/object";
+import { get } from "@ember/object";
 import { service } from "@ember/service";
-import DButton from "discourse/ui-kit/d-button";
-import { i18n } from "discourse-i18n";
+import Composer from "discourse/models/composer";
+import DockToggle from "./dock-toggle";
 
 /**
  * @component ComposerDockToggle
- * Moves the composer between its card beside the content and core's place
- * at the bottom of the page.
+ * The dock toggle among the composer's own buttons.
  */
 export default class ComposerDockToggle extends Component {
+  @service composer;
   @service composerDock;
 
-  get title() {
-    return i18n(
-      themePrefix(
-        this.composerDock.enabled
-          ? "composer_dock.undock"
-          : "composer_dock.dock"
-      )
+  // Core shows the same buttons on the minimized bar, where docking is moot
+  get show() {
+    return (
+      this.composerDock.available &&
+      get(this.composer, "model.composeState") === Composer.OPEN
     );
   }
 
-  @action
-  toggle() {
-    this.composerDock.toggle();
-  }
-
   <template>
-    {{#if this.composerDock.available}}
-      <DButton
-        class="btn-transparent btn-small composer-dock-toggle"
-        @action={{this.toggle}}
-        @icon="tufte-sidebar"
-        @preventFocus={{true}}
-        @translatedTitle={{this.title}}
+    {{#if this.show}}
+      <DockToggle
+        class="btn-small"
+        @preference={{this.composerDock.preference}}
       />
     {{/if}}
   </template>

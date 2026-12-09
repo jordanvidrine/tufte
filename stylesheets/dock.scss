@@ -1,10 +1,12 @@
-// Docked composer
-// Block: .composer-dock (composer-dock.gjs and its toggle and resizer)
+// Docked cards
+// Blocks: .dock-toggle, .dock-resizer (dock-toggle.gjs, dock-resizer.gjs)
 //
-// In the app frame the composer can be a third card after the content, as
-// tall as the frame. Core still owns the composer; this only moves it.
+// In the app frame the composer or the chat drawer can be a third card after
+// the content, as tall as the frame. app-frame.scss places the cards; core
+// still owns what is in them.
 :root {
   --composer-dock-width: clamp(22rem, 33vw, 42rem);
+  --chat-dock-width: clamp(20rem, 26vw, 32rem);
 }
 
 // The card is too narrow for core's side-by-side preview, so the preview
@@ -32,15 +34,18 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
   }
 }
 
-.composer-dock-resizer {
+.dock-resizer {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  z-index: 1;
+
+  // Chat's message list layers itself over the drawer, as core's own
+  // drawer resizer also allows for.
+  z-index: z("composer", "content");
   width: var(--space-2);
 }
 
-// Points the panel icon at the side the composer docks to
-.composer-dock-toggle .d-icon {
+// Points the panel icon at the side the cards dock to
+.dock-toggle .d-icon {
   transform: scaleX(-1);
 }
