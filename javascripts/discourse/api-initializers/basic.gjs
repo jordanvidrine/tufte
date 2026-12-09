@@ -2,6 +2,7 @@ import { tracked } from "@glimmer/tracking";
 import { apiInitializer } from "discourse/lib/api";
 import ChatDock from "../components/chat-dock";
 import ChatDockControls from "../components/chat-dock-controls";
+import ChatHeaderSearch from "../components/chat-header-search";
 import ComposerDock from "../components/composer-dock";
 import ComposerDockResizer from "../components/composer-dock-resizer";
 import ComposerDockToggle from "../components/composer-dock-toggle";
@@ -137,5 +138,6 @@ export default apiInitializer((api) => {
   api.renderInOutlet("before-composer-toggles", ComposerDockToggle);
   api.renderInOutlet("composer-open", ComposerDockResizer);
   api.renderInOutlet("below-site-header", ChatDock);
+  api.renderInOutlet("below-site-header", ChatHeaderSearch);
   api.renderInOutlet("chat-drawer-before-content", ChatDockControls);
 });

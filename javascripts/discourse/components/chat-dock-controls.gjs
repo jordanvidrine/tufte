@@ -5,6 +5,7 @@ import { modifier } from "ember-modifier";
 import { bind } from "discourse/lib/decorators";
 import { and } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
+import { watchElement } from "../lib/watch-element";
 import DockResizer from "./dock-resizer";
 import DockToggle from "./dock-toggle";
 
@@ -12,9 +13,8 @@ import DockToggle from "./dock-toggle";
  * @component ChatDockControls
  * The chat drawer's dock toggle and its card's resize edge.
  *
- * Each drawer screen renders its own header with no outlet for more
- * actions, so the toggle is moved into whichever header is showing, ahead
- * of the drawer's collapse button.
+ * The toggle goes into whichever drawer header is showing, ahead of its
+ * collapse button.
  */
 export default class ChatDockControls extends Component {
   @service chatDock;
@@ -25,21 +25,17 @@ export default class ChatDockControls extends Component {
 
   watchHeader = modifier((element) => {
     const container = element.closest(".chat-drawer-container");
-    const update = () => {
-      const actions = container.querySelector(".c-navbar__actions");
-      const anchor =
-        actions?.querySelector(":scope > .c-navbar__toggle-drawer-button") ??
-        null;
-      if (actions !== this.actions || anchor !== this.anchor) {
-        this.actions = actions;
-        this.anchor = anchor;
+    return watchElement(
+      container,
+      () =>
+        container.querySelector(
+          ".c-navbar__actions > .c-navbar__toggle-drawer-button"
+        ),
+      (button) => {
+        this.anchor = button;
+        this.actions = button?.parentElement ?? null;
       }
-    };
-
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(container, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    );
   });
 
   @bind

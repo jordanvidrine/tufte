@@ -12,13 +12,20 @@ import SearchButton from "./search-button";
  * @component SidebarHeader
  * The top of the full-height sidebar: the site logo, then the search,
  * collapse, messages and new-topic buttons. The stylesheet hides search on
- * lists and topics, where the bar over the content has it.
+ * lists and topics, where the bar over the content has it, and admin pages
+ * leave it out for their own.
  */
 export default class SidebarHeader extends Component {
   @service appEvents;
   @service composer;
   @service currentUser;
   @service discovery;
+  @service router;
+
+  // The admin sidebar has its own search, which this one would only repeat
+  get showSearch() {
+    return !this.router.currentRouteName?.startsWith("admin");
+  }
 
   get messagesHref() {
     return getURL(`/u/${this.currentUser.username_lower}/messages`);
@@ -49,10 +56,12 @@ export default class SidebarHeader extends Component {
         <HomeLogo @minimized={{false}} />
 
         <div class="sidebar-header__actions">
-          <SearchButton
-            @placement="bottom-start"
-            class="btn-transparent sidebar-header__search"
-          />
+          {{#if this.showSearch}}
+            <SearchButton
+              @placement="bottom-start"
+              class="btn-transparent sidebar-header__search"
+            />
+          {{/if}}
 
           <DButton
             @action={{this.collapseSidebar}}

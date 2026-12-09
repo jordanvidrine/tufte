@@ -194,7 +194,10 @@
   --main-outlet-padding-top: 0;
 }
 
-// Category boxes line up with the nav bar rather than running edge to edge
-.list-container.--categories {
+// Category boxes line up with the nav bar rather than running edge to edge,
+// on the categories page and above a category's topics alike
+.list-container.--categories,
+.list-container.--topic-list .category-boxes {
+  box-sizing: border-box;
   padding-inline: var(--nav-horizontal-padding);
 }

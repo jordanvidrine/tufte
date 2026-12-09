@@ -1,7 +1,7 @@
 @use "lib/viewport";
 
-// The list and topic bars have their own search (`has-bar-search`)
-body.has-bar-search .sidebar-header__search {
+// The list, topic and chat bars have their own search
+body:is(.has-bar-search, .has-chat-header-search) .sidebar-header__search {
   display: none;
 }
 
