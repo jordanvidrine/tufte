@@ -49,7 +49,10 @@ export default class SidebarHeader extends Component {
         <HomeLogo @minimized={{false}} />
 
         <div class="sidebar-header__actions">
-          <SearchButton class="btn-transparent sidebar-header__search" />
+          <SearchButton
+            @placement="bottom-start"
+            class="btn-transparent sidebar-header__search"
+          />
 
           <DButton
             @action={{this.collapseSidebar}}

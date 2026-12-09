@@ -4,7 +4,7 @@ import HiddenHeader from "../components/hidden-header";
 import ListBreadcrumb from "../components/list-breadcrumb";
 import ListNavOffset from "../components/list-nav-offset";
 import ListSearchButton from "../components/list-search-button";
-import { SEARCH_INPUT_ID } from "../components/search-modal";
+import { SEARCH_INPUT_ID } from "../components/search-popover";
 import SidebarHeader from "../components/sidebar-header";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
 import UserPanel from "../components/user-panel";

@@ -6,10 +6,10 @@
 // load-more all scroll it, so the card's top and bottom edges are redrawn by
 // sticky boxes whose page-coloured shadow masks content in the gutters.
 :root {
-  --app-frame-gap: 1rem;
+  --app-frame-gap: var(--space-2);
   --app-frame-border-width: 1px;
   --app-frame-border-color: var(--content-border-color);
-  --app-frame-radius: 8px;
+  --app-frame-radius: var(--d-border-radius-large);
   --app-frame-background: var(--paper-under);
   --app-frame-card-background: var(--secondary);
   --app-frame-padding: 1rem;
@@ -134,6 +134,15 @@ body.has-app-frame:not(
   .sidebar-container {
     border-inline-end: 0;
     overflow-x: clip;
+  }
+
+  // The brand row spans the content bar's height, so the two line up
+  .sidebar-header {
+    padding-top: 0;
+  }
+
+  .sidebar-header__brand {
+    min-height: var(--topic-breadcrumb-height);
   }
 
   // Pinned to the card's top edge. On category pages the heading above the
