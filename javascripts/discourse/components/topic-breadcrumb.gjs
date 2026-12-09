@@ -11,6 +11,7 @@ import TopicAdminMenu from "discourse/components/topic-admin-menu";
 import bodyClass from "discourse/helpers/body-class";
 import routeAction from "discourse/helpers/route-action";
 import discourseDebounce from "discourse/lib/debounce";
+import renderTags from "discourse/lib/render-tags";
 import TopicNotificationsButton from "discourse/select-kit/components/topic-notifications-button";
 import { and } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
@@ -99,13 +100,9 @@ export default class TopicBreadcrumb extends Component {
     return this.category?.parentCategory;
   }
 
-  get tags() {
-    if (!this.topic?.tags?.length) {
-      return null;
-    }
-    return this.topic.tags.map((tag) =>
-      typeof tag === "string" ? tag : tag.name
-    );
+  // Core's renderer, so plugins' tag list items (addTagsHtmlCallback) show
+  get tagsHtml() {
+    return this.topic ? renderTags(this.topic) : "";
   }
 
   get topicTitle() {
@@ -337,15 +334,9 @@ export default class TopicBreadcrumb extends Component {
               {{/if}}
             </div>
 
-            {{#if this.tags}}
+            {{#if this.tagsHtml}}
               <div class="topic-breadcrumb__tags">
-                {{#each this.tags as |tag|}}
-                  <a
-                    href="/tag/{{tag}}"
-                    class="topic-breadcrumb__tag"
-                    data-tag-name={{tag}}
-                  >{{tag}}</a>
-                {{/each}}
+                {{trustHTML this.tagsHtml}}
               </div>
             {{/if}}
           {{/if}}
