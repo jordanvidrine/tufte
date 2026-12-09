@@ -12,9 +12,9 @@ import { isAppFrame } from "../lib/app-frame";
 
 /**
  * @component HiddenHeader
- * On wide desktop the site header is reduced to its search field, shown
- * above the content card (app-frame.scss): the sidebar header carries the
- * logo, navigation and user menu. This stands in for what the rest of the
+ * On wide desktop the site header is hidden (app-frame.scss): the sidebar
+ * header carries the logo, search and navigation, and the user panel the
+ * user menu. This stands in for what the rest of the
  * header still did there: a reopen button at the top left while the sidebar
  * is collapsed, and the keyboard shortcut that opened the header's user
  * menu, which now reopens the sidebar and opens its bell.

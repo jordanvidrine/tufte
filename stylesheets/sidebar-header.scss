@@ -1,5 +1,11 @@
 @use "lib/viewport";
 
+// On lists and topics search sits in the bar over the content instead.
+body:has(.list-search-button, .topic-breadcrumb__search)
+  .sidebar-header__search {
+  display: none;
+}
+
 // Messages are reached from the icon in the sidebar header instead.
 .sidebar-section-link-wrapper:has(
     > .sidebar-section-link[data-link-name="my-messages"]
@@ -76,6 +82,7 @@
     }
   }
 
+  &__search,
   &__toggle,
   &__messages,
   &__new-topic {

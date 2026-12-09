@@ -2,9 +2,7 @@
 //
 // On wide desktop (the site header hidden, see hidden-header.gjs) the page
 // is laid out like a desktop app: a gutter of page background all round, the
-// sidebar in one bordered, rounded card and the content in another. Above
-// the content card the gutter is deeper and holds core's header search
-// field, the only part of the header kept there.
+// sidebar in one bordered, rounded card and the content in another.
 //
 // The window stays the scroller: jump-to-post, the timeline, keyboard
 // navigation, scroll restoration and the topic list's load-more all scroll
@@ -20,7 +18,6 @@
   --app-frame-background: var(--paper-under); // the page around the cards
   --app-frame-card-background: var(--secondary);
   --app-frame-padding: 1rem; // inner padding of the content card
-  --app-frame-header-height: 3.5rem; // the search strip above the content card
 }
 
 // Viewport top to the inside of the content card's top edge. Registered so
@@ -42,9 +39,7 @@ html.desktop-view
     .activate-account-page,
     .account-created-page
   ) {
-  --app-frame-inset: calc(
-    var(--app-frame-header-height) + var(--app-frame-border-width)
-  );
+  --app-frame-inset: calc(var(--app-frame-gap) + var(--app-frame-border-width));
 
   // The cards sit a gutter apart (simple-ui.scss closes the gap on list and
   // topic routes).
@@ -75,11 +70,7 @@ html.desktop-view
     --main-outlet-padding-x: var(--app-frame-padding);
     --main-outlet-padding-bottom: var(--app-frame-padding);
     box-sizing: border-box;
-    min-height: calc(
-      var(--composer-vh, 1dvh) *
-        100 - var(--app-frame-header-height) - var(--app-frame-gap)
-    );
-    margin-top: calc(var(--app-frame-header-height) - var(--app-frame-gap));
+    min-height: calc(var(--composer-vh, 1dvh) * 100 - 2 * var(--app-frame-gap));
     border: var(--app-frame-border-width) solid var(--app-frame-border-color);
     border-radius: var(--app-frame-radius);
     background: var(--app-frame-card-background);
@@ -114,45 +105,17 @@ html.desktop-view
 
   #main-outlet-wrapper::before {
     align-self: start;
-    top: var(--app-frame-header-height);
-    margin-top: calc(var(--app-frame-header-height) - var(--app-frame-gap));
+    top: var(--app-frame-gap);
     border-bottom: 0;
     border-radius: var(--app-frame-radius) var(--app-frame-radius) 0 0;
     clip-path: inset(
-      calc(-1 * var(--app-frame-header-height)) calc(-1 * var(--app-frame-gap))
-        0
+      calc(-1 * var(--app-frame-gap)) calc(-1 * var(--app-frame-gap)) 0
     );
   }
 
-  // Core's header, reduced to its search field over the content card. The
-  // wrapper is fixed and has no height, so core measures the header as 0px
-  // tall and the offsets this theme builds on are unchanged; the header box
-  // overflows it into the strip above the card.
+  // The sidebar header stands in for core's header (hidden-header.gjs).
   .d-header-wrap {
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 0;
-  }
-
-  .d-header {
-    position: absolute;
-    top: 0;
-    right: var(--app-frame-gap);
-    left: var(--app-frame-content-left);
-    width: auto;
-    height: var(--app-frame-header-height);
-    background: transparent;
-    box-shadow: none;
-
-    .contents > :not(.floating-search-input-wrapper) {
-      display: none;
-    }
-
-    .floating-search-input {
-      height: 2.25rem;
-    }
+    display: none;
   }
 
   #main-outlet-wrapper::after {
@@ -282,7 +245,9 @@ html.desktop-view
   &:not(.has-sidebar-page) {
     --app-frame-reopen-space: 2.75rem;
 
-    .list-controls .navigation-container {
+    // With the list bar, the bar makes the room (below) and core's controls
+    // only show their right end, which stays at the card's edge.
+    .list-controls:not(:has(.topic-breadcrumb.--list)) .navigation-container {
       width: calc(
         100% - 2 * var(--nav-horizontal-padding) - var(--app-frame-reopen-space)
       );
@@ -328,8 +293,7 @@ html.desktop-view
 // by the gutters and card borders. The card's border replaces chat's own.
 html.desktop-view.has-full-page-chat body.no-site-header {
   --main-outlet-offset: calc(
-    var(--app-frame-header-height) + var(--app-frame-gap) + 2 *
-      var(--app-frame-border-width)
+    2 * var(--app-frame-gap) + 2 * var(--app-frame-border-width)
   );
 
   #main-outlet-wrapper {

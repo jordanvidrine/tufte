@@ -3,6 +3,8 @@ import { apiInitializer } from "discourse/lib/api";
 import HiddenHeader from "../components/hidden-header";
 import ListBreadcrumb from "../components/list-breadcrumb";
 import ListNavOffset from "../components/list-nav-offset";
+import ListSearchButton from "../components/list-search-button";
+import { SEARCH_INPUT_ID } from "../components/search-modal";
 import SidebarHeader from "../components/sidebar-header";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
 import UserPanel from "../components/user-panel";
@@ -117,6 +119,24 @@ export default apiInitializer((api) => {
   // it, in place of core's sidebar footer and the header's avatar.
   api.renderInOutlet("after-sidebar-sections", UserPanel);
 
+  // The search field lives in the search modal while it is open, so the
+  // search shortcut and core's own header search wiring focus that field.
+  api.modifyClass(
+    "service:search",
+    (Superclass) =>
+      class extends Superclass {
+        get currentSearchInputId() {
+          if (
+            !this.welcomeBannerSearchInViewport &&
+            document.getElementById(SEARCH_INPUT_ID)
+          ) {
+            return SEARCH_INPUT_ID;
+          }
+          return super.currentSearchInputId;
+        }
+      }
+  );
+
   api.renderInOutlet("before-sidebar-sections", SidebarHeader);
 
   // The list nav bar's height joins the header offset while the app frame
@@ -126,6 +146,9 @@ export default apiInitializer((api) => {
   // Inside the app frame, lists get the topic bar with the list's path
   // (list-breadcrumb.gjs).
   api.renderInOutlet("discovery-navigation-bar-above", ListBreadcrumb);
+
+  // Search sits by the New topic button on lists (see the component).
+  api.renderInOutlet("before-create-topic-button", ListSearchButton);
 
   // On wide desktop the site header is hidden; this stands in for the parts
   // of it still needed (see the component).

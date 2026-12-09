@@ -6,12 +6,13 @@ import HomeLogo from "discourse/components/header/home-logo";
 import getURL from "discourse/lib/get-url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import SearchButton from "./search-button";
 
 /**
  * @component SidebarHeader
- * The top of the full-height sidebar: the site logo, with the collapse,
- * messages and new-topic buttons at the other end. Search lives in core's
- * header field, shown above the content card (app-frame.scss).
+ * The top of the full-height sidebar: the site logo, with the search,
+ * collapse, messages and new-topic buttons at the other end. Search is
+ * hidden on lists and topics, where the bar over the content has it.
  */
 export default class SidebarHeader extends Component {
   @service appEvents;
@@ -49,6 +50,10 @@ export default class SidebarHeader extends Component {
         <HomeLogo @minimized={{false}} />
 
         <div class="sidebar-header__actions">
+          <SearchButton
+            @triggerClass="btn-transparent sidebar-header__search"
+          />
+
           <DButton
             @action={{this.collapseSidebar}}
             @icon="tufte-sidebar"

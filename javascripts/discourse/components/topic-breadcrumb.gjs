@@ -18,8 +18,10 @@ import autoFocus from "discourse/modifiers/auto-focus";
 import TopicNotificationsButton from "discourse/select-kit/components/topic-notifications-button";
 import { and } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
+import { isAppFrame } from "../lib/app-frame";
 import HorizontalTimelineState from "../lib/horizontal-timeline-state";
 import HorizontalTimeline from "./horizontal-timeline";
+import SearchButton from "./search-button";
 
 const DEBOUNCE_DELAY = 10;
 
@@ -27,7 +29,7 @@ const DEBOUNCE_DELAY = 10;
  * @component TopicBreadcrumb
  * Renders a sticky breadcrumb bar at the top of topic pages
  * Shows: category / subcategory / topic title (editable), tags,
- * the timeline actions (admin, reply, notifications) on the right,
+ * search and the timeline actions (admin, reply, notifications) on the right,
  * and the horizontal topic timeline along its bottom edge (desktop only).
  */
 export default class TopicBreadcrumb extends Component {
@@ -152,6 +154,11 @@ export default class TopicBreadcrumb extends Component {
 
   get canReply() {
     return !!this.currentUser && !!get(this.topic, "details.can_create_post");
+  }
+
+  // In the app frame core's header, and its search, is hidden.
+  get showSearch() {
+    return isAppFrame(getOwner(this));
   }
 
   @action
@@ -371,6 +378,12 @@ export default class TopicBreadcrumb extends Component {
           {{#if this.showTimeline}}
             {{! Timeline actions, moved here from core's vertical timeline }}
             <div class="topic-breadcrumb__actions">
+              {{#if this.showSearch}}
+                <SearchButton
+                  @triggerClass="btn-transparent topic-breadcrumb__action topic-breadcrumb__search"
+                />
+              {{/if}}
+
               {{#if this.currentUser}}
                 <TopicAdminMenu
                   @buttonClasses="btn-transparent topic-breadcrumb__action"

@@ -8,6 +8,7 @@ en:
     value_text: "%{current} of %{total}, %{date}"
     value_text_no_date: "%{current} of %{total}"
   sidebar_header:
+    search: "Search"
     messages: "Messages"
     new_topic: "New topic"
   list_filters:
