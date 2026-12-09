@@ -13,7 +13,7 @@
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  padding: 0.5em;
+  padding: var(--space-2) var(--space-3);
   border-top: 1px solid var(--d-sidebar-border-color);
   background: var(--d-sidebar-background);
 
@@ -38,8 +38,8 @@
     position: relative;
 
     .avatar {
-      width: 2em;
-      height: 2em;
+      width: 1.75rem;
+      height: 1.75rem;
     }
 
     // Core only places the status emoji on the avatar in its own header.
@@ -59,7 +59,8 @@
 
   &__name {
     overflow: hidden;
-    font-weight: 600;
+    font-size: 0.875rem;
+    font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -69,18 +70,33 @@
     display: none;
   }
 
+  // Core's light and dark switch, drawn as the bell is
+  .interface-color-selector-trigger {
+    .d-icon {
+      color: var(--ink-muted);
+      font-size: var(--d-sidebar-section-link-icon-size, 0.9375rem);
+    }
+
+    &:hover .d-icon {
+      color: var(--primary);
+    }
+  }
+
   &__notifications {
     position: relative;
 
+    // The sidebar's icon size, in the sidebar header buttons' ink
+    .d-icon {
+      color: var(--ink-muted);
+      font-size: var(--d-sidebar-section-link-icon-size, 0.9375rem);
+    }
+
+    &:hover .d-icon {
+      color: var(--primary);
+    }
+
     .badge-notification {
-      position: absolute;
-      top: 0;
-      right: 0;
-      min-width: 0.6em;
-      padding: 0.1em 0.35em;
-      background: var(--tertiary);
-      color: var(--secondary);
-      font-size: var(--font-down-3);
+      @include icon-badge;
     }
   }
 
@@ -93,8 +109,8 @@
   }
 }
 
-// Core's footer moves out of the way of the user panel; its keyboard
-// shortcut and colour scheme buttons are reachable elsewhere.
+// Core's footer moves out of the way of the user panel, which carries its
+// colour scheme switch; its keyboard shortcut is reachable elsewhere.
 .sidebar-wrapper .sidebar-footer-wrapper {
   display: none;
 }

@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
-import { action, get } from "@ember/object";
+import { action } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { schedule, scheduleOnce } from "@ember/runloop";
 import { service } from "@ember/service";
@@ -8,14 +8,16 @@ import { modifier } from "ember-modifier";
 import bodyClass from "discourse/helpers/body-class";
 import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
+import { isAppFrame } from "../lib/app-frame";
 
 /**
  * @component HiddenHeader
- * On wide desktop the site header is hidden: the sidebar header carries the
- * logo, search, navigation and user menu. This stands in for what the header
- * still did there: a reopen button at the top left while the sidebar is
- * collapsed, and the keyboard shortcuts that opened the header's search and
- * user menu, which now reopen the sidebar and open its search menu or bell.
+ * On wide desktop the site header is reduced to its search field, shown
+ * above the content card (app-frame.scss): the sidebar header carries the
+ * logo, navigation and user menu. This stands in for what the rest of the
+ * header still did there: a reopen button at the top left while the sidebar
+ * is collapsed, and the keyboard shortcut that opened the header's user
+ * menu, which now reopens the sidebar and opens its bell.
  *
  * Narrow desktop and mobile keep the header: there the sidebar is a slide-in
  * opened from it.
@@ -35,8 +37,6 @@ function frameInset() {
 export default class HiddenHeader extends Component {
   @service appEvents;
   @service header;
-  @service navigationMenu;
-  @service site;
 
   // Core measures its offsets from the header and only writes them when they
   // change, and an unset offset and a hidden header's zero compare equal, so
@@ -72,14 +72,8 @@ export default class HiddenHeader extends Component {
     return getOwner(this).lookup("controller:application");
   }
 
-  // Core flips `narrowDesktopView` with a classic `set` on a property that
-  // is not tracked, so it is read through `get` to follow window resizes.
   get headerHidden() {
-    return (
-      this.site.desktopView &&
-      !get(this.site, "narrowDesktopView") &&
-      !this.navigationMenu.isDesktopDropdownMode
-    );
+    return isAppFrame(getOwner(this));
   }
 
   get sidebarCollapsed() {
@@ -96,7 +90,7 @@ export default class HiddenHeader extends Component {
   // Core has already handled the event by now and opened its menu inside the
   // hidden header, so that is closed again and the sidebar opened instead.
   @bind
-  onKeyboardTrigger({ type, event }) {
+  onKeyboardTrigger({ type }) {
     if (!this.sidebarCollapsed) {
       return;
     }
@@ -106,12 +100,6 @@ export default class HiddenHeader extends Component {
       this.reopenSidebar();
       schedule("afterRender", () => {
         document.querySelector(".sidebar-user-panel__notifications")?.click();
-      });
-    } else if (type === "search") {
-      event?.preventDefault();
-      this.reopenSidebar();
-      schedule("afterRender", () => {
-        document.querySelector(".sidebar-search-trigger")?.click();
       });
     }
   }
@@ -124,7 +112,7 @@ export default class HiddenHeader extends Component {
       {{#if this.sidebarCollapsed}}
         <DButton
           @action={{this.reopenSidebar}}
-          @icon="bars"
+          @icon="tufte-sidebar"
           @title="sidebar.title"
           aria-controls="d-sidebar"
           aria-expanded="false"

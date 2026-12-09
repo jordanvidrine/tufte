@@ -1,22 +1,5 @@
 @use "lib/viewport";
 
-// Hidden site header
-//
-// On wide desktop the site header is hidden (a body class set by the
-// hidden-header component): the sidebar's own header carries the logo,
-// search and navigation, and app-frame.scss lays the sidebar and the content
-// out as two full-height cards. Narrow desktop and mobile keep core's header
-// and slide-in sidebar.
-body.no-site-header .d-header-wrap {
-  display: none;
-}
-
-// Forum, chat and Ask each have their own panel, switched from the sidebar
-// header, so the panels' own "back to forum" links are redundant.
-.sidebar-sections__back-to-forum {
-  display: none;
-}
-
 // Messages are reached from the icon in the sidebar header instead.
 .sidebar-section-link-wrapper:has(
     > .sidebar-section-link[data-link-name="my-messages"]
@@ -33,17 +16,17 @@ body.no-site-header .d-header-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5em;
-  height: 2.5em;
+  width: 2rem;
+  height: 2rem;
   padding: 0;
 
   .d-icon {
-    font-size: 1em;
+    font-size: 0.9375rem;
   }
 }
 
-// The reopen button while the sidebar is collapsed, where the sidebar
-// header's collapse button sits when it is open.
+// The reopen button while the sidebar is collapsed (placed in the content
+// card's corner by app-frame.scss).
 .sidebar-reopen {
   position: fixed;
   top: var(--space-3);
@@ -61,17 +44,17 @@ body.no-site-header .d-header-wrap {
   order: -1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-2);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
 
   &__brand {
     display: flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 2em;
+    min-height: 2rem;
 
     .title {
-      --d-logo-height: 2em;
+      --d-logo-height: 1.5rem;
       display: flex;
       align-items: center;
       min-width: 0;
@@ -85,8 +68,8 @@ body.no-site-header .d-header-wrap {
 
     .text-logo {
       overflow: hidden;
-      font-size: var(--font-up-1);
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 600;
       color: var(--primary);
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -97,10 +80,6 @@ body.no-site-header .d-header-wrap {
   &__messages,
   &__new-topic {
     @include sidebar-header-button;
-  }
-
-  &__toggle {
-    flex-shrink: 0;
   }
 
   &__actions {
@@ -115,313 +94,15 @@ body.no-site-header .d-header-wrap {
     position: relative;
 
     .badge-notification {
-      position: absolute;
-      top: 0;
-      right: 0;
-      min-width: 0.6em;
-      padding: 0.1em 0.35em;
-      background: var(--tertiary);
-      color: var(--secondary);
-      font-size: var(--font-down-3);
-    }
-  }
-
-  // The search bar: a button that reads as a search field and opens the
-  // search menu. It is a float-kit trigger, so it carries core's button
-  // classes; scoped under the header so these rules outrank core's
-  // transparent-button hover (three classes and a pseudo-class).
-  & &__search.btn {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--space-2);
-    box-sizing: border-box;
-    width: 100%;
-    padding: var(--space-2) var(--space-3);
-    border: var(--d-input-border);
-    border-radius: var(--d-input-border-radius);
-    background: var(--d-input-bg-color);
-    color: var(--primary-medium);
-    font-size: var(--font-0);
-    font-weight: normal;
-    text-align: left;
-
-    .d-icon {
-      color: var(--primary-medium);
-    }
-
-    // Core's transparent button drops its border on hover; the field keeps
-    // its border and darkens a step instead. Keyboard focus also gets the
-    // input's focus border.
-    &:hover,
-    &:focus-visible,
-    &.-expanded {
-      border: var(--d-input-border);
-      background: var(--primary-very-low);
-      color: var(--primary);
-
-      .d-icon {
-        color: var(--primary);
-      }
-    }
-
-    &:focus-visible {
-      border-color: var(--d-input-focused-color);
-    }
-  }
-
-  &__search-label {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  // The keyboard shortcut that opens search
-  &__search-kbd {
-    flex-shrink: 0;
-    padding: 0 0.4em;
-    border: 1px solid var(--primary-low);
-    border-radius: var(--d-border-radius);
-    background: var(--secondary);
-    color: var(--primary-medium);
-    font-family: inherit;
-    font-size: var(--font-down-2);
-    line-height: 1.5;
-  }
-
-  // Three labelled segments across the sidebar's width: a fieldset refuses
-  // to shrink below its content, and core's label padding is sized for a
-  // wider control.
-  &__panels {
-    width: 100%;
-    min-inline-size: 0;
-    box-sizing: border-box;
-    padding: var(--space-1);
-
-    .d-segmented-control__label {
-      flex: 1 1 0;
-      min-width: 0;
-      padding: var(--space-1);
-      font-size: var(--font-down-1);
-    }
-  }
-}
-
-// The search menu: core's search field and results in a float-kit menu
-// opened from the sidebar's search bar, laid out like chat's channel
-// palette (the one on Cmd+K).
-//
-// Centred across the screen and 1rem from its top, where chat's palette
-// opens, rather than hanging off the bar. Float-kit places the menu with
-// inline `top` and `left`, so these are marked important to win; its
-// repositioning on scroll and resize then changes nothing visible.
-.fk-d-menu.sidebar-search-menu {
-  /* stylelint-disable declaration-no-important */
-  position: fixed !important;
-  top: calc(var(--app-frame-gap, 0px) + var(--space-4)) !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  /* stylelint-enable declaration-no-important */
-}
-
-.sidebar-search-menu {
-  width: min(600px, calc(100vw - 2em));
-
-  // The menu's inner box sizes itself to its content; the search fills it.
-  .fk-d-menu__inner-content,
-  .sidebar-search {
-    width: 100%;
-  }
-
-  .sidebar-search {
-    box-sizing: border-box;
-    padding-block: 1rem;
-  }
-
-  // One grid for the magnifier, the field and the results. Core's search
-  // component wraps the field and the results in a block of its own, which
-  // is flattened into the grid.
-  .sidebar-search__menu {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: center;
-    padding-inline: 1rem;
-
-    > .search-menu-container {
-      display: contents;
-    }
-
-    .search-input-wrapper {
-      grid-area: 1 / 1;
-    }
-
-    .results {
-      grid-area: 2 / 1;
-      max-height: min(32em, 70vh);
-      margin: var(--space-4) -1rem 0;
-      overflow-y: auto;
-    }
-  }
-
-  // The magnifier sits over the field's left padding
-  .sidebar-search__icon {
-    grid-area: 1 / 1;
-    z-index: 2;
-    justify-self: start;
-    margin-left: 0.75rem;
-    color: var(--primary-medium);
-    pointer-events: none;
-  }
-
-  // The field, like the palette's
-  .search-input {
-    box-sizing: border-box;
-    height: var(--d-control-height);
-    padding: 0 0 0 2.25em;
-    border: 1px solid var(--primary-400);
-    border-radius: var(--d-input-border-radius);
-
-    &:focus-within {
-      border-color: var(--d-input-focused-color);
-      outline: 2px solid var(--d-input-focused-color);
-      outline-offset: -2px;
-    }
-
-    .search-term__input {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0 var(--space-2) 0 0;
-      border: 0;
-      background: none;
-
-      &:focus {
-        outline: none;
-      }
-    }
-  }
-
-  // Result rows after Notion's search palette: the title in the text
-  // colour, a muted line of category, tags and date, then a muted excerpt.
-  // The hovered or focused row gets a rounded highlight inset from the
-  // panel edges, with the text lined up under the input's magnifier.
-  // Core's markup is kept; the rows are laid out on a grid so the
-  // excerpt's date can sit beside the category instead.
-  .results {
-    --sidebar-search-row-inset: 0.75rem;
-
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    li {
-      border: 0;
-    }
-
-    .search-link {
-      margin-inline: var(--sidebar-search-row-inset);
-      padding: 0.5rem 1rem;
-      border-radius: var(--d-border-radius);
-      color: var(--primary);
-
-      // Chat's palette uses the tertiary tint here; in this palette that
-      // maps to a strong accent, so the theme's hover shade is used instead.
-      &:hover,
-      &:focus {
-        background: var(--d-hover);
-      }
-    }
-
-    .search-result-topic,
-    .search-result-post {
-      .search-link {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        row-gap: 0.125rem;
-        line-height: var(--line-height-medium);
-      }
-
-      .topic,
-      .blurb {
-        display: contents;
-      }
-
-      .first-line {
-        grid-area: 1 / 1 / 2 / 3;
-        min-width: 0;
-      }
-
-      .topic-title {
-        font-size: var(--font-0);
-        font-weight: 500;
-        color: var(--primary);
-        overflow-wrap: anywhere;
-      }
-
-      .second-line,
-      .relative-date,
-      .blurb__text {
-        font-size: var(--font-down-1);
-        color: var(--primary-medium);
-      }
-
-      .second-line {
-        grid-area: 2 / 1 / 3 / 2;
-      }
-
-      .relative-date {
-        grid-area: 2 / 2 / 3 / 3;
-      }
-
-      // The date follows the category and tags on their line, separated
-      // by a dot when there is something in front of it.
-      .search-link:has(.second-line > *) .relative-date::before {
-        content: "·";
-        margin-inline: 0.5em;
-      }
-
-      .blurb__separator {
-        display: none;
-      }
-
-      .blurb__text {
-        display: -webkit-box;
-        grid-area: 3 / 1 / 4 / 3;
-        overflow: hidden;
-        overflow-wrap: anywhere;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-
-        .search-highlight {
-          color: var(--tertiary);
-        }
-      }
-    }
-
-    .search-menu__show-more .search-link {
-      display: block;
-      font-size: var(--font-down-1);
-      color: var(--primary-medium);
-    }
-
-    .search-random-quick-tip {
-      color: var(--primary-medium);
-      font-size: var(--font-down-1);
+      @include icon-badge;
     }
   }
 }
 
 // Below md the sidebar is core's slide-in panel from the header, which
-// already shows the logo and search; the panel switch is still useful there.
+// already shows the logo.
 @include viewport.until(md) {
-  .sidebar-hamburger-dropdown .sidebar-header {
-    &__brand,
-    &__search {
-      display: none;
-    }
+  .sidebar-hamburger-dropdown .sidebar-header__brand {
+    display: none;
   }
 }

@@ -7,11 +7,45 @@
   "theme_version": "0.0.1",
   "minimum_discourse_version": null,
   "maximum_discourse_version": null,
-  "assets": {},
-  "modifiers": {},
-  "color_schemes": {},
-  "theme_site_settings": {
-    "search_experience": "search_field"
+  "assets": {
+    "icons-sprite": "assets/icons-sprite.svg"
   },
-  "components": ["https://github.com/discourse/discourse-lucide-icons"]
+  "modifiers": {},
+  "color_schemes": {
+    "Tufte light": {
+      "primary": "231e1a",
+      "secondary": "faf6f0",
+      "tertiary": "184a95",
+      "quaternary": "184a95",
+      "header_background": "faf6f0",
+      "header_primary": "231e1a",
+      "highlight": "b7ccec",
+      "selected": "e9e3db",
+      "hover": "f2ede6",
+      "danger": "b33830",
+      "success": "3f774d",
+      "love": "b33830"
+    },
+    "Tufte dark": {
+      "primary": "e9e4dd",
+      "secondary": "1c1916",
+      "tertiary": "80acf0",
+      "quaternary": "80acf0",
+      "header_background": "1c1916",
+      "header_primary": "e9e4dd",
+      "highlight": "355587",
+      "selected": "2d2925",
+      "hover": "24211d",
+      "danger": "ed7668",
+      "success": "6fb880",
+      "love": "ed7668"
+    }
+  },
+  "theme_site_settings": {
+    "search_experience": "search_field",
+    "enable_welcome_banner": false
+  },
+  "components": [
+    "https://github.com/discourse/discourse-lucide-icons"
+  ]
 }

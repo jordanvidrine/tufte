@@ -4,6 +4,13 @@
   display: none;
 }
 
+// Shared with the list bar (list-breadcrumb.scss), whose actions are core's
+// list controls laid over the bar.
+:root {
+  --topic-breadcrumb-height: var(--chat-header-offset, 45px);
+  --topic-breadcrumb-padding-x: 0.67em;
+}
+
 // Topic Breadcrumb Bar
 // Block: .topic-breadcrumb
 //
@@ -11,8 +18,6 @@
 // same height, side padding, bottom border, bold single-line title and
 // transparent icon buttons.
 .topic-breadcrumb {
-  --topic-breadcrumb-height: var(--chat-header-offset, 45px);
-  --topic-breadcrumb-padding-x: 0.67em;
   position: sticky;
 
   // `--header-offset` includes this bar's own height (and the app frame's

@@ -1,170 +1,264 @@
+// Palette
+//
+// Paper and ink, one accent, and two signal colours, each with a light and a
+// dark value: core sets color-scheme from the active scheme, and
+// light-dark() picks between them. Every colour core derives (its primary,
+// tertiary, highlight, success and danger scales, the header's, the
+// sidebar's, the token layer's) is pointed at one of these, so the whole
+// interface is drawn from this list. Text steps all reach at least 4.5:1 on
+// paper in both modes.
+//
+// The theme's two colour schemes (about.json) carry the same values, for
+// what core computes from a scheme rather than reads from these, such as
+// the --*-rgb triplets.
+//
+// Hues only come from content: category colours, avatars, emoji, code.
 :root {
-  --color-1: #f9f3ed;
-  --base: oklch(from var(--color-1) l c h);
-  --step: 0.12;
+  // Paper: surfaces and fills. Each step is a step towards ink: darker in
+  // light mode, lighter in dark.
+  --paper: light-dark(
+    oklch(97.4% 0.009 75deg),
+    oklch(21.5% 0.008 70deg)
+  ); // cards, inputs, menus
 
-  /* Derived darker colors */
-  --color-2: oklch(
-    from var(--base) calc(l - var(--step) * (var(--step) * 2)) c h
+  --paper-deep: light-dark(
+    oklch(94.8% 0.011 75deg),
+    oklch(25% 0.009 70deg)
+  ); // hover, quiet fills
+
+  --wash: light-dark(
+    oklch(91.8% 0.012 75deg),
+    oklch(28.5% 0.01 70deg)
+  ); // selected, pressed, tags
+
+  // The page behind the cards: below paper in both modes, so the cards
+  // always sit above it
+  --paper-under: light-dark(oklch(94.8% 0.011 75deg), oklch(17% 0.007 70deg));
+
+  // Rules: lines between things
+  --rule: light-dark(
+    oklch(89.2% 0.012 75deg),
+    oklch(31% 0.01 70deg)
+  ); // borders, dividers
+
+  --rule-strong: light-dark(
+    oklch(80% 0.013 75deg),
+    oklch(40% 0.011 70deg)
+  ); // input borders, disabled
+
+  // Ink: text and icons, faintest first
+  --ink-faint: light-dark(
+    oklch(55% 0.012 70deg),
+    oklch(66% 0.012 70deg)
+  ); // icons, placeholders, meta
+
+  --ink-muted: light-dark(
+    oklch(45% 0.012 70deg),
+    oklch(77% 0.012 72deg)
+  ); // secondary text
+
+  --ink: light-dark(
+    oklch(24% 0.01 65deg),
+    oklch(92% 0.01 75deg)
+  ); // body text, headings
+
+  // Accent: links, focus, unread, the one thing to look at
+  --accent: light-dark(oklch(42% 0.135 259deg), oklch(74% 0.11 259deg));
+  --accent-strong: light-dark(oklch(34% 0.12 259deg), oklch(82% 0.09 259deg));
+  --accent-wash: light-dark(oklch(95.2% 0.018 259deg), oklch(29% 0.045 259deg));
+  --accent-rule: light-dark(oklch(84% 0.05 259deg), oklch(45% 0.09 259deg));
+
+  // Signals: only where something went wrong or right
+  --signal-danger: light-dark(oklch(52% 0.16 28deg), oklch(70% 0.15 28deg));
+  --signal-success: light-dark(oklch(52% 0.09 150deg), oklch(72% 0.11 150deg));
+
+  /* Core's base colours */
+  --primary: var(--ink);
+  --secondary: var(--paper);
+  --tertiary: var(--accent);
+  --quaternary: var(--accent);
+  --highlight: var(--accent-rule);
+  --danger: var(--signal-danger);
+  --success: var(--signal-success);
+  --love: var(--signal-danger);
+  --wiki: var(--accent);
+  --header_background: var(--paper);
+  --header_primary: var(--ink);
+
+  /* Ink scale */
+  --primary-50: var(--paper-deep);
+  --primary-100: var(--paper-deep);
+  --primary-200: var(--wash);
+  --primary-300: var(--rule);
+  --primary-400: var(--rule-strong);
+  --primary-500: var(--ink-faint);
+  --primary-600: var(--ink-faint);
+  --primary-700: var(--ink-muted);
+  --primary-800: var(--ink-muted);
+  --primary-900: var(--ink);
+  --primary-very-low: var(--paper-deep);
+  --primary-low: var(--rule);
+  --primary-low-mid: var(--rule-strong);
+  --primary-medium: var(--ink-muted);
+  --primary-high: var(--ink-muted);
+  --primary-very-high: var(--ink);
+  --blend-primary-secondary-5: var(--paper-deep);
+  --primary-med-or-secondary-med: var(--ink-muted);
+  --primary-med-or-secondary-high: var(--ink-muted);
+  --primary-high-or-secondary-low: var(--ink-muted);
+  --primary-low-mid-or-secondary-high: var(--rule-strong);
+  --primary-low-mid-or-secondary-low: var(--rule-strong);
+  --primary-or-primary-low-mid: var(--ink);
+  --header_primary-low: var(--rule);
+  --header_primary-low-mid: var(--rule-strong);
+  --header_primary-medium: var(--ink-muted);
+  --header_primary-high: var(--ink-muted);
+  --header_primary-very-high: var(--ink);
+
+  /* Accent scale */
+  --tertiary-25: var(--accent-wash);
+  --tertiary-50: var(--accent-wash);
+  --tertiary-100: var(--accent-wash);
+  --tertiary-200: var(--accent-wash);
+  --tertiary-300: var(--accent-rule);
+  --tertiary-400: var(--accent-rule);
+  --tertiary-500: var(--accent-rule);
+  --tertiary-600: var(--accent);
+  --tertiary-700: var(--accent);
+  --tertiary-800: var(--accent);
+  --tertiary-900: var(--accent-strong);
+  --tertiary-very-low: var(--accent-wash);
+  --tertiary-low: var(--accent-wash);
+  --tertiary-medium: var(--accent-rule);
+  --tertiary-high: var(--accent);
+  --tertiary-hover: var(--accent-strong);
+  --tertiary-or-tertiary-low: var(--accent);
+  --tertiary-low-or-tertiary-high: var(--accent-wash);
+  --tertiary-med-or-tertiary: var(--accent);
+  --tertiary-or-white: var(--accent);
+  --quaternary-low: var(--accent-wash);
+
+  /* Highlights (new posts, search terms): the accent's wash, not yellow */
+  --highlight-bg: var(--accent-wash);
+  --highlight-low: var(--accent-wash);
+  --highlight-low-or-medium: var(--accent-wash);
+  --highlight-medium: var(--accent-rule);
+  --highlight-high: var(--accent-rule);
+
+  /* Signals, with tints mixed from paper rather than new colours */
+  --danger-low: color-mix(in oklch, var(--signal-danger) 12%, var(--paper));
+  --danger-low-mid: color-mix(in oklch, var(--signal-danger) 35%, var(--paper));
+  --danger-medium: color-mix(in oklch, var(--signal-danger) 70%, var(--paper));
+  --danger-hover: color-mix(in oklch, var(--signal-danger) 80%, var(--ink));
+  --success-very-low: color-mix(
+    in oklch,
+    var(--signal-success) 6%,
+    var(--paper)
   );
-  --color-3: oklch(
-    from var(--color-2) calc(l - var(--step) * (var(--step) * 3)) c h
+  --success-low: color-mix(in oklch, var(--signal-success) 12%, var(--paper));
+  --success-medium: color-mix(
+    in oklch,
+    var(--signal-success) 70%,
+    var(--paper)
   );
-  --color-4: oklch(from var(--color-3) calc(l - var(--step)) c h);
-  --color-5: oklch(from var(--color-4) calc(l - var(--step) * 2) c h);
-  /* stylelint-disable-next-line hue-degree-notation */
-  --color-6: oklch(from var(--color-5) 0.35 c h);
+  --success-hover: color-mix(in oklch, var(--signal-success) 80%, var(--ink));
+  --love-low: var(--danger-low);
 
-  /* accent colors */
-  --accent-color-1: #14489c;
+  /* States */
+  --d-hover: var(--paper-deep);
+  --d-selected: var(--wash);
+  --d-selected-hover: var(--wash);
+  --d-selected-text-color: var(--ink);
+  --link-color: var(--accent);
+  --content-border-color: var(--rule);
+  --d-input-focused-color: var(--accent);
+  --d-unread-notification-background: var(--accent-wash);
+  --mention-background-color: var(--wash);
+  --hljs-bg: var(--paper-deep);
+  --inline-code-bg: var(--paper-deep);
 
-  // --accent-color-1: oklch(from var(--color-1));
-  --accent-color-light: oklch(from var(--accent-color-1) calc(l * 1.35) c h);
-  --accent-color-lighter: oklch(
-    from var(--accent-color-1) calc(l * 1.85) calc(c * 0.5) h
-  );
-  --accent-color-lightest: oklch(from var(--accent-color-1) calc(l * 1.95) c h);
-  --accent-color-darker: oklch(from var(--accent-color-1) calc(l * 0.5) c h);
+  /* Token layer */
+  --token-color-text-subtle: var(--ink-muted);
+  --token-color-text-subtlest: var(--ink-faint);
+  --token-color-icon-default: var(--ink-muted);
+  --token-color-icon-subtle: var(--ink-faint);
+  --token-color-icon-subtlest: var(--ink-faint);
+  --token-color-surface-hovered: var(--paper-deep);
+  --token-color-surface-pressed: var(--wash);
+  --token-color-surface-focused: var(--wash);
+  --token-color-background-accent-subtle: var(--accent-wash);
 
-  /* Overwrite color mapping - tertiary */
-  --tertiary: var(--accent-color-1); /* Blue */
-  --tertiary-hover: var(--accent-color-darker);
-  --tertiary-high: var(--accent-color-1);
-  --tertiary-medium: var(--accent-color-light);
-  --tertiary-low: var(--accent-color-lighter);
-  --tertiary-very-low: var(--accent-color-lighter);
-  --tertiary-25: var(--accent-color-lightest);
-  --tertiary-50: var(--accent-color-lighter);
-  --tertiary-100: var(--accent-color-lighter);
-  --tertiary-200: var(--accent-color-lighter);
-  --tertiary-300: var(--accent-color-lighter);
-  --tertiary-400: var(--accent-color-lighter);
-  --tertiary-500: var(--accent-color-lighter);
-  --tertiary-600: var(--accent-color-light);
-  --tertiary-700: var(--accent-color-light);
-  --tertiary-800: var(--accent-color-light);
-  --tertiary-900: var(--accent-color-1);
-  --tertiary-or-tertiary-low: var(--accent-color-1);
-  --tertiary-low-or-tertiary-high: var(--accent-color-lighter);
-  --tertiary-med-or-tertiary: var(--accent-color-light);
-  --tertiary-or-white: var(--accent-color-1);
-
-  /* Overwrite color mapping */
-  --header_primary: var(--color-6);
-  --header_background: var(--color-1);
-  --primary-very-low: var(--color-2);
-  --primary-low: var(--color-3);
-  --header_primary-low: var(--color-6);
-  --primary-low-mid: var(--color-5);
-  --header_primary-low-mid: var(--color-4);
-  --primary-medium: var(--color-6);
-  --primary-med-or-secondary-high: var(--color-6);
-  --primary-med-or-secondary-med: var(--color-6);
-  --header_primary-medium: var(--color-6);
-  --hljs-bg: var(--color-2);
-  --primary-high-or-secondary-low: var(--color-6);
-  --primary-high: var(--color-5);
-  --header_primary-high: var(--color-6);
-  --primary-very-high: var(--color-6);
-  --header_primary-very-high: var(--color-6);
-  --blend-primary-secondary-5: var(--color-2);
-  --d-hover: var(--color-3);
-  --mention-background-color: var(--color-4);
-  --link-color: var(--accent-color-1);
-  --primary-50: var(--color-1);
-  --primary-100: var(--color-1);
-  --primary-200: var(--color-2);
-  --primary-300: var(--color-3);
-  --primary-400: var(--color-3);
-  --primary-500: var(--color-3);
-  --primary-600: var(--color-4);
-  --primary-700: var(--color-4);
-  --primary-800: var(--color-5);
-  --primary-900: var(--color-6);
-  --primary: var(--color-6); /* Black */
-  --secondary: var(--color-1); /* White */
-  --secondary-rgb: var(--color-1);
-  --d-unread-notification-background: var(--d-sidebar-active-background);
-
-  // sidebar
-  --d-sidebar-background: var(--color-1);
-  --d-sidebar-admin-background: var(--color-1);
-  --d-sidebar-link-color: var(--color-6);
-  --d-sidebar-link-icon-color: var(--color-6);
-  --d-sidebar-header-color: var(--color-6);
-  --d-sidebar-header-icon-color: var(--color-6);
+  /* Sidebar */
+  --d-sidebar-background: var(--paper);
+  --d-sidebar-admin-background: var(--paper);
+  --d-sidebar-link-color: var(--ink);
+  --d-sidebar-header-color: var(--ink-faint);
+  --d-sidebar-header-icon-color: var(--ink-faint);
   --d-sidebar-footer-fade: transparent;
-  --d-sidebar-active-background: var(--color-3);
-  --d-sidebar-highlight-background: var(--color-3);
-  --d-sidebar-highlight-color: var(--color-6);
-  --d-sidebar-border-color: var(--content-border-color);
+  --d-sidebar-active-background: var(--wash);
+  --d-sidebar-highlight-background: var(--paper-deep);
+  --d-sidebar-highlight-color: var(--ink);
+  --d-sidebar-border-color: var(--rule);
   --d-sidebar-section-border-color: transparent;
-  --token-color-text-subtle: var(--color-5);
-  --token-color-background-accent-subtle: var(--accent-color-light);
+  --d-sidebar-suffix-color: var(--accent);
 
-  // topic list
-  --d-topic-list-header-text-color: var(--color-6);
-  --title-color: var(--color-6);
-  --title-color--read: var(--color-5);
+  /* Topic list */
+  --d-topic-list-header-text-color: var(--ink-muted);
+  --title-color: var(--ink);
+  --title-color--read: var(--ink-muted);
+  --table-border-color: var(--rule);
 
-  // --topic-list-item-background-color--visited: var(--color-2);
-  --table-border-color: var(--color-3);
-
-  // nav
-  // --d-nav-bg-color--active: var(--color-6);
-  // --d-nav-bg-color--hover: var(--d-hover);
-  // --d-nav-color--active: var(--color-1);
-  // --d-nav-border-color--active: var(--color-5);
-  // --d-nav-color--hover: var(--color-6);
-
-  // subnavs
-  // .topic-replies-toggle-wrapper {
-  //   --d-nav-bg-color--active: var(--color-1);
-  //   --d-nav-color--active: var(--color-6);
-  //   --d-nav-underline-height: 2px;
-  //   --d-nav-bg-color--hover: var(--color-1);
-  // }
-
-  // tags
-  // --d-tag-background-color: rgb(0, 0, 0, 0.1);
-  // --tag-text-color: var(--color-6);
-
-  // misc
-  --onebox-shadow-color: var(--color-2);
-  --onebox-border-color: var(--content-border-color);
+  /* Buttons: paper with a rule by default, ink for the primary action */
   --d-border-radius: 4px;
-  --content-border-color: var(--color-3);
-  --topic-timeline-border-color: var(--color-6);
-  --d-input-focused-color: var(--color-4);
-  --d-button-default-text-color: var(--color-6);
-  --d-button-default-icon-color: var(--color-6);
-  --d-button-default-bg-color: var(--color-3);
-  --d-button-default-bg-color--hover: var(--d-hover);
-  --d-button-default-text-color--hover: var(--color-6);
-  --d-button-default-icon-color--hover: var(---color-6);
-  --d-post-control-background--hover: var(--d-hover);
-  --d-post-control-create-icon-color: var(--color-5);
-  --d-button-primary-bg-color: var(--color-6);
-  --badge-card-background-color: var(--color-2);
-  --topic-timeline-handle-color: var(--color-6);
+  --d-button-default-text-color: var(--ink);
+  --d-button-default-icon-color: var(--ink-muted);
+  --d-button-default-bg-color: var(--wash);
+  --d-button-default-bg-color--hover: var(--rule);
+  --d-button-default-text-color--hover: var(--ink);
+  --d-button-default-icon-color--hover: var(--ink);
+  --d-button-primary-bg-color: var(--ink);
+  --d-button-primary-bg-color--hover: var(--ink-muted);
+  --d-button-primary-text-color: var(--paper);
+  --d-button-primary-icon-color: var(--paper);
+  --d-post-control-background--hover: var(--paper-deep);
+  --d-post-control-create-icon-color: var(--ink-muted);
 
-  /* chat */
-  --d-chat-input-border-color: var(--content-border-color);
-  --d-chat-input-focused-shadow: 0 0 1px 0 var(--tertiary);
+  /* Misc */
+  --onebox-shadow-color: var(--paper-deep);
+  --onebox-border-color: var(--rule);
+  --topic-timeline-border-color: var(--ink);
+  --topic-timeline-handle-color: var(--ink);
+  --badge-card-background-color: var(--paper-deep);
+  --d-chat-input-border-color: var(--rule);
+  --d-chat-input-focused-shadow: 0 0 1px 0 var(--accent);
+}
+
+// Views: core colours busy topics orange; here they keep the text colour
+// and the busiest stay bold (core's own weight), which keeps the list to
+// ink and the accent.
+.topic-list,
+.topic-map {
+  .heatmap-low,
+  .heatmap-low a,
+  .heatmap-med,
+  .heatmap-med a,
+  .heatmap-high,
+  .heatmap-high a {
+    color: inherit !important; // stylelint-disable-line declaration-no-important
+  }
 }
 
 .discourse-no-touch nav.post-controls .fade-out {
   opacity: 1;
 }
 
-.navigation-container {
-  #create-topic {
-    --d-button-default-text-color: var(--color-1);
-    --d-button-default-text-color--hover: var(--color-1);
-    --d-button-default-icon-color: var(--color-1);
-    --d-button-default-bg-color: var(--color-6);
-    --d-button-default-bg-color--hover: var(--color-5);
-  }
+.navigation-container #create-topic {
+  --d-button-default-text-color: var(--paper);
+  --d-button-default-text-color--hover: var(--paper);
+  --d-button-default-icon-color: var(--paper);
+  --d-button-default-icon-color--hover: var(--paper);
+  --d-button-default-bg-color: var(--ink);
+  --d-button-default-bg-color--hover: var(--ink-muted);
 }
 
 .user-menu .quick-access-panel .user-menu-button-profile .d-icon,
@@ -185,13 +279,13 @@
 .badge-category__wrapper .d-icon {
   color: light-dark(
     oklch(from var(--category-badge-color) 20% calc(c * 1) h),
-    oklch(from var(--category-badge-color) 100% calc(c * 0.9) h)
+    oklch(from var(--category-badge-color) 88% calc(c * 0.5) h)
   );
 }
 
 .small-action .small-action-desc,
 .small-action button .d-icon {
-  color: var(--color-5);
+  color: var(--ink-faint);
 }
 
 .cooked .discourse-post-event .discourse-post-event-widget {

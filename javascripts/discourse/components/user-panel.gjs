@@ -6,6 +6,7 @@ import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import Notifications from "discourse/components/header/user-dropdown/notifications";
+import InterfaceColorSelector from "discourse/components/interface-color-selector";
 import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
@@ -16,7 +17,8 @@ import UserMenuPopover from "./user-menu-popover";
  * @component UserPanel
  * The panel at the foot of the sidebar: who you are, with the profile menu
  * behind your name and notifications behind the bell. Signed-out visitors get
- * log in and sign up buttons instead.
+ * log in and sign up buttons instead. Core's light and dark switch, which
+ * lives in the sidebar footer this panel replaces, sits by the bell.
  *
  * Ported from the Concord theme's user panel.
  */
@@ -24,6 +26,7 @@ export default class UserPanel extends Component {
   @service appEvents;
   @service currentUser;
   @service header;
+  @service interfaceColor;
   @service menu;
   @service site;
   @service siteSettings;
@@ -141,6 +144,9 @@ export default class UserPanel extends Component {
             {{/if}}
           </span>
         </button>
+        {{#if this.interfaceColor.selectorAvailableInSidebar}}
+          <InterfaceColorSelector />
+        {{/if}}
         <DButton
           @icon="bell"
           @title="user.notifications"

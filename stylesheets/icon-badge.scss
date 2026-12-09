@@ -1,0 +1,25 @@
+// The unread count on an icon button (the user panel's bell, the sidebar
+// header's messages): a pill pinned to the icon's top right, sized to read
+// at a glance rather than core's down-3 text.
+@mixin icon-badge {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.25rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1rem;
+  height: 1rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+
+  // A ring in the card's colour, so the badge sits on the icon's corner
+  // rather than over it
+  box-shadow: 0 0 0 2px var(--app-frame-card-background, var(--secondary));
+}

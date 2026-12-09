@@ -1,9 +1,9 @@
 import { tracked } from "@glimmer/tracking";
 import { apiInitializer } from "discourse/lib/api";
 import HiddenHeader from "../components/hidden-header";
+import ListBreadcrumb from "../components/list-breadcrumb";
 import ListNavOffset from "../components/list-nav-offset";
 import SidebarHeader from "../components/sidebar-header";
-import { SIDEBAR_SEARCH_INPUT_ID } from "../components/sidebar-search";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
 import UserPanel from "../components/user-panel";
 
@@ -117,47 +117,15 @@ export default apiInitializer((api) => {
   // it, in place of core's sidebar footer and the header's avatar.
   api.renderInOutlet("after-sidebar-sections", UserPanel);
 
-  // Forum, chat and Ask each get the sidebar to themselves, switched from the
-  // sidebar header. Chat and Discourse AI register their sections on panels
-  // of their own, and core's combined mode would merge every panel into one
-  // list; core's own switch buttons are replaced by the header's control.
-  api.modifyClass(
-    "service:sidebar-state",
-    (Superclass) =>
-      class extends Superclass {
-        get combinedMode() {
-          return false;
-        }
-
-        get displaySwitchPanelButtons() {
-          return false;
-        }
-      }
-  );
-
-  // The search field lives in the sidebar's search menu while it is open, so
-  // the search shortcut and core's own header search wiring focus that field.
-  api.modifyClass(
-    "service:search",
-    (Superclass) =>
-      class extends Superclass {
-        get currentSearchInputId() {
-          if (
-            !this.welcomeBannerSearchInViewport &&
-            document.getElementById(SIDEBAR_SEARCH_INPUT_ID)
-          ) {
-            return SIDEBAR_SEARCH_INPUT_ID;
-          }
-          return super.currentSearchInputId;
-        }
-      }
-  );
-
   api.renderInOutlet("before-sidebar-sections", SidebarHeader);
 
   // The list nav bar's height joins the header offset while the app frame
   // pins the bar (see app-frame.scss).
   api.renderInOutlet("discovery-navigation-bar-above", ListNavOffset);
+
+  // Inside the app frame, lists get the topic bar with the list's path
+  // (list-breadcrumb.gjs).
+  api.renderInOutlet("discovery-navigation-bar-above", ListBreadcrumb);
 
   // On wide desktop the site header is hidden; this stands in for the parts
   // of it still needed (see the component).

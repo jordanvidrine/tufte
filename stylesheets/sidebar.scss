@@ -1,0 +1,90 @@
+// Sidebar type and rhythm
+//
+// The sidebar is navigation, so it sits a step below the content: links a
+// size under the topic titles, section headings a size under the links and
+// muted, and icons quieter than the text beside them. The active link is
+// marked by its background, so it only needs a slightly heavier weight.
+:root {
+  --d-sidebar-row-height: 2rem;
+  --d-sidebar-row-horizontal-padding: 0.5rem;
+  --d-sidebar-section-link-prefix-width: 1.125rem;
+  --d-sidebar-section-link-prefix-margin-right: 0.625rem;
+  --d-sidebar-section-link-icon-size: 0.9375rem;
+  --d-sidebar-section-link-emoji-size: 0.9375rem;
+  --d-sidebar-active-font-weight: 500;
+  --d-sidebar-header-font-weight: 500;
+  --d-sidebar-link-icon-color: var(--ink-faint);
+  --d-sidebar-active-color: var(--ink);
+  --d-sidebar-active-icon-color: var(--ink);
+  --sidebar-section-wrapper-padding: 0.25rem 0.75rem 0.75rem;
+}
+
+.sidebar-wrapper {
+  .sidebar-sections {
+    gap: var(--space-3);
+  }
+
+  .sidebar-section-wrapper {
+    padding-block: 0;
+  }
+
+  .sidebar-section-link-wrapper .sidebar-section-link {
+    height: var(--d-sidebar-row-height);
+    padding-inline: var(--d-sidebar-row-horizontal-padding);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .sidebar-section-link-prefix .d-icon {
+    font-size: var(--d-sidebar-section-link-icon-size);
+  }
+
+  .sidebar-section-link-prefix .prefix-square {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .sidebar-section-link--active .sidebar-section-link-prefix.icon,
+  .sidebar-section-link.active .sidebar-section-link-prefix.icon {
+    color: var(--d-sidebar-active-icon-color);
+  }
+
+  // Unread and new dots
+  .sidebar-section-link-suffix {
+    font-size: 0.375rem;
+  }
+
+  // Section headings: small, muted, and a little apart from their links.
+  .sidebar-section-header-wrapper {
+    min-height: 1.75rem;
+  }
+
+  // The header wrapper already carries the row padding, so the caret lines
+  // up with the link icons and the heading with their labels.
+  .sidebar-section-wrapper .sidebar-section-header {
+    padding-inline: 0;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    text-transform: none;
+    letter-spacing: 0.01em;
+
+    .sidebar-section-header-caret .d-icon {
+      font-size: 0.625rem;
+      color: var(--ink-faint);
+    }
+  }
+
+  // "All categories", "All tags", "Configure defaults": utility links, so
+  // muted and in the same size as the rest rather than core's smaller one.
+  .sidebar-section-link-wrapper:is(
+      [data-list-item-name="all-categories"],
+      [data-list-item-name="all-tags"],
+      [data-list-item-name*="configure-default-navigation-menu-"]
+    ) {
+    font-size: inherit;
+
+    .sidebar-section-link {
+      color: var(--ink-muted);
+    }
+  }
+}

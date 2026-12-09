@@ -30,9 +30,10 @@ export default {
     ];
   },
 
-  // The sidebar header's Forum / Chat / Ask switch (present in the mobile
-  // slide-in too) replaces the header icons chat and Discourse AI add, so
-  // they are not rendered at all. Deleting an unregistered key is a no-op.
+  // Chat's channels and messages live in the sidebar (core's combined
+  // sidebar, per the chat_separate_sidebar_mode setting), so the header icons
+  // chat and Discourse AI add are not rendered at all. Deleting an
+  // unregistered key is a no-op.
   initialize() {
     withPluginApi((api) => {
       api.headerIcons.delete("chat");

@@ -1,0 +1,206 @@
+import Component from "@glimmer/component";
+import { concat } from "@ember/helper";
+import { on } from "@ember/modifier";
+import { action } from "@ember/object";
+import { service } from "@ember/service";
+import NavigationItem from "discourse/components/navigation-item";
+import PluginOutlet from "discourse/components/plugin-outlet";
+import DMenu from "discourse/float-kit/components/d-menu";
+import lazyHash from "discourse/helpers/lazy-hash";
+import { filterTypeForMode } from "discourse/lib/filter-mode";
+import { eq } from "discourse/truth-helpers";
+import { i18n } from "discourse-i18n";
+
+const NEW = "new";
+
+/**
+ * @component ListViewsMenu
+ * The list bar's last segment: the list's view (Latest, New, Hot...) as a
+ * menu, like core's view picker on mobile. Under New it lists New's own
+ * subsets (all, new topics, new replies), which core otherwise shows as a
+ * row of toggles above the list.
+ *
+ * @param {NavItem[]} navItems - core's nav items for the list
+ * @param {string} filterMode
+ * @param {Category} [category]
+ * @param {Tag} [tag]
+ * @param {boolean} [noSubcategories]
+ */
+export default class ListViewsMenu extends Component {
+  @service currentUser;
+  @service router;
+  @service topicTrackingState;
+
+  /** The menu's API, to close it once an item is chosen. */
+  dMenu = null;
+
+  get selectedNavItem() {
+    const { navItems } = this.args;
+    const filterType = filterTypeForMode(this.args.filterMode);
+
+    return (
+      navItems.find((item) => item.active === true) ||
+      navItems.find((item) => item.filterType === filterType) ||
+      navItems[0]
+    );
+  }
+
+  // Core only splits New into topics and replies when it folds unread into
+  // New.
+  get showSubsets() {
+    return !!this.currentUser?.unified_new_enabled;
+  }
+
+  get onNew() {
+    return this.selectedNavItem?.name === NEW;
+  }
+
+  get currentSubset() {
+    return this.onNew ? this.router.currentRoute?.queryParams?.subset : null;
+  }
+
+  get newTopicsCount() {
+    this.topicTrackingState.get("messageCount"); // Autotrack this
+    return this.topicTrackingState.countNew(this.countOptions);
+  }
+
+  get newRepliesCount() {
+    this.topicTrackingState.get("messageCount"); // Autotrack this
+    return this.topicTrackingState.countUnread(this.countOptions);
+  }
+
+  get countOptions() {
+    return {
+      categoryId: this.args.category?.id,
+      noSubcategories: this.args.noSubcategories,
+      tagId: this.args.tag?.id,
+    };
+  }
+
+  /** New's subsets, with core's labels and counts. */
+  get subsets() {
+    const newItem = this.args.navItems.find((item) => item.name === NEW);
+    if (!newItem) {
+      return [];
+    }
+
+    const href = (subset) => {
+      if (!subset) {
+        return newItem.href;
+      }
+      const separator = newItem.href.includes("?") ? "&" : "?";
+      return `${newItem.href}${separator}subset=${subset}`;
+    };
+
+    return [
+      {
+        key: "all",
+        label: i18n("filters.new.all"),
+        href: href(null),
+        active: this.onNew && !this.currentSubset,
+      },
+      {
+        key: "topics",
+        label:
+          this.newTopicsCount > 0
+            ? i18n("filters.new.topics_with_count", {
+                count: this.newTopicsCount,
+              })
+            : i18n("filters.new.topics"),
+        href: href("topics"),
+        active: this.currentSubset === "topics",
+      },
+      {
+        key: "replies",
+        label:
+          this.newRepliesCount > 0
+            ? i18n("filters.new.replies_with_count", {
+                count: this.newRepliesCount,
+              })
+            : i18n("filters.new.replies"),
+        href: href("replies"),
+        active: this.currentSubset === "replies",
+      },
+    ];
+  }
+
+  /** The chosen subset, shown after the view's name on the trigger. */
+  get currentSubsetLabel() {
+    return this.subsets.find((subset) => subset.key === this.currentSubset)
+      ?.label;
+  }
+
+  @action
+  onRegisterApi(api) {
+    this.dMenu = api;
+  }
+
+  @action
+  close() {
+    this.dMenu?.close();
+  }
+
+  <template>
+    <DMenu
+      @autofocus={{true}}
+      @identifier="list-views-menu"
+      @onRegisterApi={{this.onRegisterApi}}
+      @placement="bottom-start"
+      @triggerClass="list-views-menu__trigger"
+    >
+      <:trigger>
+        <span class="list-views-menu__label">
+          {{this.selectedNavItem.displayName}}
+        </span>
+        {{#if this.currentSubsetLabel}}
+          <span class="list-views-menu__subset-label">
+            {{this.currentSubsetLabel}}
+          </span>
+        {{/if}}
+      </:trigger>
+
+      <:content>
+        {{! Links navigate on their own; any click inside closes the menu }}
+        {{! template-lint-disable no-invalid-interactive }}
+        <ul class="list-views-menu__items" {{on "click" this.close}}>
+          {{#each @navItems as |navItem|}}
+            <NavigationItem
+              class={{concat "list-views-menu__item nav-item_" navItem.name}}
+              @category={{@category}}
+              @content={{navItem}}
+              @filterMode={{@filterMode}}
+            />
+
+            {{#if (eq navItem.name "new")}}
+              {{#if this.showSubsets}}
+                <li class="list-views-menu__subsets">
+                  <ul>
+                    {{#each this.subsets as |subset|}}
+                      <li class="list-views-menu__subset">
+                        <a
+                          class={{if subset.active "active"}}
+                          href={{subset.href}}
+                          aria-current={{if subset.active "page"}}
+                        >{{subset.label}}</a>
+                      </li>
+                    {{/each}}
+                  </ul>
+                </li>
+              {{/if}}
+            {{/if}}
+          {{/each}}
+
+          <PluginOutlet
+            @connectorTagName="li"
+            @name="extra-nav-item"
+            @outletArgs={{lazyHash
+              category=@category
+              tag=@tag
+              filterMode=@filterMode
+            }}
+          />
+        </ul>
+      </:content>
+    </DMenu>
+  </template>
+}

@@ -34,7 +34,7 @@
     position: absolute;
     inset: 0 auto 0 0;
     width: calc(var(--horizontal-timeline-percent) * 100%);
-    background: var(--color-4);
+    background: var(--rule-strong);
     border-radius: 0 1px 1px 0;
     pointer-events: none;
   }

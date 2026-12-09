@@ -1,0 +1,54 @@
+// Admin onboarding checklist
+//
+// List and topic pages drop the content card's side padding so their bars
+// can run edge to edge (app-frame.scss, simple-ui.scss); the checklist above
+// them gets that inset back, lined up with the list nav below it, and reads
+// as a quiet card rather than a full-width band.
+:is(
+    .navigation-topics,
+    .navigation-categories,
+    .navigation-category,
+    .tags-page,
+    .archetype-regular
+  )
+  .admin-onboarding-banner {
+  padding: var(--space-4) var(--nav-horizontal-padding, var(--space-4)) 0;
+}
+
+.admin-onboarding-banner {
+  &__wrap {
+    border-radius: var(--app-frame-radius, var(--d-border-radius));
+    background: var(--secondary);
+  }
+
+  &__header {
+    min-height: 2.5rem;
+    background: transparent;
+  }
+
+  &__title {
+    font-size: 0.9375rem;
+  }
+
+  &__tabs .d-tabs__strip {
+    font-size: 0.875rem;
+  }
+
+  .onboarding-step {
+    padding-block: var(--space-2);
+  }
+
+  .onboarding-step__title,
+  .onboarding-step__description,
+  .onboarding-step__action .btn-link {
+    font-size: 0.875rem;
+  }
+
+  .onboarding-step__description {
+    color: var(--ink-faint);
+  }
+
+  .onboarding-step__action .btn-link {
+    font-weight: 500;
+  }
+}

@@ -2,7 +2,9 @@
 //
 // On wide desktop (the site header hidden, see hidden-header.gjs) the page
 // is laid out like a desktop app: a gutter of page background all round, the
-// sidebar in one bordered, rounded card and the content in another.
+// sidebar in one bordered, rounded card and the content in another. Above
+// the content card the gutter is deeper and holds core's header search
+// field, the only part of the header kept there.
 //
 // The window stays the scroller: jump-to-post, the timeline, keyboard
 // navigation, scroll restoration and the topic list's load-more all scroll
@@ -15,8 +17,10 @@
   --app-frame-border-width: 1px;
   --app-frame-border-color: var(--content-border-color);
   --app-frame-radius: 8px;
-  --app-frame-background: var(--secondary);
+  --app-frame-background: var(--paper-under); // the page around the cards
+  --app-frame-card-background: var(--secondary);
   --app-frame-padding: 1rem; // inner padding of the content card
+  --app-frame-header-height: 3.5rem; // the search strip above the content card
 }
 
 // Viewport top to the inside of the content card's top edge. Registered so
@@ -38,7 +42,9 @@ html.desktop-view
     .activate-account-page,
     .account-created-page
   ) {
-  --app-frame-inset: calc(var(--app-frame-gap) + var(--app-frame-border-width));
+  --app-frame-inset: calc(
+    var(--app-frame-header-height) + var(--app-frame-border-width)
+  );
 
   // The cards sit a gutter apart (simple-ui.scss closes the gap on list and
   // topic routes).
@@ -52,6 +58,7 @@ html.desktop-view
       var(--app-frame-gap) + var(--d-sidebar-width) + var(--d-main-content-gap)
     );
   }
+  background-color: var(--app-frame-background);
 
   // Gutters as padding, not margin: core measures `--main-outlet-offset`
   // from this element's top, which padding keeps at 0.
@@ -68,9 +75,14 @@ html.desktop-view
     --main-outlet-padding-x: var(--app-frame-padding);
     --main-outlet-padding-bottom: var(--app-frame-padding);
     box-sizing: border-box;
-    min-height: calc(var(--composer-vh, 1dvh) * 100 - 2 * var(--app-frame-gap));
+    min-height: calc(
+      var(--composer-vh, 1dvh) *
+        100 - var(--app-frame-header-height) - var(--app-frame-gap)
+    );
+    margin-top: calc(var(--app-frame-header-height) - var(--app-frame-gap));
     border: var(--app-frame-border-width) solid var(--app-frame-border-color);
     border-radius: var(--app-frame-radius);
+    background: var(--app-frame-card-background);
   }
 
   // Topic pages: the topic bar runs edge to edge and the posts bring their
@@ -102,12 +114,45 @@ html.desktop-view
 
   #main-outlet-wrapper::before {
     align-self: start;
-    top: var(--app-frame-gap);
+    top: var(--app-frame-header-height);
+    margin-top: calc(var(--app-frame-header-height) - var(--app-frame-gap));
     border-bottom: 0;
     border-radius: var(--app-frame-radius) var(--app-frame-radius) 0 0;
     clip-path: inset(
-      calc(-1 * var(--app-frame-gap)) calc(-1 * var(--app-frame-gap)) 0
+      calc(-1 * var(--app-frame-header-height)) calc(-1 * var(--app-frame-gap))
+        0
     );
+  }
+
+  // Core's header, reduced to its search field over the content card. The
+  // wrapper is fixed and has no height, so core measures the header as 0px
+  // tall and the offsets this theme builds on are unchanged; the header box
+  // overflows it into the strip above the card.
+  .d-header-wrap {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 0;
+  }
+
+  .d-header {
+    position: absolute;
+    top: 0;
+    right: var(--app-frame-gap);
+    left: var(--app-frame-content-left);
+    width: auto;
+    height: var(--app-frame-header-height);
+    background: transparent;
+    box-shadow: none;
+
+    .contents > :not(.floating-search-input-wrapper) {
+      display: none;
+    }
+
+    .floating-search-input {
+      height: 2.25rem;
+    }
   }
 
   #main-outlet-wrapper::after {
@@ -131,9 +176,13 @@ html.desktop-view
     margin-top: 0;
   }
 
+  // Clipped so the sidebar's own square-cornered background stays inside
+  // the rounded border.
   &.has-sidebar-page .sidebar-wrapper {
+    overflow: clip;
     border: var(--app-frame-border-width) solid var(--app-frame-border-color);
     border-radius: var(--app-frame-radius);
+    background: var(--app-frame-card-background);
   }
 
   // Core's right border is the card's now. Clipped but not scrollable: core
@@ -167,6 +216,57 @@ html.desktop-view
     z-index: z("timeline");
     padding-top: var(--space-4);
     background: var(--secondary);
+
+    // The list bar (list-breadcrumb.scss) sits flush with the card's edge,
+    // as the topic bar does.
+    &:has(> .topic-breadcrumb.--list) {
+      padding-top: 0;
+    }
+  }
+
+  // Core's "Powered by Discourse" goes in a row under the content, which
+  // would push the page past the viewport and sit half under the card's
+  // sticky bottom edge. It is laid over the foot of the card instead, and the
+  // card makes room for it. Core only renders it once the end of the content
+  // is loaded.
+  #main-outlet-wrapper > .powered-by-discourse {
+    grid-area: content;
+    align-self: end;
+    justify-self: center;
+    margin: 0 0 var(--app-frame-padding);
+  }
+
+  #main-outlet-wrapper:has(> .powered-by-discourse) #main-outlet {
+    padding-bottom: calc(
+      var(--powered-by-height, 2rem) + 2 * var(--app-frame-padding)
+    );
+  }
+
+  // Boards: the plugin lays a board out edge to edge, closing the gap
+  // between sidebar and content and the right gutter, and sizes it down to
+  // the viewport's bottom. In the frame the gutters stay, and the board ends
+  // inside the card, above its padding, border and the bottom gutter.
+  &.discourse-boards-board {
+    #main-outlet-wrapper {
+      --d-main-content-gap: var(--app-frame-gap);
+      gap: 0 var(--d-main-content-gap);
+      padding-right: var(--app-frame-gap);
+    }
+
+    // The plugin hides "Powered by Discourse", so the room the card keeps
+    // for it is given back.
+    #main-outlet-wrapper #main-outlet {
+      padding-bottom: var(--app-frame-padding);
+    }
+
+    // Fullscreen boards cover the window, frame and all.
+    &:not(.discourse-boards-fullscreen) .discourse-boards-board-viewer {
+      height: calc(
+        var(--discourse-boards-available-height, 500px) - var(
+            --app-frame-padding
+          ) - var(--app-frame-border-width) - var(--app-frame-gap)
+      );
+    }
   }
 
   // Collapsed sidebar: the reopen button sits in the content card's corner,
@@ -174,7 +274,9 @@ html.desktop-view
   // bars make room for it.
   .sidebar-reopen {
     top: calc(var(--app-frame-inset) + var(--space-1));
-    left: calc(var(--app-frame-inset) + var(--space-2));
+    left: calc(
+      var(--app-frame-gap) + var(--app-frame-border-width) + var(--space-2)
+    );
   }
 
   &:not(.has-sidebar-page) {
@@ -226,7 +328,8 @@ html.desktop-view
 // by the gutters and card borders. The card's border replaces chat's own.
 html.desktop-view.has-full-page-chat body.no-site-header {
   --main-outlet-offset: calc(
-    2 * var(--app-frame-gap) + 2 * var(--app-frame-border-width)
+    var(--app-frame-header-height) + var(--app-frame-gap) + 2 *
+      var(--app-frame-border-width)
   );
 
   #main-outlet-wrapper {
@@ -236,4 +339,18 @@ html.desktop-view.has-full-page-chat body.no-site-header {
   .full-page-chat {
     border-inline: 0;
   }
+}
+
+// The page colour reaches past the body: overscroll and anything shorter
+// than the viewport show the root's background.
+html.desktop-view:has(
+    > body.no-site-header:not(
+        .wizard,
+        .login-page,
+        .signup-page,
+        .activate-account-page,
+        .account-created-page
+      )
+  ) {
+  background-color: var(--app-frame-background);
 }
