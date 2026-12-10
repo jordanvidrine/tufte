@@ -6,6 +6,10 @@ import optionalService from "discourse/lib/optional-service";
 import { userPath } from "discourse/lib/url";
 import { isAppFrame } from "../lib/app-frame";
 
+const LAST_CHAT_KEY = "tufte_siderail_last_chat";
+const LAST_DM_KEY = "tufte_siderail_last_dm";
+const CHANNEL_ID_PATTERN = /\/chat\/c\/[^/]+\/(\d+)/;
+
 /**
  * The siderail's state (siderail.gjs): which of its places the current page
  * belongs to, and where each place leads. Chat and direct messages each
@@ -13,20 +17,25 @@ import { isAppFrame } from "../lib/app-frame";
  */
 export default class Siderail extends Service {
   @service currentUser;
+  @service keyValueStore;
   @service router;
   @service siteSettings;
   @optionalService chat;
   @optionalService chatChannelsManager;
 
-  @tracked lastChatUrl = null;
-  @tracked lastDmUrl = null;
+  // Kept across reloads, which would otherwise send chat to the last
+  // channel of either kind
+  @tracked lastChatUrl = this.keyValueStore.get(LAST_CHAT_KEY) ?? null;
+  @tracked lastDmUrl = this.keyValueStore.get(LAST_DM_KEY) ?? null;
 
   #remember = () => {
-    const url = getURL(this.router.currentURL);
+    const url = getURL(this.router.currentURL.split("?")[0]);
     if (this.mode === "chat") {
       this.lastChatUrl = url;
+      this.keyValueStore.set({ key: LAST_CHAT_KEY, value: url });
     } else if (this.mode === "dms") {
       this.lastDmUrl = url;
+      this.keyValueStore.set({ key: LAST_DM_KEY, value: url });
     }
   };
 
@@ -53,7 +62,7 @@ export default class Siderail extends Service {
       const isDm =
         name.startsWith("chat.direct-messages") ||
         name.startsWith("chat.new-message") ||
-        this.chat?.activeChannel?.isDirectMessageChannel;
+        this.#routeChannel?.isDirectMessageChannel;
       return isDm ? "dms" : "chat";
     }
 
@@ -95,14 +104,23 @@ export default class Siderail extends Service {
     return getURL("/");
   }
 
+  // Core's chat page leads to the last channel, which may be a direct message
   get chatUrl() {
-    return this.lastChatUrl ?? getURL("/chat");
+    if (this.#canReturnTo(this.lastChatUrl, false)) {
+      return this.lastChatUrl;
+    }
+
+    const channel =
+      this.chatChannelsManager?.publicMessageChannelsByActivity[0];
+    return channel
+      ? this.router.urlFor("chat.channel", ...channel.routeModels)
+      : getURL("/chat/browse");
   }
 
   // Core's direct messages page leads to the last channel on desktop, so this
   // opens the latest conversation, or starts one
   get dmsUrl() {
-    if (this.lastDmUrl) {
+    if (this.#canReturnTo(this.lastDmUrl, true)) {
       return this.lastDmUrl;
     }
 
@@ -118,5 +136,38 @@ export default class Siderail extends Service {
 
   get messagesUrl() {
     return userPath(`${this.currentUser?.username_lower}/messages`);
+  }
+
+  // A channel left or deleted since is no way back
+  #canReturnTo(url, isDm) {
+    if (!url) {
+      return false;
+    }
+
+    const id = Number(url.match(CHANNEL_ID_PATTERN)?.[1]);
+    if (!id) {
+      return true;
+    }
+
+    const channel = this.chatChannelsManager?.channels.find(
+      (candidate) => candidate.id === id
+    );
+    return (
+      !!channel?.currentUserMembership?.following &&
+      !!channel.isDirectMessageChannel === isDm
+    );
+  }
+
+  // From the route rather than chat's active channel, which changes after
+  // the route does
+  get #routeChannel() {
+    let route = this.router.currentRoute;
+    while (route && !route.params?.channelId) {
+      route = route.parent;
+    }
+    const id = Number(route?.params.channelId);
+    return id
+      ? this.chatChannelsManager?.channels.find((channel) => channel.id === id)
+      : null;
   }
 }
