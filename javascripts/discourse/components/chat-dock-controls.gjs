@@ -2,16 +2,13 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
-import { bind } from "discourse/lib/decorators";
 import { and } from "discourse/truth-helpers";
-import { i18n } from "discourse-i18n";
 import { watchElement } from "../lib/watch-element";
-import DockResizer from "./dock-resizer";
 import DockToggle from "./dock-toggle";
 
 /**
  * @component ChatDockControls
- * The chat drawer's dock toggle and its card's resize edge.
+ * The chat drawer's dock toggle.
  *
  * The toggle goes into whichever drawer header is showing, ahead of its
  * collapse button.
@@ -38,11 +35,6 @@ export default class ChatDockControls extends Component {
     );
   });
 
-  @bind
-  drawer() {
-    return document.querySelector(".chat-drawer-outlet-container");
-  }
-
   <template>
     <span hidden {{this.watchHeader}}></span>
 
@@ -56,14 +48,6 @@ export default class ChatDockControls extends Component {
           />
         {{/in-element}}
       {{/if}}
-    {{/if}}
-
-    {{#if this.chatDock.docked}}
-      <DockResizer
-        @label={{i18n (themePrefix "chat_dock.resize")}}
-        @measure={{this.drawer}}
-        @preference={{this.chatDock.preference}}
-      />
     {{/if}}
   </template>
 }

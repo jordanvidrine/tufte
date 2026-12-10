@@ -6,3 +6,13 @@
   border: none;
   box-shadow: none;
 }
+
+// Where the search shortcut opens the panel on pages without a search icon
+// (search-shortcut.gjs): centred near the top of the page
+.search-shortcut-anchor {
+  position: fixed;
+  top: 12vh;
+  inset-inline-start: 50%;
+  width: 0;
+  height: 0;
+}

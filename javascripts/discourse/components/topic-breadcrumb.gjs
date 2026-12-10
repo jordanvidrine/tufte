@@ -8,10 +8,10 @@ import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import { modifier } from "ember-modifier";
 import TopicAdminMenu from "discourse/components/topic-admin-menu";
-import bodyClass from "discourse/helpers/body-class";
 import routeAction from "discourse/helpers/route-action";
 import discourseDebounce from "discourse/lib/debounce";
 import renderTags from "discourse/lib/render-tags";
+import { userPath } from "discourse/lib/url";
 import TopicNotificationsButton from "discourse/select-kit/components/topic-notifications-button";
 import { and } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
@@ -67,6 +67,10 @@ export default class TopicBreadcrumb extends Component {
 
   /** @type {HorizontalTimelineState | null} */
   #timelineState = null;
+
+  get messagesUrl() {
+    return userPath(`${this.currentUser?.username_lower}/messages`);
+  }
 
   get isTopicRoute() {
     return this.router.currentRouteName?.startsWith("topic.");
@@ -252,12 +256,15 @@ export default class TopicBreadcrumb extends Component {
           {{else}}
             <div class="topic-breadcrumb__path">
               {{#if this.isPrivateMessage}}
-                <span class="topic-breadcrumb__segment --pm">
+                <a
+                  class="topic-breadcrumb__segment --pm"
+                  href={{this.messagesUrl}}
+                >
                   {{dIcon "envelope"}}
                   <span>{{i18n
                       (themePrefix "topic_breadcrumb.messages")
                     }}</span>
-                </span>
+                </a>
                 <span class="topic-breadcrumb__separator">/</span>
               {{else}}
                 {{#if this.grandparentCategory}}
@@ -345,7 +352,6 @@ export default class TopicBreadcrumb extends Component {
           {{#if this.showTimeline}}
             <div class="topic-breadcrumb__actions">
               {{#if this.showSearch}}
-                {{bodyClass "has-bar-search"}}
                 <SearchButton
                   class="btn-transparent topic-breadcrumb__action topic-breadcrumb__search"
                 />

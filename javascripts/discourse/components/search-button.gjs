@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
 import { action } from "@ember/object";
+import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import { bind } from "discourse/lib/decorators";
@@ -11,22 +12,62 @@ import SearchPopover, { SEARCH_INPUT_ID } from "./search-popover";
 const MENU_ID = "tufte-search";
 
 /**
+ * Whether the current visitor may search, as for core's header search.
+ *
+ * @param {import("@ember/owner").default} owner
+ * @returns {boolean}
+ */
+export function canSearch(owner) {
+  const site = owner.lookup("service:site");
+  const siteSettings = owner.lookup("service:site-settings");
+  const currentUser = owner.lookup("service:current-user");
+  return site.can_search && (!siteSettings.login_required || !!currentUser);
+}
+
+/** Whether a search icon is on screen to answer the search shortcut. */
+export function isSearchButtonShown() {
+  return [...document.querySelectorAll(".tufte-search-button")].some(
+    (button) => button.offsetParent
+  );
+}
+
+/**
+ * Opens core's search panel in a menu under `anchor`, or closes it if open.
+ *
+ * @param {object} menu - Core's menu service.
+ * @param {HTMLElement} anchor
+ * @param {string} placement
+ */
+export function toggleSearchMenu(menu, anchor, placement) {
+  if (menu.getByIdentifier(MENU_ID)) {
+    menu.close(MENU_ID);
+    return;
+  }
+
+  menu.show(anchor, {
+    identifier: MENU_ID,
+    component: SearchPopover,
+    placement,
+    // The panel sets its own width; the menu's default cap is narrower.
+    maxWidth: "none",
+    modalForMobile: true,
+  });
+}
+
+/**
  * @component SearchButton
  * A search icon that opens core's search panel under itself
  * (search-popover.gjs), and answers core's search shortcut in place of core's
  * header. Several may render at once; only the one on screen answers the
- * shortcut.
+ * shortcut, and with none on screen search-shortcut.gjs does.
  *
  * @param {string} [placement] The panel's side of the icon; defaults to
  *   bottom-end.
  */
 export default class SearchButton extends Component {
   @service appEvents;
-  @service currentUser;
   @service menu;
   @service search;
-  @service site;
-  @service siteSettings;
 
   registerButton = modifier((element) => {
     this.#button = element;
@@ -45,29 +86,17 @@ export default class SearchButton extends Component {
     });
   }
 
-  // Same conditions as core's header search.
   get show() {
-    return (
-      this.site.can_search &&
-      (!this.siteSettings.login_required || this.currentUser)
-    );
+    return canSearch(getOwner(this));
   }
 
   @action
   toggle() {
-    if (this.menu.getByIdentifier(MENU_ID)) {
-      this.menu.close(MENU_ID);
-      return;
-    }
-
-    this.menu.show(this.#button, {
-      identifier: MENU_ID,
-      component: SearchPopover,
-      placement: this.args.placement ?? "bottom-end",
-      // The panel sets its own width; the menu's default cap is narrower.
-      maxWidth: "none",
-      modalForMobile: true,
-    });
+    toggleSearchMenu(
+      this.menu,
+      this.#button,
+      this.args.placement ?? "bottom-end"
+    );
   }
 
   // While this icon is off screen, another icon or core's header search
@@ -91,6 +120,7 @@ export default class SearchButton extends Component {
     {{#if this.show}}
       <DButton
         ...attributes
+        class="tufte-search-button"
         @action={{this.toggle}}
         @icon="magnifying-glass"
         @translatedTitle={{i18n (themePrefix "sidebar_header.search")}}

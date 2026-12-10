@@ -1,0 +1,65 @@
+// Frame gutters
+// Block: .frame-gutter (frame-gutter.gjs, frame-gutters.gjs)
+//
+// The gaps between the app frame's cards, dragged to resize the card beside
+// them: the sidebar, a docked composer or a docked chat. Each shows a small
+// bar while hovered, focused or dragged.
+.frame-gutter {
+  position: fixed;
+  inset-block: var(--app-frame-gap);
+
+  // Over the sticky card edges, whose shadow paints the frame's gaps
+  z-index: z("header");
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--app-frame-gap);
+  touch-action: none;
+
+  &::after {
+    content: "";
+    width: 0.25rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--primary-low-mid);
+    opacity: 0;
+  }
+
+  &:hover::after,
+  .d-resizing-ew &::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      background: var(--tertiary);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      transition: opacity 0.15s ease-in-out;
+    }
+  }
+
+  &.--sidebar {
+    inset-inline-start: calc(var(--app-frame-gap) + var(--d-sidebar-width));
+    width: var(--d-main-content-gap);
+
+    // Collapsed, there is nothing to resize
+    body:not(.has-sidebar-page) & {
+      display: none;
+    }
+  }
+
+  &.--composer {
+    inset-inline-end: calc(var(--app-frame-gap) + var(--composer-dock-width));
+  }
+
+  &.--chat {
+    inset-inline-end: calc(var(--app-frame-gap) + var(--chat-dock-width));
+  }
+}

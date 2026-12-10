@@ -1,7 +1,8 @@
 @use "lib/viewport";
 
-// The topic bar shows the title instead
-#topic-title {
+// The topic bar shows the title instead. Under the main outlet's id, to
+// outrank the AI bot's rule that shows it on its conversations.
+#main-outlet #topic-title {
   display: none;
 }
 
@@ -79,7 +80,14 @@
     }
 
     &.--pm {
-      color: var(--primary-medium);
+      &,
+      &:visited {
+        color: var(--primary-medium);
+      }
+
+      &:hover {
+        color: var(--primary);
+      }
 
       .d-icon {
         color: var(--tertiary);
@@ -287,5 +295,94 @@
   .topic-avatar,
   .post__body {
     border-top: none;
+  }
+}
+
+// Every other page's bar (page-bar.gjs): its parents muted, the page itself
+// as the topic's title is
+.topic-breadcrumb.--page {
+  .topic-breadcrumb__segment {
+    color: var(--primary-medium);
+
+    .topic-breadcrumb__link {
+      &,
+      &:visited {
+        color: inherit;
+      }
+
+      &:hover {
+        color: var(--primary);
+      }
+    }
+
+    &:last-child {
+      overflow: hidden;
+      flex-shrink: 1;
+      color: var(--primary);
+      font-weight: 700;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+// Core's page header under the page bar: the bar names the page and carries
+// its actions (page-bar.gjs). Any tabs or breadcrumbs stay.
+.has-page-bar .d-page-header {
+  .d-page-header__title-row,
+  .d-page-header__description {
+    display: none;
+  }
+}
+
+.topic-breadcrumb__page-action {
+  margin-inline-end: var(--space-2);
+}
+
+// A board under the page bar: the bar names it and leads back to all boards,
+// and its controls sit in the bar, before search. They stay in the board's
+// markup (its menu anchors to them), so they are placed over the bar, which
+// doesn't move: the board fits the window rather than scrolling the page.
+.discourse-boards-board.has-page-bar {
+  #main-outlet {
+    position: relative;
+  }
+
+  // Above the bar, for the controls; it holds them in its own layer
+  .discourse-boards-board-viewer__header {
+    z-index: z("timeline") + 1;
+    gap: 0;
+    margin-bottom: 0;
+
+    // With the title gone, the board's filters and description, when it has
+    // them, keep the header's space below
+    .discourse-boards-board-viewer__title-wrapper
+      > :last-child:not(.discourse-boards-board-viewer__title) {
+      margin-bottom: var(--space-4);
+    }
+
+    > .back-button,
+    .discourse-boards-board-viewer__title {
+      display: none;
+    }
+  }
+
+  .discourse-boards-board-viewer:not(.discourse-boards-board-viewer--fullscreen)
+    .discourse-boards-board-viewer__controls {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(
+      var(--topic-breadcrumb-padding-x) + 2rem + var(--space-2)
+    );
+    display: flex;
+    align-items: center;
+    height: var(--topic-breadcrumb-height);
+
+    // Its flat buttons look like the bar's transparent ones
+    --d-button-flat-icon-color: var(--d-button-transparent-icon-color);
+    --d-button-flat-icon-color--hover: var(
+      --d-button-transparent-icon-color--hover
+    );
+    --d-button-flat-bg-color--hover: transparent;
+    --d-button-flat-bg-color--focus: transparent;
   }
 }

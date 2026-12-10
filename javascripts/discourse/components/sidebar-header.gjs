@@ -6,26 +6,18 @@ import HomeLogo from "discourse/components/header/home-logo";
 import getURL from "discourse/lib/get-url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import SearchButton from "./search-button";
 
 /**
  * @component SidebarHeader
- * The top of the full-height sidebar: the site logo, then the search,
- * collapse, messages and new-topic buttons. The stylesheet hides search on
- * lists and topics, where the bar over the content has it, and admin pages
- * leave it out for their own.
+ * The top of the full-height sidebar: the site logo, then the collapse,
+ * messages and new-topic buttons. Search is in the bars over the content,
+ * and the search shortcut opens it on pages without one (search-shortcut.gjs).
  */
 export default class SidebarHeader extends Component {
   @service appEvents;
   @service composer;
   @service currentUser;
   @service discovery;
-  @service router;
-
-  // The admin sidebar has its own search, which this one would only repeat
-  get showSearch() {
-    return !this.router.currentRouteName?.startsWith("admin");
-  }
 
   get messagesHref() {
     return getURL(`/u/${this.currentUser.username_lower}/messages`);
@@ -56,13 +48,6 @@ export default class SidebarHeader extends Component {
         <HomeLogo @minimized={{false}} />
 
         <div class="sidebar-header__actions">
-          {{#if this.showSearch}}
-            <SearchButton
-              @placement="bottom-start"
-              class="btn-transparent sidebar-header__search"
-            />
-          {{/if}}
-
           <DButton
             @action={{this.collapseSidebar}}
             @icon="tufte-sidebar"

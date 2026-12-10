@@ -6,6 +6,7 @@
   }
 
   --topic-avatar-width: 36px;
+  --topic-avatar-inset: 10px;
   --d-max-width: 100vw;
   --d-main-content-gap: var(--space-4);
 
@@ -58,7 +59,7 @@
   );
 
   .topic-avatar {
-    padding-inline-start: 10px;
+    padding-inline-start: var(--topic-avatar-inset);
   }
 
   // The composer matches posts, so a reply reads as it will once posted

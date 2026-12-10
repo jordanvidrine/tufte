@@ -1,16 +1,14 @@
 import { tracked } from "@glimmer/tracking";
+import WidthPreference from "./width-preference";
 
 /**
- * A docked card's saved preferences: whether it docks at all, and its width,
- * which is written to a CSS custom property on the root as well.
+ * A docked card's saved preferences: whether it docks at all, and its width.
  */
-export default class DockPreference {
+export default class DockPreference extends WidthPreference {
   @tracked enabled;
 
   #dockedKey;
   #keyValueStore;
-  #widthKey;
-  #widthProperty;
 
   /**
    * @param {object} keyValueStore - Core's key-value store service.
@@ -20,12 +18,10 @@ export default class DockPreference {
    * @param {string} options.widthProperty - The custom property for the width.
    */
   constructor(keyValueStore, { dockedKey, widthKey, widthProperty }) {
+    super(keyValueStore, { key: widthKey, property: widthProperty });
     this.#keyValueStore = keyValueStore;
     this.#dockedKey = dockedKey;
-    this.#widthKey = widthKey;
-    this.#widthProperty = widthProperty;
     this.enabled = keyValueStore.get(dockedKey) !== "false";
-    this.#applyWidth(parseFloat(keyValueStore.get(widthKey)));
   }
 
   toggle() {
@@ -34,24 +30,5 @@ export default class DockPreference {
       key: this.#dockedKey,
       value: String(this.enabled),
     });
-  }
-
-  previewWidth(size) {
-    this.#applyWidth(size);
-  }
-
-  commitWidth(size) {
-    this.#applyWidth(size);
-    this.#keyValueStore.set({ key: this.#widthKey, value: String(size) });
-  }
-
-  // Unset, the stylesheet's default width applies.
-  #applyWidth(size) {
-    if (size > 0) {
-      document.documentElement.style.setProperty(
-        this.#widthProperty,
-        `${size}px`
-      );
-    }
   }
 }

@@ -13,7 +13,8 @@
   .container.posts > .topic-map,
   .topic-footer-presence,
   #topic-footer-buttons,
-  .more-topics__container {
+  .more-topics__container,
+  .docked-composer {
     box-sizing: border-box;
     width: min(100% - 2 * var(--space-4), var(--topic-column-width));
     max-width: none;
@@ -37,4 +38,14 @@
   color: var(--primary-medium);
   font-size: var(--font-0);
   font-weight: normal;
+}
+
+// The AI bot's composer lines up with the post's box, which starts part way
+// across the avatar (simple-ui.scss). Its own offset is a margin, which the
+// column replaces.
+.desktop-view .docked-composer.ai-bot-docked-composer {
+  padding-inline-start: calc(
+    var(--topic-avatar-inset) +
+      var(--topic-avatar-width) - var(--pm-padding, 1.25em)
+  );
 }

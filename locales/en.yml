@@ -18,7 +18,7 @@ en:
   dock:
     dock: "Dock beside the content"
     undock: "Float over the content"
-  composer_dock:
-    resize: "Resize composer"
-  chat_dock:
-    resize: "Resize chat"
+  frame_gutter:
+    sidebar: "Resize sidebar"
+    composer: "Resize composer"
+    chat: "Resize chat"

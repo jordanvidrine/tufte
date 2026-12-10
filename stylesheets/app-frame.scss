@@ -157,6 +157,24 @@ body.has-app-frame:not(
     }
   }
 
+  // The page bar (page-bar.gjs) on pages without a topic, list or chat bar.
+  // Its outlet's wrapper steps aside so the bar sticks within the card, and
+  // the bar reaches across the card's padding.
+  &.has-page-bar {
+    #main-outlet {
+      --main-outlet-padding-top: 0;
+    }
+
+    #main-outlet > .above-main-container-outlet {
+      display: contents;
+    }
+
+    .topic-breadcrumb.--page {
+      top: var(--app-frame-inset);
+      margin: 0 calc(-1 * var(--main-outlet-padding-x)) var(--app-frame-padding);
+    }
+  }
+
   // Core puts it in a row under the content, which would push the page past
   // the viewport, so it is laid over the foot of the card instead.
   #main-outlet-wrapper > .powered-by-discourse {
@@ -358,7 +376,7 @@ body.has-app-frame:not(
   // for the sidebar (dock-animation.gjs). Not while a card's edge is dragged,
   // and not over core's own sidebar transition.
   @media (prefers-reduced-motion: no-preference) {
-    &.dock-transitions:not(.is-dock-resizing, .sidebar-animate)
+    &.dock-transitions:not(.is-frame-resizing, .sidebar-animate)
       #main-outlet-wrapper {
       transition: padding-inline-end var(--d-sidebar-animation-time)
         var(--d-sidebar-animation-ease);

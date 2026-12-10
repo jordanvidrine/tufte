@@ -1,10 +1,5 @@
 @use "lib/viewport";
 
-// The list, topic and chat bars have their own search
-body:is(.has-bar-search, .has-chat-header-search) .sidebar-header__search {
-  display: none;
-}
-
 // Messages are reached from the sidebar header's icon
 .sidebar-section-link-wrapper:has(
     > .sidebar-section-link[data-link-name="my-messages"]
