@@ -7,8 +7,8 @@
   box-shadow: none;
 }
 
-// Where the search shortcut opens the panel on pages without a search icon
-// (search-shortcut.gjs): centred near the top of the page
+// Where search opens in the app frame (search-shortcut.gjs): centred near
+// the top of the page
 .search-shortcut-anchor {
   position: fixed;
   top: 12vh;

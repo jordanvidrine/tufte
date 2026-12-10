@@ -15,6 +15,8 @@ en:
     clear: "Remove filter"
   topic_breadcrumb:
     messages: "Messages"
+    parents: "Parent categories"
+    tags: "Tags"
   dock:
     dock: "Dock beside the content"
     undock: "Float over the content"

@@ -19,6 +19,7 @@
 // Lined up with chat's channel header (`.c-navbar`): same height, padding,
 // border and transparent icon buttons.
 .topic-breadcrumb {
+  container: topic-breadcrumb / inline-size;
   position: sticky;
 
   // `--header-offset` includes this bar's own height, so this lands the bar
@@ -169,6 +170,24 @@
     color: var(--primary-high);
   }
 
+  // Shown in place of the parent categories and tags where the bar is narrow
+  &__ancestors,
+  &__separator.--ancestors-separator,
+  &__tags-toggle {
+    display: none;
+  }
+
+  // The tags' menu, or modal on mobile: one link a line
+  &__tags-list {
+    padding: var(--space-3);
+
+    .discourse-tags {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+  }
+
   &__tags {
     display: flex;
     min-width: 0;
@@ -286,6 +305,55 @@
 
     &__tags {
       margin-inline-start: auto;
+    }
+  }
+}
+
+// Where the bar is narrow the title keeps the room: the parent categories
+// and the tags fold into menus, and the category truncates.
+@container topic-breadcrumb (width < 40rem) {
+  .topic-breadcrumb {
+    &__ancestors {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    &__separator.--ancestors-separator {
+      display: inline;
+    }
+
+    &__segment.--ancestor,
+    &__separator.--ancestor {
+      display: none;
+    }
+
+    &__segment.--category {
+      flex-shrink: 4;
+      min-width: 6em;
+      overflow: hidden;
+
+      .badge-category__wrapper,
+      .badge-category {
+        min-width: 0;
+      }
+
+      .badge-category__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    &__segment.--title {
+      min-width: 4em;
+    }
+
+    &__tags {
+      display: none;
+    }
+
+    &__tags-toggle {
+      display: inline-flex;
+      flex-shrink: 0;
     }
   }
 }

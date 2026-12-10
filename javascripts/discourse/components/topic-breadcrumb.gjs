@@ -8,6 +8,7 @@ import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import { modifier } from "ember-modifier";
 import TopicAdminMenu from "discourse/components/topic-admin-menu";
+import DMenu from "discourse/float-kit/components/d-menu";
 import routeAction from "discourse/helpers/route-action";
 import discourseDebounce from "discourse/lib/debounce";
 import renderTags from "discourse/lib/render-tags";
@@ -15,6 +16,7 @@ import { userPath } from "discourse/lib/url";
 import TopicNotificationsButton from "discourse/select-kit/components/topic-notifications-button";
 import { and } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
+import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
 import DTextField from "discourse/ui-kit/d-text-field";
 import dCategoryLink from "discourse/ui-kit/helpers/d-category-link";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
@@ -88,20 +90,28 @@ export default class TopicBreadcrumb extends Component {
     return get(this.topic, "details.can_edit");
   }
 
-  get category() {
-    return this.topic?.category;
+  /** The category's parents, outermost first. */
+  get ancestorCategories() {
+    const ancestors = [];
+    let parent = this.category?.parentCategory;
+    while (parent) {
+      ancestors.unshift(parent);
+      parent = parent.parentCategory;
+    }
+    return ancestors;
   }
 
-  get grandparentCategory() {
-    return this.parentCategory?.parentCategory;
+  get category() {
+    return this.topic?.category;
   }
 
   get isPrivateMessage() {
     return this.topic?.isPrivateMessage && !this.topic?.is_warning;
   }
 
-  get parentCategory() {
-    return this.category?.parentCategory;
+  get tagCountLabel() {
+    const count = this.topic?.tags?.length;
+    return count ? String(count) : null;
   }
 
   // Core's renderer, so plugins' tag list items (addTagsHtmlCallback) show
@@ -267,24 +277,45 @@ export default class TopicBreadcrumb extends Component {
                 </a>
                 <span class="topic-breadcrumb__separator">/</span>
               {{else}}
-                {{#if this.grandparentCategory}}
-                  <span class="topic-breadcrumb__segment --category">
-                    {{dCategoryLink
-                      this.grandparentCategory
-                      (hash hideParent=true allowUncategorized=true)
-                    }}
-                  </span>
-                  <span class="topic-breadcrumb__separator">/</span>
-                {{/if}}
+                {{#if this.ancestorCategories.length}}
+                  {{! Stands in for the parents where the bar is narrow }}
+                  <DMenu
+                    @icon="ellipsis"
+                    @identifier="topic-breadcrumb-ancestors"
+                    @modalForMobile={{true}}
+                    @title={{i18n (themePrefix "topic_breadcrumb.parents")}}
+                    @triggerClass="btn-transparent topic-breadcrumb__ancestors"
+                  >
+                    <:content>
+                      <DDropdownMenu as |dropdown|>
+                        {{#each this.ancestorCategories as |ancestor|}}
+                          <dropdown.item>
+                            {{dCategoryLink
+                              ancestor
+                              (hash hideParent=true allowUncategorized=true)
+                            }}
+                          </dropdown.item>
+                        {{/each}}
+                      </DDropdownMenu>
+                    </:content>
+                  </DMenu>
+                  <span
+                    class="topic-breadcrumb__separator --ancestors-separator"
+                  >/</span>
 
-                {{#if this.parentCategory}}
-                  <span class="topic-breadcrumb__segment --category">
-                    {{dCategoryLink
-                      this.parentCategory
-                      (hash hideParent=true allowUncategorized=true)
-                    }}
-                  </span>
-                  <span class="topic-breadcrumb__separator">/</span>
+                  {{#each this.ancestorCategories as |ancestor|}}
+                    <span
+                      class="topic-breadcrumb__segment --category --ancestor"
+                    >
+                      {{dCategoryLink
+                        ancestor
+                        (hash hideParent=true allowUncategorized=true)
+                      }}
+                    </span>
+                    <span
+                      class="topic-breadcrumb__separator --ancestor"
+                    >/</span>
+                  {{/each}}
                 {{/if}}
 
                 {{#if this.category}}
@@ -346,6 +377,22 @@ export default class TopicBreadcrumb extends Component {
               <div class="topic-breadcrumb__tags">
                 {{trustHTML this.tagsHtml}}
               </div>
+
+              {{! Stands in for the tags where the bar is narrow }}
+              <DMenu
+                @icon="tag"
+                @identifier="topic-breadcrumb-tags"
+                @label={{this.tagCountLabel}}
+                @modalForMobile={{true}}
+                @title={{i18n (themePrefix "topic_breadcrumb.tags")}}
+                @triggerClass="btn-transparent topic-breadcrumb__tags-toggle"
+              >
+                <:content>
+                  <div class="topic-breadcrumb__tags-list">
+                    {{trustHTML this.tagsHtml}}
+                  </div>
+                </:content>
+              </DMenu>
             {{/if}}
           {{/if}}
 

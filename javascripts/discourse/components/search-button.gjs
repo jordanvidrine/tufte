@@ -24,11 +24,14 @@ export function canSearch(owner) {
   return site.can_search && (!siteSettings.login_required || !!currentUser);
 }
 
-/** Whether a search icon is on screen to answer the search shortcut. */
-export function isSearchButtonShown() {
-  return [...document.querySelectorAll(".tufte-search-button")].some(
-    (button) => button.offsetParent
-  );
+/**
+ * The point near the top of the page that search opens under in the app
+ * frame (search-shortcut.gjs), if it is rendered.
+ *
+ * @returns {HTMLElement | null}
+ */
+export function centredSearchAnchor() {
+  return document.querySelector(".search-shortcut-anchor");
 }
 
 /**
@@ -56,10 +59,11 @@ export function toggleSearchMenu(menu, anchor, placement) {
 
 /**
  * @component SearchButton
- * A search icon that opens core's search panel under itself
- * (search-popover.gjs), and answers core's search shortcut in place of core's
- * header. Several may render at once; only the one on screen answers the
- * shortcut, and with none on screen search-shortcut.gjs does.
+ * A search icon that opens core's search panel (search-popover.gjs): centred
+ * near the top of the page in the app frame, where search-shortcut.gjs also
+ * answers core's search shortcut, and under itself elsewhere. Outside the
+ * app frame it answers the shortcut in place of core's header; several may
+ * render at once, and only the one on screen answers.
  *
  * @param {string} [placement] The panel's side of the icon; defaults to
  *   bottom-end.
@@ -92,10 +96,11 @@ export default class SearchButton extends Component {
 
   @action
   toggle() {
+    const centred = centredSearchAnchor();
     toggleSearchMenu(
       this.menu,
-      this.#button,
-      this.args.placement ?? "bottom-end"
+      centred ?? this.#button,
+      centred ? "bottom" : this.args.placement ?? "bottom-end"
     );
   }
 
@@ -103,7 +108,11 @@ export default class SearchButton extends Component {
   // answers instead.
   @bind
   _onKeyboardTrigger({ type, event }) {
-    if (type !== "search" || !this.#button?.offsetParent) {
+    if (
+      type !== "search" ||
+      !this.#button?.offsetParent ||
+      centredSearchAnchor()
+    ) {
       return;
     }
 

@@ -5,18 +5,14 @@ import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import { bind } from "discourse/lib/decorators";
 import { isAppFrame } from "../lib/app-frame";
-import {
-  canSearch,
-  isSearchButtonShown,
-  toggleSearchMenu,
-} from "./search-button";
+import { canSearch, toggleSearchMenu } from "./search-button";
 import { SEARCH_INPUT_ID } from "./search-popover";
 
 /**
  * @component SearchShortcut
- * In the app frame, core's search shortcut opens the search panel near the
- * top of the page wherever no bar shows a search icon (search-button.gjs):
- * core's own header, which would otherwise answer, is hidden there.
+ * In the app frame, where core's header is hidden, core's search shortcut
+ * opens the search panel centred near the top of the page. The search icons
+ * (search-button.gjs) open it there too.
  */
 export default class SearchShortcut extends Component {
   @service appEvents;
@@ -46,7 +42,7 @@ export default class SearchShortcut extends Component {
 
   @bind
   _onKeyboardTrigger({ type, event }) {
-    if (type !== "search" || !this.#anchor || isSearchButtonShown()) {
+    if (type !== "search" || !this.#anchor) {
       return;
     }
 
