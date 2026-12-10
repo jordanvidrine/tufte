@@ -203,3 +203,40 @@
   box-sizing: border-box;
   padding-inline: var(--nav-horizontal-padding);
 }
+
+// Posters overlap, each ringed in the row's background so they read apart
+.topic-list-item {
+  --posters-ring-color: var(--topic-list-item-background-color);
+  --posters-overlap: 0.375rem;
+
+  &.visited {
+    --posters-ring-color: var(--topic-list-item-background-color--visited);
+  }
+}
+
+.topic-list .posters {
+  width: auto;
+
+  > a {
+    margin-right: 0;
+
+    & + a {
+      margin-inline-start: calc(-1 * var(--posters-overlap));
+    }
+  }
+
+  // Filled too, so a transparent picture doesn't show the one under it
+  img.avatar {
+    background-color: var(--posters-ring-color);
+    box-shadow: 0 0 0 2px var(--posters-ring-color);
+  }
+
+  // Core marks the latest poster with a glow, which the ring replaces. Its
+  // positioning would also lift it over the next avatar.
+  a:first-child .avatar.latest:not(.single) {
+    position: static;
+    left: 0;
+    border: 0;
+    box-shadow: 0 0 0 2px var(--posters-ring-color);
+  }
+}
