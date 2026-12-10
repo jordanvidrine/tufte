@@ -298,6 +298,8 @@
   &:hover,
   &:focus-visible,
   &.-expanded {
+    // Core's hover brings back the button border this one goes without
+    border: 0;
     background: var(--rule);
     color: var(--primary);
   }
