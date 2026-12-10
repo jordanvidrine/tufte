@@ -274,19 +274,34 @@
   }
 }
 
-// A row's tags behind a tag icon (topic-list-tags.gjs)
-.topic-list-tags.btn {
-  padding: 0 var(--space-1);
-  font-size: var(--font-down-1);
-  color: var(--primary-medium);
+// A row's first tag, then the rest behind a tag icon (topic-list-tags.gjs)
+.topic-list-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  &__more.btn {
+    padding: 0 var(--space-1);
+    font-size: var(--font-down-1);
+    color: var(--primary-medium);
+  }
 }
 
 .topic-list-tags__list {
+  max-width: 20rem;
   padding: var(--space-3);
 
+  // As the list's row, which its tags take their size from
+  font-size: var(--font-down-2-rem);
+
   .discourse-tags {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .discourse-tag:hover,
+  .discourse-tag:focus-visible {
+    background-color: var(--rule);
+    color: var(--primary);
   }
 }
