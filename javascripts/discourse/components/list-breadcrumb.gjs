@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
+import { modifier } from "ember-modifier";
 import { calculateFilterMode } from "discourse/lib/filter-mode";
 import { TRACKED_QUERY_PARAM_VALUE } from "discourse/lib/topic-list-tracked-filter";
 import { applyValueTransformer } from "discourse/lib/transformer";
@@ -21,6 +22,47 @@ export default class ListBreadcrumb extends Component {
   @service router;
   @service site;
   @service siteSettings;
+
+  // bar can come back to one line.
+  fitToActions = modifier((bar) => {
+    const container = bar.querySelector(".topic-breadcrumb__container");
+    const path = bar.querySelector(".topic-breadcrumb__path");
+    const actions = bar
+      .closest(".list-controls")
+      ?.querySelector(".navigation-controls");
+    let frame;
+
+    const measure = () => {
+      bar.classList.remove("--stacked");
+      const style = getComputedStyle(container);
+      const room =
+        container.clientWidth -
+        parseFloat(style.paddingInlineStart) -
+        parseFloat(style.paddingInlineEnd) -
+        (actions?.offsetWidth ?? 0) -
+        parseFloat(style.columnGap || 0);
+      bar.classList.toggle("--stacked", path.scrollWidth > room);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+
+    const resizes = new ResizeObserver(schedule);
+    resizes.observe(container);
+    if (actions) {
+      resizes.observe(actions);
+    }
+    const changes = new MutationObserver(schedule);
+    changes.observe(path, { childList: true, subtree: true });
+    measure();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resizes.disconnect();
+      changes.disconnect();
+    };
+  });
 
   get show() {
     return !!this.#filterType && !this.#additionalTags;
@@ -99,6 +141,9 @@ export default class ListBreadcrumb extends Component {
     return this.#attributes?.additionalTags;
   }
 
+  // Stacks the bar when its path wouldn't fit beside core's actions, which
+  // are laid over its end (list-breadcrumb.scss). Measured unstacked, so the
+
   get #attributes() {
     return this.router.currentRoute?.attributes;
   }
@@ -115,7 +160,7 @@ export default class ListBreadcrumb extends Component {
 
   <template>
     {{#if this.show}}
-      <div class="topic-breadcrumb --list">
+      <div class="topic-breadcrumb --list" {{this.fitToActions}}>
         <div class="topic-breadcrumb__container">
           <div class="topic-breadcrumb__path">
             <ListFilters

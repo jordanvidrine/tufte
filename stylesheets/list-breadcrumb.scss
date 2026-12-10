@@ -223,16 +223,13 @@
   }
 }
 
-// Below md the view and core's actions share the first line and the filters
-// get the full width under them. The filters can't scroll sideways instead:
-// the pickers open inside the bar and would be clipped.
-@include viewport.until(md) {
-  // The bar's own padding spaces it from the header
-  #main-outlet:has(> .list-controls > .topic-breadcrumb.--list) {
-    padding-top: 0;
-  }
-
-  #main-outlet > .list-controls:has(.topic-breadcrumb.--list) {
+// Stacked, the view and core's actions share the first line and the filters
+// get the full width under them: below md, and wherever the bar's path
+// wouldn't fit beside the actions (list-breadcrumb.gjs). The filters can't
+// scroll sideways instead: the pickers open inside the bar and would be
+// clipped.
+@mixin stacked-list-bar($bar) {
+  #main-outlet > .list-controls:has(#{$bar}) {
     .navigation-container {
       align-self: start;
       min-height: calc(var(--list-pill-height, 1.75rem) + 2 * var(--space-3));
@@ -243,11 +240,7 @@
     }
   }
 
-  // The list's own top border follows close under it
-  .topic-breadcrumb.--list {
-    margin-bottom: 0;
-    border-bottom: 0;
-
+  #{$bar} {
     .topic-breadcrumb__container {
       min-height: 0;
       padding-block: var(--space-3);
@@ -272,6 +265,23 @@
     }
   }
 }
+
+@include viewport.until(md) {
+  // The bar's own padding spaces it from the header
+  #main-outlet:has(> .list-controls > .topic-breadcrumb.--list) {
+    padding-top: 0;
+  }
+
+  // The list's own top border follows close under it
+  .topic-breadcrumb.--list {
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  @include stacked-list-bar(".topic-breadcrumb.--list");
+}
+
+@include stacked-list-bar(".topic-breadcrumb.--list.--stacked");
 
 // The bar's view menu has New's subsets, so core's row of them goes
 #main-outlet:has(.topic-breadcrumb.--list) .topic-replies-toggle-wrapper {
