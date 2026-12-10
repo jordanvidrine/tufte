@@ -289,8 +289,8 @@
   }
 }
 
-// A row's first tag, then the rest behind a tag icon (topic-list-tags.gjs)
-.topic-list-tags {
+// A topic's first tag, then the rest behind a tag icon (topic-tags.gjs)
+.topic-tags {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -302,7 +302,7 @@
   }
 }
 
-.topic-list-tags__list {
+.topic-tags__list {
   max-width: 20rem;
   padding: var(--space-3);
 

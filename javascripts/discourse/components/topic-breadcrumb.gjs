@@ -27,6 +27,7 @@ import { isAppFrame } from "../lib/app-frame";
 import HorizontalTimelineState from "../lib/horizontal-timeline-state";
 import HorizontalTimeline from "./horizontal-timeline";
 import SearchButton from "./search-button";
+import TopicTags from "./topic-tags";
 
 const DEBOUNCE_DELAY = 10;
 
@@ -375,7 +376,7 @@ export default class TopicBreadcrumb extends Component {
 
             {{#if this.tagsHtml}}
               <div class="topic-breadcrumb__tags">
-                {{trustHTML this.tagsHtml}}
+                <TopicTags @outletArgs={{hash topic=this.topic}} />
               </div>
 
               {{! Stands in for the tags where the bar is narrow }}

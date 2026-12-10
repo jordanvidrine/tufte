@@ -18,7 +18,7 @@ import SearchShortcut from "../components/search-shortcut";
 import SidebarHeader from "../components/sidebar-header";
 import Siderail from "../components/siderail";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
-import TopicListTags from "../components/topic-list-tags";
+import TopicTags from "../components/topic-tags";
 import UserPanel from "../components/user-panel";
 
 export default apiInitializer((api) => {
@@ -167,7 +167,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("discovery-navigation-bar-above", ListNavOffset);
   api.renderInOutlet("discovery-navigation-bar-above", ListBreadcrumb);
   api.renderInOutlet("before-create-topic-button", ListSearchButton);
-  api.renderInOutlet("topic-list-tags-wrapper", TopicListTags);
+  api.renderInOutlet("topic-list-tags-wrapper", TopicTags);
   api.renderInOutlet("below-site-header", HiddenHeader);
   api.renderInOutlet("below-site-header", ComposerDock);
   api.renderInOutlet("before-composer-toggles", ComposerDockToggle);
