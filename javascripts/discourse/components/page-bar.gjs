@@ -28,8 +28,8 @@ const NAMES_KEY = "tufte_page_bar_names";
  * names the page and its parents; pages without one take the name of the
  * sidebar link they are on.
  *
- * On pages with core's page header (DPageHeader), the stylesheet hides its
- * title and description, which the bar repeats, and the bar shows its
+ * On pages with core's page header (DPageHeader), the bar takes its title,
+ * the stylesheet hides it and the description, and the bar shows its
  * actions, as it does the messages page's new message button. Those are
  * stand-ins that press the page's own buttons: moving the buttons
  * themselves would pull them out from under their page.
@@ -41,19 +41,29 @@ export default class PageBar extends Component {
   @service siteSettings;
   @optionalService chatStateManager;
 
+  @tracked headerTitle = null;
   @tracked pageActions = null;
   @tracked parent = null;
   @tracked sidebarName = null;
 
   watchPageHeader = modifier(() => {
     const outlet = document.getElementById("main-outlet");
-    return watchElement(
+    const stopTitle = watchElement(
+      outlet,
+      () => outlet.querySelector(".d-page-header__title"),
+      (title) => (this.headerTitle = title?.textContent.trim() || null)
+    );
+    const stopActions = watchElement(
       outlet,
       () =>
         outlet.querySelector(".d-page-header__actions") ??
         outlet.querySelector(".user-navigation-secondary .navigation-controls"),
       (actions) => (this.pageActions = actions)
     );
+    return () => {
+      stopTitle();
+      stopActions();
+    };
   });
 
   constructor() {
@@ -107,6 +117,10 @@ export default class PageBar extends Component {
    */
   get segments() {
     const labels = this.#titleSegments;
+    // Core's page header names the page more fully than its tab title
+    if (this.headerTitle && labels.length) {
+      labels[labels.length - 1] = this.headerTitle;
+    }
     if (this.parent && labels[0] !== this.parent.label) {
       return [this.parent, ...labels.map((label) => ({ label }))];
     }

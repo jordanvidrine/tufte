@@ -399,10 +399,16 @@
 }
 
 // Core's page header under the page bar: the bar names the page and carries
-// its actions (page-bar.gjs). Any tabs or breadcrumbs stay.
+// its button actions (page-bar.gjs). Other actions, like a toggle, keep
+// their row with the title and buttons gone. Any tabs or breadcrumbs stay.
 .has-page-bar .d-page-header {
-  .d-page-header__title-row,
-  .d-page-header__description {
+  .d-page-header__description,
+  .d-page-header__title-row:not(:has(.d-page-header__actions > :not(.btn))) {
+    display: none;
+  }
+
+  .d-page-header__title,
+  .d-page-header__actions > .btn {
     display: none;
   }
 }
