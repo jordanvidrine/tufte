@@ -27,6 +27,7 @@ en:
     dms: "Direct messages"
     ai: "AI bot"
     messages: "Messages"
+    admin: "Admin"
   frame_gutter:
     sidebar: "Resize sidebar"
     composer: "Resize composer"

@@ -14,9 +14,9 @@ import { i18n } from "discourse-i18n";
 /**
  * @component Siderail
  * A rail of places along the app frame's start edge: home, chat, direct
- * messages, the AI bot and messages. The sidebar follows the place
- * (basic.gjs, siderail.scss): the forum's sections, chat's channels, or its
- * direct messages.
+ * messages, the AI bot, messages and, for staff, admin. The sidebar follows
+ * the place (basic.gjs, siderail.scss): the forum's sections, chat's
+ * channels, or its direct messages.
  */
 export default class Siderail extends Component {
   @service siderail;
@@ -44,6 +44,12 @@ export default class Siderail extends Component {
         icon: "envelope",
         href: rail.messagesUrl,
         show: true,
+      },
+      {
+        mode: "admin",
+        icon: "wrench",
+        href: rail.adminUrl,
+        show: rail.showAdmin,
       },
     ].filter((item) => item.show);
   }

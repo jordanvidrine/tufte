@@ -101,6 +101,7 @@ body.has-app-frame.has-siderail {
 
   // The rail leads to these places, home included
   .sidebar-section-link-wrapper[data-list-item-name="ai-bot"],
+  .sidebar-section-link-wrapper[data-list-item-name="admin"],
   .sidebar-sections__back-to-forum,
   .ai-new-question-button__wrapper {
     display: none;

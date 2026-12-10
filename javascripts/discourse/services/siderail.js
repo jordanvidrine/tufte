@@ -54,7 +54,7 @@ export default class Siderail extends Service {
     return !!this.currentUser && isAppFrame(getOwner(this));
   }
 
-  /** @returns {"home" | "chat" | "dms" | "ai" | "messages"} */
+  /** @returns {"home" | "chat" | "dms" | "ai" | "messages" | "admin"} */
   get mode() {
     const name = this.router.currentRouteName ?? "";
 
@@ -64,6 +64,10 @@ export default class Siderail extends Service {
         name.startsWith("chat.new-message") ||
         this.#routeChannel?.isDirectMessageChannel;
       return isDm ? "dms" : "chat";
+    }
+
+    if (name.startsWith("admin")) {
+      return "admin";
     }
 
     if (name.startsWith("discourse-ai-bot")) {
@@ -100,6 +104,10 @@ export default class Siderail extends Service {
     );
   }
 
+  get showAdmin() {
+    return !!this.currentUser?.staff;
+  }
+
   get homeUrl() {
     return getURL("/");
   }
@@ -132,6 +140,10 @@ export default class Siderail extends Service {
 
   get aiUrl() {
     return getURL("/discourse-ai/ai-bot/conversations");
+  }
+
+  get adminUrl() {
+    return getURL("/admin");
   }
 
   get messagesUrl() {
