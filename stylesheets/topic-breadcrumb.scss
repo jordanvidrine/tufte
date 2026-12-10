@@ -402,6 +402,20 @@
   }
 }
 
+// The bar carries the new message button (page-bar.gjs). Core keeps this
+// row beside the user sidebar only for its controls, so with nothing else
+// in them the row goes too.
+.has-page-bar .user-navigation-secondary .new-private-message {
+  display: none;
+}
+
+body.has-page-bar.user-nav-panel-active
+  .user-navigation-secondary:not(
+    :has(.navigation-controls > :not(.new-private-message))
+  ) {
+  display: none;
+}
+
 .topic-breadcrumb__page-action {
   margin-inline-end: var(--space-2);
 }

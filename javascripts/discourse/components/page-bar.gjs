@@ -30,8 +30,9 @@ const NAMES_KEY = "tufte_page_bar_names";
  *
  * On pages with core's page header (DPageHeader), the stylesheet hides its
  * title and description, which the bar repeats, and the bar shows its
- * actions. Those are stand-ins that press the page's own buttons: moving the
- * buttons themselves would pull them out from under their page.
+ * actions, as it does the messages page's new message button. Those are
+ * stand-ins that press the page's own buttons: moving the buttons
+ * themselves would pull them out from under their page.
  */
 export default class PageBar extends Component {
   @service documentTitle;
@@ -48,7 +49,9 @@ export default class PageBar extends Component {
     const outlet = document.getElementById("main-outlet");
     return watchElement(
       outlet,
-      () => outlet.querySelector(".d-page-header__actions"),
+      () =>
+        outlet.querySelector(".d-page-header__actions") ??
+        outlet.querySelector(".user-navigation-secondary .navigation-controls"),
       (actions) => (this.pageActions = actions)
     );
   });
@@ -79,19 +82,23 @@ export default class PageBar extends Component {
     return this.router.currentRouteName !== "full-page-search";
   }
 
-  /** Stand-ins for the buttons in the page header's actions. */
+  /**
+   * Stand-ins for the buttons in the page header's actions, or for the
+   * messages page's new message button, which sits in the user navigation.
+   */
   get headerActions() {
-    return [...(this.pageActions?.querySelectorAll(".btn") ?? [])].map(
-      (button) => ({
-        button,
-        icon: [...(button.querySelector(".d-icon")?.classList ?? [])]
-          .find((name) => name.startsWith("d-icon-"))
-          ?.slice("d-icon-".length),
-        label: button.querySelector(".d-button-label")?.textContent.trim(),
-        primary: button.classList.contains("btn-primary"),
-        title: button.title,
-      })
+    const buttons = this.pageActions?.querySelectorAll(
+      ".d-page-header__actions .btn, .new-private-message"
     );
+    return [...(buttons ?? [])].map((button) => ({
+      button,
+      icon: [...(button.querySelector(".d-icon")?.classList ?? [])]
+        .find((name) => name.startsWith("d-icon-"))
+        ?.slice("d-icon-".length),
+      label: button.querySelector(".d-button-label")?.textContent.trim(),
+      primary: button.classList.contains("btn-primary"),
+      title: button.title,
+    }));
   }
 
   /**
