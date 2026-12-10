@@ -249,7 +249,14 @@
 .topic-list .posters {
   width: auto;
 
+  // One line, which the column's auto width keeps to: core's floated
+  // avatars would let a long title squeeze them onto two
+  white-space: nowrap;
+
   > a {
+    float: none;
+    display: inline-block;
+    vertical-align: middle;
     margin-right: 0;
 
     & + a {
