@@ -13,10 +13,10 @@ import { i18n } from "discourse-i18n";
 
 /**
  * @component Siderail
- * A rail of places along the app frame's start edge: home, chat, direct
- * messages, the AI bot, messages and, for staff, admin. The sidebar follows
- * the place (basic.gjs, siderail.scss): the forum's sections, chat's
- * channels, or its direct messages.
+ * A rail of places along the app frame's start edge: home, chat, the AI
+ * bot, messages and, for staff, admin. The sidebar follows the place
+ * (basic.gjs, siderail.scss): chat's panel for chat, the forum's sections
+ * elsewhere.
  */
 export default class Siderail extends Component {
   @service siderail;
@@ -30,12 +30,6 @@ export default class Siderail extends Component {
         mode: "chat",
         icon: "d-chat",
         href: rail.chatUrl,
-        show: rail.showChat,
-      },
-      {
-        mode: "dms",
-        icon: "comments",
-        href: rail.dmsUrl,
         show: rail.showChat,
       },
       { mode: "ai", icon: "discobot", href: rail.aiUrl, show: rail.showAi },
@@ -66,7 +60,7 @@ export default class Siderail extends Component {
   // Chat would otherwise open in its drawer, for those who prefer it
   @action
   go(item) {
-    if (item.mode === "chat" || item.mode === "dms") {
+    if (item.mode === "chat") {
       this.chatStateManager?.prefersFullPage();
     }
     DiscourseURL.routeTo(item.href);

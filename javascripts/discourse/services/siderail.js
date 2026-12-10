@@ -7,13 +7,12 @@ import { userPath } from "discourse/lib/url";
 import { isAppFrame } from "../lib/app-frame";
 
 const LAST_CHAT_KEY = "tufte_siderail_last_chat";
-const LAST_DM_KEY = "tufte_siderail_last_dm";
 const CHANNEL_ID_PATTERN = /\/chat\/c\/[^/]+\/(\d+)/;
 
 /**
  * The siderail's state (siderail.gjs): which of its places the current page
- * belongs to, and where each place leads. Chat and direct messages each
- * return to the last page of theirs that was open.
+ * belongs to, and where each place leads. Chat returns to the last page of
+ * its that was open, a channel or a direct message.
  */
 export default class Siderail extends Service {
   @service currentUser;
@@ -23,20 +22,17 @@ export default class Siderail extends Service {
   @optionalService chat;
   @optionalService chatChannelsManager;
 
-  // Kept across reloads, which would otherwise send chat to the last
-  // channel of either kind
+  // Kept across reloads, which would otherwise lose chat's pages that aren't
+  // a channel, like browsing channels
   @tracked lastChatUrl = this.keyValueStore.get(LAST_CHAT_KEY) ?? null;
-  @tracked lastDmUrl = this.keyValueStore.get(LAST_DM_KEY) ?? null;
 
   #remember = () => {
-    const url = getURL(this.router.currentURL.split("?")[0]);
-    if (this.mode === "chat") {
-      this.lastChatUrl = url;
-      this.keyValueStore.set({ key: LAST_CHAT_KEY, value: url });
-    } else if (this.mode === "dms") {
-      this.lastDmUrl = url;
-      this.keyValueStore.set({ key: LAST_DM_KEY, value: url });
+    if (this.mode !== "chat") {
+      return;
     }
+    const url = getURL(this.router.currentURL.split("?")[0]);
+    this.lastChatUrl = url;
+    this.keyValueStore.set({ key: LAST_CHAT_KEY, value: url });
   };
 
   constructor() {
@@ -54,16 +50,12 @@ export default class Siderail extends Service {
     return !!this.currentUser && isAppFrame(getOwner(this));
   }
 
-  /** @returns {"home" | "chat" | "dms" | "ai" | "messages" | "admin"} */
+  /** @returns {"home" | "chat" | "ai" | "messages" | "admin"} */
   get mode() {
     const name = this.router.currentRouteName ?? "";
 
     if (name === "chat" || name.startsWith("chat.")) {
-      const isDm =
-        name.startsWith("chat.direct-messages") ||
-        name.startsWith("chat.new-message") ||
-        this.#routeChannel?.isDirectMessageChannel;
-      return isDm ? "dms" : "chat";
+      return "chat";
     }
 
     if (name.startsWith("admin")) {
@@ -112,30 +104,19 @@ export default class Siderail extends Service {
     return getURL("/");
   }
 
-  // Core's chat page leads to the last channel, which may be a direct message
+  // Otherwise the busiest channel, or the latest conversation
   get chatUrl() {
-    if (this.#canReturnTo(this.lastChatUrl, false)) {
+    if (this.#canReturnTo(this.lastChatUrl)) {
       return this.lastChatUrl;
     }
 
+    const manager = this.chatChannelsManager;
     const channel =
-      this.chatChannelsManager?.publicMessageChannelsByActivity[0];
+      manager?.publicMessageChannelsByActivity[0] ??
+      manager?.directMessageChannels[0];
     return channel
       ? this.router.urlFor("chat.channel", ...channel.routeModels)
       : getURL("/chat/browse");
-  }
-
-  // Core's direct messages page leads to the last channel on desktop, so this
-  // opens the latest conversation, or starts one
-  get dmsUrl() {
-    if (this.#canReturnTo(this.lastDmUrl, true)) {
-      return this.lastDmUrl;
-    }
-
-    const latest = this.chatChannelsManager?.directMessageChannels[0];
-    return latest
-      ? this.router.urlFor("chat.channel", ...latest.routeModels)
-      : getURL("/chat/new-message");
   }
 
   get aiUrl() {
@@ -151,7 +132,7 @@ export default class Siderail extends Service {
   }
 
   // A channel left or deleted since is no way back
-  #canReturnTo(url, isDm) {
+  #canReturnTo(url) {
     if (!url) {
       return false;
     }
@@ -164,22 +145,6 @@ export default class Siderail extends Service {
     const channel = this.chatChannelsManager?.channels.find(
       (candidate) => candidate.id === id
     );
-    return (
-      !!channel?.currentUserMembership?.following &&
-      !!channel.isDirectMessageChannel === isDm
-    );
-  }
-
-  // From the route rather than chat's active channel, which changes after
-  // the route does
-  get #routeChannel() {
-    let route = this.router.currentRoute;
-    while (route && !route.params?.channelId) {
-      route = route.parent;
-    }
-    const id = Number(route?.params.channelId);
-    return id
-      ? this.chatChannelsManager?.channels.find((channel) => channel.id === id)
-      : null;
+    return !!channel?.currentUserMembership?.following;
   }
 }

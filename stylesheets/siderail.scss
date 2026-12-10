@@ -109,14 +109,8 @@ body.has-app-frame.has-siderail {
     display: none;
   }
 
-  // Each place's sidebar: chat keeps to its channels and direct messages to
-  // theirs, and the rest leave chat out
-  &.siderail-mode-chat .sidebar-section[data-section-name="chat-dms"],
-  &.siderail-mode-dms .sidebar-section[data-section-name="chat-channels"],
-  &.siderail-mode-dms
-    .sidebar-section[data-section-name="chat-starred-channels"],
-  &:not(.siderail-mode-chat, .siderail-mode-dms)
-    .sidebar-section[data-section-name^="chat-"] {
+  // Chat's sections show only in chat's place
+  &:not(.siderail-mode-chat) .sidebar-section[data-section-name^="chat-"] {
     display: none;
   }
 }

@@ -24,7 +24,6 @@ en:
     label: "Places"
     home: "Home"
     chat: "Chat"
-    dms: "Direct messages"
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"

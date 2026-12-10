@@ -144,16 +144,15 @@ export default apiInitializer((api) => {
     ({ value }) => (site.desktopView ? false : value)
   );
 
-  // The sidebar follows the siderail's place: chat's panel for chat and
-  // direct messages, the forum's (without chat) everywhere else. No viewport
+  // The sidebar follows the siderail's place: chat's panel for chat, the
+  // forum's (without chat) everywhere else. No viewport
   // check: core reads the panel during boot, before one is allowed, and
   // without the rail these are the panels chat picks anyway.
   api.registerValueTransformer("sidebar-panel", ({ value }) => {
     if (!api.getCurrentUser()) {
       return value;
     }
-    const mode = api.container.lookup("service:siderail").mode;
-    if (mode === "chat" || mode === "dms") {
+    if (api.container.lookup("service:siderail").mode === "chat") {
       return "chat";
     }
     return value === "chat" ? "main" : value;
