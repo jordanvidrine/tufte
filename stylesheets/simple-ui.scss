@@ -5,6 +5,7 @@
     --webkit-font-smoothing: auto;
   }
 
+  --topic-list-header-height: 2.125rem;
   --topic-avatar-width: 36px;
   --topic-avatar-inset: 10px;
   --d-max-width: 100vw;
@@ -155,6 +156,29 @@
 
 .topic-list-header tr {
   --table-border-width: 0;
+
+  // Set rather than grown from the headings, so the new topics notice can
+  // centre itself in the row
+  height: var(--topic-list-header-height);
+}
+
+// Core's new topics notice floats over the list's header row
+.show-more.has-topics {
+  display: flex;
+  align-items: center;
+  height: var(--topic-list-header-height);
+
+  .alert {
+    padding: var(--space-1) var(--space-3);
+    color: var(--primary);
+    background: var(--primary-50);
+    border: 1px solid var(--primary-300);
+    border-radius: var(--d-border-radius-large);
+
+    &:hover {
+      background: var(--primary-100);
+    }
+  }
 }
 
 .topic-list-data {
