@@ -29,7 +29,7 @@
   .sidebar-section-link-wrapper .sidebar-section-link {
     height: var(--d-sidebar-row-height);
     padding-inline: var(--d-sidebar-row-horizontal-padding);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     line-height: 1.25;
   }
 
@@ -71,7 +71,7 @@
   // The wrapper already carries the row padding
   .sidebar-section-wrapper .sidebar-section-header {
     padding-inline: 0;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: var(--ink-faint);
     text-transform: none;
     letter-spacing: 0.01em;

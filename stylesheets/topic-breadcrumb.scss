@@ -100,8 +100,14 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    color: var(--primary);
     text-decoration: none;
+
+    // It links to the page it is on, which the browser counts as visited;
+    // core's `a:visited` outranks the class alone.
+    &,
+    &:visited {
+      color: var(--primary);
+    }
 
     &:hover .topic-breadcrumb__edit-icon {
       opacity: 1;

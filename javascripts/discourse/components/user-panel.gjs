@@ -6,24 +6,23 @@ import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import Notifications from "discourse/components/header/user-dropdown/notifications";
-import InterfaceColorSelector from "discourse/components/interface-color-selector";
 import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import { getChatHeaderIcon } from "../lib/chat-header-icon";
 import ProfileMenuPopover from "./profile-menu-popover";
 import UserMenuPopover from "./user-menu-popover";
 
 /**
  * @component UserPanel
  * The panel at the foot of the sidebar: the profile menu behind your name,
- * notifications behind the bell, and core's light and dark switch from the
- * sidebar footer this replaces. Signed-out visitors get log in and sign up.
+ * chat's icon with its unread badge, and notifications behind the bell.
+ * Signed-out visitors get log in and sign up.
  */
 export default class UserPanel extends Component {
   @service appEvents;
   @service currentUser;
   @service header;
-  @service interfaceColor;
   @service menu;
   @service site;
   @service siteSettings;
@@ -42,6 +41,10 @@ export default class UserPanel extends Component {
     registerDestructor(this, () => {
       this.appEvents.off("header:keyboard-trigger", this._onKeyboardTrigger);
     });
+  }
+
+  get chatIcon() {
+    return getChatHeaderIcon();
   }
 
   get name() {
@@ -136,8 +139,10 @@ export default class UserPanel extends Component {
             {{/if}}
           </span>
         </button>
-        {{#if this.interfaceColor.selectorAvailableInSidebar}}
-          <InterfaceColorSelector />
+        {{#if this.chatIcon}}
+          <ul class="sidebar-user-panel__chat">
+            <this.chatIcon />
+          </ul>
         {{/if}}
         <DButton
           @icon="bell"

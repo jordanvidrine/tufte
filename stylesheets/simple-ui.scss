@@ -61,8 +61,10 @@
     padding-inline-start: 10px;
   }
 
-  .cooked {
-    font-size: 15px;
+  // The composer matches posts, so a reply reads as it will once posted
+  .cooked,
+  .d-editor-input {
+    font-size: 0.9375rem;
   }
 
   .post-avatar img.avatar {
@@ -71,7 +73,7 @@
   }
 
   .names > span {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 
   .topic-list .badge-category__wrapper,
@@ -97,7 +99,6 @@
   /* misc */
   --d-wrap-padding-x: 0;
   --main-outlet-padding-top: var(--space-4);
-  --base-font-size: 16px;
   --d-header-padding-x: 0;
   --font-family: "Inter";
   --list-container-padding-x: var(--space-4);

@@ -1,3 +1,5 @@
+@use "lib/container";
+
 // Docked cards
 // Blocks: .dock-toggle, .dock-resizer (dock-toggle.gjs, dock-resizer.gjs)
 //
@@ -7,6 +9,18 @@
 :root {
   --composer-dock-width: clamp(22rem, 33vw, 42rem);
   --chat-dock-width: clamp(20rem, 26vw, 32rem);
+  --dock-slide-from: calc(100% + var(--app-frame-gap));
+}
+
+.rtl {
+  --dock-slide-from: calc(-100% - var(--app-frame-gap));
+}
+
+// From off the page's end edge (app-frame.scss)
+@keyframes dock-slide-in {
+  from {
+    translate: var(--dock-slide-from);
+  }
 }
 
 // The card is too narrow for core's side-by-side preview, so the preview
@@ -48,4 +62,41 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
 // Points the panel icon at the side the cards dock to
 .dock-toggle .d-icon {
   transform: scaleX(-1);
+}
+
+// Core leaves the room under a narrow composer's buttons to a phone's safe
+// area, which desktop doesn't have
+.desktop-view #reply-control .submit-panel {
+  @include container.until(sm) {
+    padding-bottom: var(--space-2);
+  }
+}
+
+// In a narrow composer core turns the submit button into a bold link, as
+// on phones. The docked card is often that narrow, so on desktop it stays
+// a button.
+.desktop-view #reply-control .save-or-cancel .btn.btn-primary {
+  background: var(--d-button-primary-bg-color);
+  color: var(--d-button-primary-text-color);
+  font-weight: inherit;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--d-button-primary-bg-color--hover);
+    color: var(--d-button-primary-text-color--hover);
+  }
+}
+
+// The docked composer's contents while its post saves (composer-dock.js)
+.composer-dock-snapshot {
+  .d-editor,
+  .reply-to,
+  .composer-fields {
+    opacity: 0.6;
+  }
+
+  .save-or-cancel .btn-primary .spinner {
+    display: inline-block;
+    margin: 0 var(--space-2) 0 0;
+  }
 }

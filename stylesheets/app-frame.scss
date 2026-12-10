@@ -195,9 +195,12 @@ body.has-app-frame:not(
     }
   }
 
-  // In the content card's corner while the sidebar is collapsed
+  // In the content card's corner while the sidebar is collapsed, centred on
+  // the list and topic bars' row
   .sidebar-reopen {
-    top: calc(var(--app-frame-inset) + var(--space-1));
+    top: calc(
+      var(--app-frame-inset) + (var(--topic-breadcrumb-height) - 2rem) / 2
+    );
     inset-inline-start: calc(
       var(--app-frame-gap) + var(--app-frame-border-width) + var(--space-2)
     );
@@ -279,6 +282,30 @@ body.has-app-frame:not(
         inset-inline: 1rem;
       }
     }
+
+    // While it saves the card shows its copy (composer-dock.js), not core's
+    // bar, whose height core sets with !important
+    &.has-docked-composer-saving #reply-control.saving:not(.fullscreen) {
+      flex-direction: column;
+      align-items: stretch;
+      height: auto !important;
+      background: var(--secondary);
+      color: var(--primary);
+
+      > :not(.composer-dock-snapshot, .saving-text) {
+        display: none;
+      }
+
+      // Still read out
+      > .saving-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+    }
   }
 
   &.has-docked-chat {
@@ -324,6 +351,25 @@ body.has-app-frame:not(
   &.sidebar-animate #main-outlet-wrapper {
     @media (prefers-reduced-motion: no-preference) {
       transition-property: grid-template-columns, max-width, column-gap;
+    }
+  }
+
+  // A docking card slides in, and the content eases to its new width, as
+  // for the sidebar (dock-animation.gjs). Not while a card's edge is dragged,
+  // and not over core's own sidebar transition.
+  @media (prefers-reduced-motion: no-preference) {
+    &.dock-transitions:not(.is-dock-resizing, .sidebar-animate)
+      #main-outlet-wrapper {
+      transition: padding-inline-end var(--d-sidebar-animation-time)
+        var(--d-sidebar-animation-ease);
+    }
+
+    &.dock-animate {
+      &.has-docked-composer #reply-control:not(.fullscreen),
+      &.has-docked-chat .chat-drawer-outlet-container {
+        animation: dock-slide-in var(--d-sidebar-animation-time)
+          var(--d-sidebar-animation-ease);
+      }
     }
   }
 }

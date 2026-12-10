@@ -14,9 +14,20 @@ const MIN_WIDTH = 320;
  * @param {string} label - The separator's translated name.
  */
 export default class DockResizer extends Component {
+  willDestroy() {
+    super.willDestroy(...arguments);
+    document.body.classList.remove("is-dock-resizing");
+  }
+
   @bind
   maxWidth() {
     return Math.max(MIN_WIDTH, window.innerWidth / 2);
+  }
+
+  // The content's width follows the drag rather than easing behind it
+  @action
+  start() {
+    document.body.classList.add("is-dock-resizing");
   }
 
   @action
@@ -27,6 +38,7 @@ export default class DockResizer extends Component {
   @action
   commit(size) {
     this.args.preference.commitWidth(size);
+    document.body.classList.remove("is-dock-resizing");
   }
 
   <template>
@@ -39,6 +51,7 @@ export default class DockResizer extends Component {
       @min={{MIN_WIDTH}}
       @onResize={{this.preview}}
       @onResizeEnd={{this.commit}}
+      @onResizeStart={{this.start}}
       @side="end"
     />
   </template>
