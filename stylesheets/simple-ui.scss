@@ -240,3 +240,12 @@
     box-shadow: 0 0 0 2px var(--posters-ring-color);
   }
 }
+
+// A topic's category and tags keep apart when they wrap onto more lines
+.topic-list .link-bottom-line {
+  row-gap: var(--space-1);
+
+  .discourse-tags {
+    row-gap: var(--space-1);
+  }
+}
