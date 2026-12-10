@@ -66,9 +66,13 @@
     padding-inline-start: var(--topic-avatar-inset);
   }
 
-  // The composer matches posts, so a reply reads as it will once posted
+  // The composer matches posts, so a reply reads as it will once posted.
+  // Chat's messages and its composer match them too.
   .cooked,
-  .d-editor-input {
+  .d-editor-input,
+  .chat-message-text,
+  .chat-message-info__username,
+  .chat-composer__input {
     font-size: 0.9375rem;
   }
 
@@ -333,4 +337,12 @@
   .badge-category__name {
     color: var(--primary);
   }
+}
+
+// Core colours chat's sender names with a background shade, which this
+// palette makes brown. The channel's title in its header is a link, but
+// reads as a title.
+.chat-message-info__username__name,
+.c-navbar__channel-title {
+  color: var(--primary);
 }
