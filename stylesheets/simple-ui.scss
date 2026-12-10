@@ -273,3 +273,20 @@
     row-gap: var(--space-1);
   }
 }
+
+// A row's tags behind a tag icon (topic-list-tags.gjs)
+.topic-list-tags.btn {
+  padding: 0 var(--space-1);
+  font-size: var(--font-down-1);
+  color: var(--primary-medium);
+}
+
+.topic-list-tags__list {
+  padding: var(--space-3);
+
+  .discourse-tags {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+}
