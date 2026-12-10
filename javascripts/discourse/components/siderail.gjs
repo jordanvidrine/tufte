@@ -1,14 +1,16 @@
 import Component from "@glimmer/component";
 import { concat, fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import bodyClass from "discourse/helpers/body-class";
+import { wantsNewWindow } from "discourse/lib/intercept-click";
 import optionalService from "discourse/lib/optional-service";
 import DiscourseURL from "discourse/lib/url";
 import { eq, gte } from "discourse/truth-helpers";
-import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
 /**
@@ -57,9 +59,15 @@ export default class Siderail extends Component {
     return trustHTML(`--siderail-active-index: ${this.activeIndex}`);
   }
 
-  // Chat would otherwise open in its drawer, for those who prefer it
+  // Links, so a place opens in a new tab as links do. Chat would otherwise
+  // open in its drawer, for those who prefer it.
   @action
-  go(item) {
+  go(item, event) {
+    if (wantsNewWindow(event)) {
+      return;
+    }
+    event.preventDefault();
+
     if (item.mode === "chat") {
       this.chatStateManager?.prefersFullPage();
     }
@@ -75,18 +83,16 @@ export default class Siderail extends Component {
           <span class="siderail__indicator" style={{this.indicatorStyle}} />
         {{/if}}
         {{#each this.items as |item|}}
-          <DButton
+          <a
             class={{dConcatClass
-              "btn-transparent siderail__item"
+              "btn btn-icon no-text btn-transparent siderail__item"
               (if (eq item.mode this.siderail.mode) "is-active")
             }}
-            @action={{fn this.go item}}
-            @icon={{item.icon}}
-            @translatedTitle={{i18n
-              (themePrefix (concat "siderail." item.mode))
-            }}
+            href={{item.href}}
+            title={{i18n (themePrefix (concat "siderail." item.mode))}}
             aria-current={{if (eq item.mode this.siderail.mode) "page"}}
-          />
+            {{on "click" (fn this.go item)}}
+          >{{dIcon item.icon}}</a>
         {{/each}}
       </nav>
     {{/if}}
