@@ -77,6 +77,9 @@ export default class UserPanel extends Component {
       identifier: "sidebar-profile-menu",
       component: ProfileMenuPopover,
       placement: "top-end",
+      // Fixed, as the panel is: absolute content starts at the top of the
+      // page, and the user menu focuses it before it is placed, scrolling there
+      strategy: "fixed",
       modalForMobile: true,
     });
   }
@@ -87,6 +90,9 @@ export default class UserPanel extends Component {
       identifier: "sidebar-user-menu",
       component: UserMenuPopover,
       placement: "top-start",
+      // Fixed, as the panel is: absolute content starts at the top of the
+      // page, and the user menu focuses it before it is placed, scrolling there
+      strategy: "fixed",
       modalForMobile: true,
     });
   }

@@ -190,3 +190,11 @@
     border-inline-end: none;
   }
 }
+
+// Fixed from the start, not only once placed (strategy: "fixed"): these
+// menus focus their content as it renders, and absolute content would sit
+// at the top of the page then, scrolling the window there
+.fk-d-menu[data-identifier="sidebar-user-menu"],
+.fk-d-menu[data-identifier="sidebar-profile-menu"] {
+  position: fixed;
+}

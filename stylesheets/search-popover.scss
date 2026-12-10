@@ -16,3 +16,10 @@
   width: 0;
   height: 0;
 }
+
+// Fixed from the start, not only once placed (strategy: "fixed"): core
+// focuses the input as it renders, and absolute content would sit at the
+// top of the page then, scrolling the window there
+.fk-d-menu[data-identifier="tufte-search"] {
+  position: fixed;
+}

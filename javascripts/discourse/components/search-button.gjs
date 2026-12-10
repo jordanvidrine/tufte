@@ -51,6 +51,9 @@ export function toggleSearchMenu(menu, anchor, placement) {
     identifier: MENU_ID,
     component: SearchPopover,
     placement,
+    // Fixed: absolute content starts at the top of the page, and core
+    // focuses its input before it is placed, scrolling there
+    strategy: "fixed",
     // The panel sets its own width; the menu's default cap is narrower.
     maxWidth: "none",
     modalForMobile: true,
