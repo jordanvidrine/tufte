@@ -14,7 +14,9 @@
   --d-sidebar-link-icon-color: var(--ink-faint);
   --d-sidebar-active-color: var(--ink);
   --d-sidebar-active-icon-color: var(--ink);
-  --sidebar-section-wrapper-padding: 0.25rem 0.75rem 0.75rem;
+  --sidebar-sections-padding-x: 0.75rem;
+  --sidebar-section-wrapper-padding: 0.25rem var(--sidebar-sections-padding-x)
+    0.75rem;
 }
 
 .sidebar-wrapper {
@@ -114,4 +116,10 @@
 
 .admin-sidebar-nav-link__dot {
   color: var(--d-sidebar-suffix-color);
+}
+
+// Adding a custom section (sidebar-add-section.gjs), under the sections'
+// scroll, lines up with their links
+.sidebar-add-section {
+  padding: 0 var(--sidebar-sections-padding-x) var(--space-2);
 }

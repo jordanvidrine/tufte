@@ -15,6 +15,7 @@ import ListSearchButton from "../components/list-search-button";
 import PageBar from "../components/page-bar";
 import { SEARCH_INPUT_ID } from "../components/search-popover";
 import SearchShortcut from "../components/search-shortcut";
+import SidebarAddSection from "../components/sidebar-add-section";
 import SidebarHeader from "../components/sidebar-header";
 import Siderail from "../components/siderail";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
@@ -162,6 +163,7 @@ export default apiInitializer((api) => {
   // while earlier posts are unloaded, which would drop the bar mid-topic.
   api.renderInOutlet("topic-above-posts", TopicBreadcrumb);
 
+  api.renderInOutlet("after-sidebar-sections", SidebarAddSection);
   api.renderInOutlet("after-sidebar-sections", UserPanel);
   api.renderInOutlet("before-sidebar-sections", SidebarHeader);
   api.renderInOutlet("discovery-navigation-bar-above", ListNavOffset);
