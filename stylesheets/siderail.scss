@@ -6,6 +6,8 @@
 // start edge moves with it.
 :root {
   --siderail-width: 3rem;
+  --siderail-item-size: 2.25rem;
+  --siderail-item-gap: var(--space-1);
 }
 
 .siderail {
@@ -17,14 +19,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--siderail-item-gap);
   width: var(--siderail-width);
   padding-block: var(--app-frame-gap);
   padding-inline-start: var(--app-frame-gap);
 
   &__item.btn {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--siderail-item-size);
+    height: var(--siderail-item-size);
     padding: 0;
     border-radius: var(--d-border-radius);
 
@@ -37,14 +39,35 @@
       color: var(--primary);
     }
 
-    &.is-active {
-      background: var(--app-frame-card-background);
-      box-shadow: 0 0 0 var(--app-frame-border-width)
-        var(--app-frame-border-color);
+    // Above the indicator
+    position: relative;
 
-      .d-icon {
-        color: var(--primary);
-      }
+    &.is-active .d-icon {
+      color: var(--primary);
+    }
+  }
+
+  // One card behind the active place, which slides from the last one.
+  // Without an inline offset it keeps its static place, centred like the
+  // items.
+  &__indicator {
+    position: absolute;
+    top: var(--app-frame-gap);
+    width: var(--siderail-item-size);
+    height: var(--siderail-item-size);
+    border-radius: var(--d-border-radius);
+    background: var(--app-frame-card-background);
+    box-shadow: 0 0 0 var(--app-frame-border-width)
+      var(--app-frame-border-color);
+    transform: translateY(
+      calc(
+        var(--siderail-active-index) *
+          (var(--siderail-item-size) + var(--siderail-item-gap))
+      )
+    );
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
     }
   }
 }

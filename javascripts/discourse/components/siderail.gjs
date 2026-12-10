@@ -2,10 +2,11 @@ import Component from "@glimmer/component";
 import { concat, fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
+import { trustHTML } from "@ember/template";
 import bodyClass from "discourse/helpers/body-class";
 import optionalService from "discourse/lib/optional-service";
 import DiscourseURL from "discourse/lib/url";
-import { eq } from "discourse/truth-helpers";
+import { eq, gte } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
@@ -47,6 +48,15 @@ export default class Siderail extends Component {
     ].filter((item) => item.show);
   }
 
+  get activeIndex() {
+    return this.items.findIndex((item) => item.mode === this.siderail.mode);
+  }
+
+  // Places the card that slides between the places (siderail.scss)
+  get indicatorStyle() {
+    return trustHTML(`--siderail-active-index: ${this.activeIndex}`);
+  }
+
   // Chat would otherwise open in its drawer, for those who prefer it
   @action
   go(item) {
@@ -61,6 +71,9 @@ export default class Siderail extends Component {
       {{bodyClass "has-siderail"}}
       {{bodyClass (concat "siderail-mode-" this.siderail.mode)}}
       <nav class="siderail" aria-label={{i18n (themePrefix "siderail.label")}}>
+        {{#if (gte this.activeIndex 0)}}
+          <span class="siderail__indicator" style={{this.indicatorStyle}} />
+        {{/if}}
         {{#each this.items as |item|}}
           <DButton
             class={{dConcatClass
