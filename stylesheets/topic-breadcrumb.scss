@@ -11,6 +11,10 @@
 :root {
   --topic-breadcrumb-height: var(--chat-header-offset, 45px);
   --topic-breadcrumb-padding-x: 0.67rem;
+
+  // As the space above a button in the bar, so the last one sits as far
+  // from the card's corner on both sides
+  --topic-breadcrumb-padding-end: var(--space-2);
 }
 
 // Topic bar
@@ -39,7 +43,8 @@
     min-height: var(--topic-breadcrumb-height);
     max-width: var(--d-max-width);
     margin-inline: auto;
-    padding: 0 var(--topic-breadcrumb-padding-x);
+    padding: 0 var(--topic-breadcrumb-padding-end) 0
+      var(--topic-breadcrumb-padding-x);
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -206,7 +211,7 @@
     margin-inline-start: auto;
     flex-shrink: 0;
 
-    .btn {
+    .btn:not(.topic-breadcrumb__page-action) {
       border-radius: 0;
     }
 
@@ -416,7 +421,9 @@ body.has-page-bar.user-nav-panel-active
   display: none;
 }
 
+// Sized as the list bar's New topic, whose row is a step down already
 .topic-breadcrumb__page-action {
+  font-size: var(--font-down-2-rem);
   margin-inline-end: var(--space-2);
 }
 
@@ -453,7 +460,7 @@ body.has-page-bar.user-nav-panel-active
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: calc(
-      var(--topic-breadcrumb-padding-x) + 2rem + var(--space-2)
+      var(--topic-breadcrumb-padding-end) + 2rem + var(--space-2)
     );
     display: flex;
     align-items: center;

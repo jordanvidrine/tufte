@@ -189,7 +189,8 @@
     margin: 0;
 
     // Core's width subtracts its own padding, not this one
-    padding: 0 var(--topic-breadcrumb-padding-x);
+    padding: 0 var(--topic-breadcrumb-padding-end) 0
+      var(--topic-breadcrumb-padding-x);
 
     // Lets clicks through to the bar under its empty part
     pointer-events: none;

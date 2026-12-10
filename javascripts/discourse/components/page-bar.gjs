@@ -204,8 +204,8 @@ export default class PageBar extends Component {
               <DButton
                 class={{if
                   headerAction.primary
-                  "btn-primary btn-small topic-breadcrumb__page-action"
-                  "btn-default btn-small topic-breadcrumb__page-action"
+                  "btn-primary topic-breadcrumb__page-action"
+                  "btn-default topic-breadcrumb__page-action"
                 }}
                 @action={{fn this.press headerAction.button}}
                 @icon={{headerAction.icon}}
