@@ -3,6 +3,9 @@
 :root {
   :where(.uc-modernize-foundation-theme) {
     --webkit-font-smoothing: auto;
+
+    // Core's foundation would bring back the categories' colour edge
+    --d-category-border-accent-width: 0px;
   }
 
   --topic-list-header-height: 2.125rem;
@@ -38,7 +41,7 @@
   --nav-horizontal-padding: var(--space-4);
 
   /* categories */
-  --category-boxes-title-font-size: var(--font-up-3-rem);
+  --category-boxes-title-font-size: var(--font-up-1-rem);
   --category-boxes-text-alignment: left;
   --d-category-border-accent-width: 0px;
   --d-category-border-box-width: 0px;
@@ -79,7 +82,8 @@
   }
 
   .topic-list .badge-category__wrapper,
-  .category-boxes .subcategories .badge-category__wrapper {
+  .category-boxes .subcategories .badge-category__wrapper,
+  .category-boxes .category-box-heading .badge-category__wrapper {
     // Core sets its own on the badge, so the tint is set again here
     --badge-category-bg: light-dark(
       oklch(from var(--category-badge-color) 97% calc(c * 0.3) h),
@@ -302,6 +306,31 @@
   .discourse-tag:hover,
   .discourse-tag:focus-visible {
     background-color: var(--rule);
+    color: var(--primary);
+  }
+}
+
+// Category cards without core's colour edge: the frame core leaves open for
+// it closes, all corners rounded
+.category-boxes,
+.category-boxes-with-topics {
+  .category-box .category-box-inner {
+    border-left-width: var(--d-category-border-box-width);
+    border-radius: var(--d-border-radius);
+  }
+}
+
+// Category cards' descriptions, a step under the body text
+.category-boxes .category-box .description {
+  font-size: var(--font-down-1-rem);
+}
+
+// Category card titles read as the list's badges, tinted pills
+.category-boxes .category-box-heading h3 {
+  font-size: var(--font-0-rem);
+  font-weight: 600;
+
+  .badge-category__name {
     color: var(--primary);
   }
 }
