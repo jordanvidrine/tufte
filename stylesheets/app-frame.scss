@@ -242,6 +242,11 @@ body.has-app-frame:not(
         var(--topic-breadcrumb-padding-x) + var(--app-frame-reopen-space)
       );
     }
+
+    // Chat's header too; a thread's sits in its side panel, clear of it
+    .full-page-chat .c-navbar:not(.chat-side-panel .c-navbar) {
+      padding-inline-start: var(--app-frame-reopen-space);
+    }
   }
 
   // Core lines the composer up with `--d-max-width`, which this theme sets to
@@ -399,7 +404,9 @@ html.has-full-page-chat body.has-app-frame {
     2 * var(--app-frame-gap) + 2 * var(--app-frame-border-width)
   );
 
-  #main-outlet-wrapper {
+  // Only between the sidebar and chat: without it, the powered-by link takes
+  // the first column and the gap would push chat over.
+  &.has-sidebar-page #main-outlet-wrapper {
     gap: 0 var(--d-main-content-gap);
   }
 

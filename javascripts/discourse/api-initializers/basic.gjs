@@ -16,6 +16,7 @@ import PageBar from "../components/page-bar";
 import { SEARCH_INPUT_ID } from "../components/search-popover";
 import SearchShortcut from "../components/search-shortcut";
 import SidebarHeader from "../components/sidebar-header";
+import Siderail from "../components/siderail";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
 import UserPanel from "../components/user-panel";
 
@@ -141,6 +142,21 @@ export default apiInitializer((api) => {
     ({ value }) => (site.desktopView ? false : value)
   );
 
+  // The sidebar follows the siderail's place: chat's panel for chat and
+  // direct messages, the forum's (without chat) everywhere else. No viewport
+  // check: core reads the panel during boot, before one is allowed, and
+  // without the rail these are the panels chat picks anyway.
+  api.registerValueTransformer("sidebar-panel", ({ value }) => {
+    if (!api.getCurrentUser()) {
+      return value;
+    }
+    const mode = api.container.lookup("service:siderail").mode;
+    if (mode === "chat" || mode === "dms") {
+      return "chat";
+    }
+    return value === "chat" ? "main" : value;
+  });
+
   // Not `above-main-container`: core hides everything above the post stream
   // while earlier posts are unloaded, which would drop the bar mid-topic.
   api.renderInOutlet("topic-above-posts", TopicBreadcrumb);
@@ -158,6 +174,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("below-site-header", DockAnimation);
   api.renderInOutlet("below-site-header", FrameGutters);
   api.renderInOutlet("below-site-header", SearchShortcut);
+  api.renderInOutlet("below-site-header", Siderail);
   api.renderInOutlet("above-main-container", PageBar);
   api.renderInOutlet("chat-drawer-before-content", ChatDockControls);
 });

@@ -20,6 +20,13 @@ en:
   dock:
     dock: "Dock beside the content"
     undock: "Float over the content"
+  siderail:
+    label: "Places"
+    home: "Home"
+    chat: "Chat"
+    dms: "Direct messages"
+    ai: "AI bot"
+    messages: "Messages"
   frame_gutter:
     sidebar: "Resize sidebar"
     composer: "Resize composer"
