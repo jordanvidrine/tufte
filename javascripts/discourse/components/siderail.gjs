@@ -28,7 +28,7 @@ export default class Siderail extends Component {
       { mode: "home", icon: "house", href: rail.homeUrl, show: true },
       {
         mode: "chat",
-        icon: "hashtag",
+        icon: "d-chat",
         href: rail.chatUrl,
         show: rail.showChat,
       },
