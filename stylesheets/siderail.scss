@@ -99,10 +99,12 @@ body.has-app-frame.has-siderail {
     );
   }
 
-  // The rail leads to these places, home included
+  // The rail leads to these places, home included. The back link's row goes
+  // with it, which would leave the collapse-all toggle on its own.
   .sidebar-section-link-wrapper[data-list-item-name="ai-bot"],
   .sidebar-section-link-wrapper[data-list-item-name="admin"],
   .sidebar-sections__back-to-forum,
+  .sidebar-panel-header__row:has(> .sidebar-sections__back-to-forum),
   .ai-new-question-button__wrapper {
     display: none;
   }
