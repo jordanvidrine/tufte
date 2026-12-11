@@ -3,12 +3,13 @@ import { cached } from "@glimmer/tracking";
 import { trustHTML } from "@ember/template";
 import DMenu from "discourse/float-kit/components/d-menu";
 import renderTags from "discourse/lib/render-tags";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
 /**
  * @component TopicTags
- * A topic's first tag, then a tag icon with the count of the rest, opening
- * them as a list. In place of core's list in topic list rows (through its
+ * A topic's tags as a tag icon, the first tag's name and "+N" for the
+ * rest, which opens them as a list. In place of core's list in topic list rows (through its
  * tags wrapper outlet) and in the topic's bar; the tags are core's
  * renderer's, so plugins' items (addTagsHtmlCallback) are among them.
  *
@@ -34,17 +35,17 @@ export default class TopicTags extends Component {
             .map((tag) => tag.outerHTML)
             .join("")}</div>`
         : null,
-      restCount: rest.length ? String(rest.length) : null,
+      restCount: rest.length ? `+${rest.length}` : null,
     };
   }
 
   <template>
     {{#if this.parts}}
       <span class="topic-tags">
+        {{dIcon "tag" class="topic-tags__icon"}}
         <span class="discourse-tags">{{trustHTML this.parts.first}}</span>
         {{#if this.parts.rest}}
           <DMenu
-            @icon="tag"
             @identifier="topic-tags"
             @label={{this.parts.restCount}}
             @modalForMobile={{true}}

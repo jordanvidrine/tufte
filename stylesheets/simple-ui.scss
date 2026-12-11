@@ -85,7 +85,6 @@
     font-size: 0.875rem;
   }
 
-  .topic-list .badge-category__wrapper,
   .category-boxes .subcategories .badge-category__wrapper,
   .category-boxes .category-box-heading .badge-category__wrapper {
     // Core sets its own on the badge, so the tint is set again here
@@ -96,6 +95,12 @@
     border-radius: var(--d-border-radius);
     padding: 0 var(--space);
     background-color: var(--badge-category-bg);
+  }
+
+  // Plain in topic lists, starting in line with the title
+  .topic-list .badge-category__wrapper {
+    padding: 0;
+    background-color: transparent;
   }
 
   /* tags */
@@ -240,6 +245,8 @@
 .topic-list-item {
   --posters-ring-color: var(--topic-list-item-background-color);
   --posters-overlap: 0.375rem;
+  --topic-list-op-size: 1.125rem;
+  --topic-list-op-gap: var(--space-2);
 
   &.visited {
     --posters-ring-color: var(--topic-list-item-background-color--visited);
@@ -289,16 +296,128 @@
   }
 }
 
-// A topic's first tag, then the rest behind a tag icon (topic-tags.gjs)
+// A topic's original poster in front of its title (topic-list-op.gjs),
+// sized to the title's text rather than its line. It hangs in the lines'
+// indent, so they all line up with the title, a wrapped title too.
+.topic-list-op {
+  position: absolute;
+  margin-top: calc((1lh - var(--topic-list-op-size)) / 2);
+  font-size: var(--d-topic-list-title-font-size);
+  line-height: var(--line-height-medium);
+
+  img.avatar {
+    display: block;
+    width: var(--topic-list-op-size);
+    height: var(--topic-list-op-size);
+  }
+}
+
+.main-link:has(> .topic-list-op) {
+  > .link-top-line {
+    display: block;
+  }
+
+  > .link-top-line,
+  > .link-bottom-line,
+  > .topic-list-meta {
+    padding-inline-start: calc(
+      var(--topic-list-op-size) + var(--topic-list-op-gap)
+    );
+  }
+}
+
+// A topic's reply count and posters on a line under its category and tags
+// (topic-list-meta.gjs)
+.topic-list-meta {
+  --topic-list-meta-avatar-size: 0.875rem;
+  --topic-list-meta-overlap: 0.1875rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+
+  // The category's and tags' size
+  font-size: var(--font-down-2-rem);
+  line-height: var(--line-height-large);
+
+  // Overlapping, as the posters column's did
+  &__posters {
+    display: inline-flex;
+    align-items: center;
+
+    > * + * {
+      margin-inline-start: calc(-1 * var(--topic-list-meta-overlap));
+    }
+
+    img.avatar {
+      display: block;
+      width: var(--topic-list-meta-avatar-size);
+      height: var(--topic-list-meta-avatar-size);
+      background-color: var(--posters-ring-color);
+      box-shadow: 0 0 0 2px var(--posters-ring-color);
+    }
+  }
+
+  // Dimmed, in an avatar's place
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--topic-list-meta-avatar-size);
+    height: var(--topic-list-meta-avatar-size);
+    padding-inline: 0.125rem;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background-color: var(--primary-low);
+    box-shadow: 0 0 0 2px var(--posters-ring-color);
+    color: var(--primary-medium);
+    font-size: 0.5625rem;
+    font-weight: 600;
+  }
+
+  &__count {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    .d-icon {
+      font-size: 0.75em;
+    }
+  }
+
+  // Data rather than a link to look at, whatever colours the list's other
+  // rules give it
+  .topic-list &__count {
+    &,
+    &:visited,
+    .d-icon {
+      color: var(--primary-medium);
+    }
+  }
+}
+
+// A topic's tags (topic-tags.gjs): a tag icon, the first tag's name as
+// text rather than a pill, and "+N" opening the rest
 .topic-tags {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  color: var(--tag-text-color);
+
+  &__icon {
+    font-size: 0.75em;
+  }
+
+  > .discourse-tags .discourse-tag {
+    padding: 0;
+    background: none;
+  }
 
   &__more.btn {
+    min-height: 0;
     padding: 0 var(--space-1);
     font-size: var(--font-down-1);
-    color: var(--primary-medium);
+    color: var(--tag-text-color);
   }
 }
 
