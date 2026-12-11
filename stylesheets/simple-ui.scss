@@ -318,64 +318,25 @@
   }
 
   > .link-top-line,
-  > .link-bottom-line,
-  > .topic-list-meta {
+  > .link-bottom-line {
     padding-inline-start: calc(
       var(--topic-list-op-size) + var(--topic-list-op-gap)
     );
   }
 }
 
-// A topic's reply count and posters on a line under its category and tags
-// (topic-list-meta.gjs)
+// A topic's reply count and last reply after its category and tags
+// (topic-list-meta.gjs), as quiet as the tags
 .topic-list-meta {
-  --topic-list-meta-avatar-size: 0.875rem;
-  --topic-list-meta-overlap: 0.1875rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-1);
+  gap: var(--space-2);
+  font-size: var(--font-down-1);
 
-  // The category's and tags' size
-  font-size: var(--font-down-2-rem);
-  line-height: var(--line-height-large);
+  // Core's outlet for it comes before the category
+  order: 1;
 
-  // Overlapping, as the posters column's did
-  &__posters {
-    display: inline-flex;
-    align-items: center;
-
-    > * + * {
-      margin-inline-start: calc(-1 * var(--topic-list-meta-overlap));
-    }
-
-    img.avatar {
-      display: block;
-      width: var(--topic-list-meta-avatar-size);
-      height: var(--topic-list-meta-avatar-size);
-      background-color: var(--posters-ring-color);
-      box-shadow: 0 0 0 2px var(--posters-ring-color);
-    }
-  }
-
-  // Dimmed, in an avatar's place
-  &__more {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: var(--topic-list-meta-avatar-size);
-    height: var(--topic-list-meta-avatar-size);
-    padding-inline: 0.125rem;
-    box-sizing: border-box;
-    border-radius: 999px;
-    background-color: var(--primary-low);
-    box-shadow: 0 0 0 2px var(--posters-ring-color);
-    color: var(--primary-medium);
-    font-size: 0.5625rem;
-    font-weight: 600;
-  }
-
-  &__count {
+  &__replies {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -385,13 +346,17 @@
     }
   }
 
-  // Data rather than a link to look at, whatever colours the list's other
-  // rules give it
-  .topic-list &__count {
+  // Whatever colours the list's other rules give links and icons
+  .topic-list & {
     &,
-    &:visited,
-    .d-icon {
+    .d-icon,
+    a,
+    a:visited {
       color: var(--primary-medium);
+    }
+
+    a:hover {
+      color: var(--primary);
     }
   }
 }

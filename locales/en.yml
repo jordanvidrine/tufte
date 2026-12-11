@@ -19,6 +19,8 @@ en:
   dock:
     dock: "Dock beside the content"
     undock: "Float over the content"
+  topic_list_meta:
+    last_reply: "%{username} %{time}"
   siderail:
     label: "Places"
     home: "Home"

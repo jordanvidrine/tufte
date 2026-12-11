@@ -140,8 +140,8 @@ export default apiInitializer((api) => {
   );
 
   // On desktop a topic's original poster leads its title (topic-list-op.gjs)
-  // and its last post and counts sit on a line under it
-  // (topic-list-meta.gjs); views go
+  // and its reply count follows its tags (topic-list-meta.gjs); the posters,
+  // views and activity go
   api.registerValueTransformer("topic-list-columns", ({ value: columns }) => {
     if (site.desktopView) {
       ["posters", "replies", "views", "activity"].forEach((key) =>
@@ -183,7 +183,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("discovery-navigation-bar-above", ListBreadcrumb);
   api.renderInOutlet("before-create-topic-button", ListSearchButton);
   api.renderInOutlet("topic-list-before-link", TopicListOp);
-  api.renderInOutlet("topic-list-main-link-bottom", TopicListMeta);
+  api.renderInOutlet("topic-list-before-category", TopicListMeta);
   api.renderInOutlet("topic-list-tags-wrapper", TopicTags);
   api.renderInOutlet("below-site-header", HiddenHeader);
   api.renderInOutlet("below-site-header", ComposerDock);

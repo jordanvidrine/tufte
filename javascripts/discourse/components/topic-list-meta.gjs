@@ -1,20 +1,17 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
+import { relativeAge } from "discourse/lib/formatter";
 import { and } from "discourse/truth-helpers";
-import DUserLink from "discourse/ui-kit/d-user-link";
-import dAvatar from "discourse/ui-kit/helpers/d-avatar";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import dNumber from "discourse/ui-kit/helpers/d-number";
 import { i18n } from "discourse-i18n";
 
 /**
  * @component TopicListMeta
- * On desktop, a line under a topic's category and tags in place of core's
- * columns (basic.gjs), once it has replies: the reply count, then the other
- * posters. They are core's featured users, which count the rest of a
- * message's members; topic lists send no participant count for other
- * topics.
+ * On desktop, in place of core's columns (basic.gjs) and once a topic has
+ * replies: its reply count and who replied last, after its category and
+ * tags. Core marks the latest of a topic's posters.
  *
  * @param {object} outletArgs - Core's: `topic`.
  */
@@ -25,56 +22,43 @@ export default class TopicListMeta extends Component {
     return this.args.outletArgs.topic;
   }
 
-  // The original poster leads the title instead (topic-list-op.gjs)
-  get posters() {
-    const opId = this.topic.posters?.[0]?.user?.id;
-    return this.topic.featuredUsers.filter(
-      (poster) => !poster.moreCount && poster.user?.id !== opId
-    );
+  get lastReplier() {
+    return this.topic.posters?.find((poster) =>
+      poster.extras?.includes("latest")
+    )?.user;
   }
 
-  get moreCount() {
-    return this.topic.featuredUsers.find((poster) => poster.moreCount)
-      ?.moreCount;
+  get lastReplyText() {
+    return i18n(themePrefix("topic_list_meta.last_reply"), {
+      username: this.lastReplier.username,
+      time: relativeAge(new Date(this.topic.last_posted_at), {
+        format: "medium-with-ago",
+        wrapInSpan: false,
+      }),
+    });
   }
 
   <template>
     {{#if (and this.site.desktopView this.topic.replyCount)}}
-      <div class="topic-list-meta">
+      <span class="topic-list-meta">
         <span
           aria-label={{i18n
             "topic.reply_count_link"
             count=this.topic.replyCount
           }}
-          class="topic-list-meta__count --replies"
-          title={{trustHTML this.topic.bumpedAtTitle}}
+          class="topic-list-meta__replies"
         >
-          {{dIcon "reply"}}
+          {{dIcon "far-comment"}}
           {{dNumber this.topic.replyCount noTitle="true"}}
         </span>
-        {{#if this.posters.length}}
-          <span class="topic-list-meta__posters">
-            {{#each this.posters as |poster|}}
-              <DUserLink
-                class={{poster.extraClasses}}
-                @href={{poster.user.path}}
-                @username={{poster.user.username}}
-              >
-                {{dAvatar
-                  poster
-                  avatarTemplatePath="user.avatar_template"
-                  usernamePath="user.username"
-                  namePath="user.name"
-                  imageSize="tiny"
-                }}
-              </DUserLink>
-            {{/each}}
-            {{#if this.moreCount}}
-              <span class="topic-list-meta__more">{{this.moreCount}}</span>
-            {{/if}}
-          </span>
+        {{#if this.lastReplier}}
+          <a
+            class="topic-list-meta__last-reply"
+            href={{this.topic.lastPostUrl}}
+            title={{trustHTML this.topic.bumpedAtTitle}}
+          >{{this.lastReplyText}}</a>
         {{/if}}
-      </div>
+      </span>
     {{/if}}
   </template>
 }
