@@ -23,6 +23,7 @@ import NotificationsBell from "./notifications-bell";
  * The bell after the places opens the notifications column.
  */
 export default class Siderail extends Component {
+  @service chatDock;
   @service siderail;
   @optionalService chatStateManager;
 
@@ -61,8 +62,8 @@ export default class Siderail extends Component {
     return trustHTML(`--siderail-active-index: ${this.activeIndex}`);
   }
 
-  // Links, so a place opens in a new tab as links do. Chat would otherwise
-  // open in its drawer, for those who prefer it.
+  // Links, so a place opens in a new tab as links do. Chat opens full page,
+  // unless another card closed it in the column, where it goes back.
   @action
   go(item, event) {
     if (wantsNewWindow(event)) {
@@ -71,6 +72,10 @@ export default class Siderail extends Component {
     event.preventDefault();
 
     if (item.mode === "chat") {
+      if (this.chatDock.displaced && this.chatDock.available) {
+        this.chatDock.bringBack();
+        return;
+      }
       this.chatStateManager?.prefersFullPage();
     }
     DiscourseURL.routeTo(item.href);

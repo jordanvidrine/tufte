@@ -17,6 +17,7 @@ export default class ChatDock extends Component {
   @service notificationsDock;
 
   claimDock = modifier(() => {
+    this.chatDock.displaced = false;
     next(() => {
       if (this.composerDock.docked) {
         this.composer.shrink();

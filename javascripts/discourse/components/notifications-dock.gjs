@@ -7,7 +7,6 @@ import { modifier } from "ember-modifier";
 import UserMenu from "discourse/components/user-menu/menu";
 import bodyClass from "discourse/helpers/body-class";
 import { bind } from "discourse/lib/decorators";
-import optionalService from "discourse/lib/optional-service";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
@@ -24,16 +23,13 @@ export default class NotificationsDock extends Component {
   @service composerDock;
   @service header;
   @service notificationsDock;
-  @optionalService chat;
 
   claimDock = modifier(() => {
     next(() => {
       if (this.composerDock.docked) {
         this.composer.shrink();
       }
-      if (this.chatDock.wanted) {
-        this.chat.toggleDrawer();
-      }
+      this.chatDock.putAway();
     });
   });
 
