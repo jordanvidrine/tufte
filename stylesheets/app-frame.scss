@@ -261,8 +261,9 @@ body.has-app-frame:not(
     }
   }
 
-  // A third card after the content (dock.scss)
-  &.has-docked-composer {
+  // A third card after the content (dock.scss). Not on an AI bot
+  // conversation, whose own composer at its foot hides core's.
+  &.has-docked-composer:not(.has-ai-bot-docked-composer) {
     // Core's offsets for a composer along the bottom of the page
     --composer-height: 0px;
 
