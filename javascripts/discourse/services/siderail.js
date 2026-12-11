@@ -6,6 +6,7 @@ import optionalService from "discourse/lib/optional-service";
 import { userPath } from "discourse/lib/url";
 import { isAppFrame } from "../lib/app-frame";
 
+const AI_CONVERSATIONS_PANEL = "ai-conversations";
 const LAST_CHAT_KEY = "tufte_siderail_last_chat";
 const CHANNEL_ID_PATTERN = /\/chat\/c\/[^/]+\/(\d+)/;
 
@@ -18,6 +19,7 @@ export default class Siderail extends Service {
   @service currentUser;
   @service keyValueStore;
   @service router;
+  @service sidebarState;
   @service siteSettings;
   @optionalService chat;
   @optionalService chatChannelsManager;
@@ -62,7 +64,13 @@ export default class Siderail extends Service {
       return "admin";
     }
 
-    if (name.startsWith("discourse-ai-bot")) {
+    // A conversation is a topic: the AI bot's sidebar, which it forces
+    // there, tells it apart
+    if (
+      name.startsWith("discourse-ai-bot") ||
+      (this.sidebarState.isForcingSidebar &&
+        this.sidebarState.forcingSidebarPanel === AI_CONVERSATIONS_PANEL)
+    ) {
       return "ai";
     }
 
