@@ -1,5 +1,4 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
-import { setChatHeaderIcon } from "../lib/chat-header-icon";
 
 // Chat and Discourse AI add their header icons from their own initializers, so
 // this runs after them. Ember rejects an `after` naming a missing initializer,
@@ -28,13 +27,10 @@ export default {
     ];
   },
 
-  // Chat lives in the sidebar, so its header icon and Discourse AI's go.
-  // Chat's moves to the sidebar's user panel.
+  // Chat and Discourse AI are places in the siderail, so their header icons
+  // go. Chat's unread indicator moves to its place there.
   initialize() {
     withPluginApi((api) => {
-      setChatHeaderIcon(
-        api.headerIcons.entries().find(([key]) => key === "chat")?.[1]
-      );
       api.headerIcons.delete("chat");
       api.headerIcons.delete("ai");
     });

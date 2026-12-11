@@ -47,6 +47,33 @@
     }
   }
 
+  // Messages' count and chat's, as the bell's badge, ringed in what's
+  // behind the place
+  &__item {
+    --siderail-badge-ring: var(--app-frame-background);
+
+    &.is-active {
+      --siderail-badge-ring: var(--app-frame-card-background);
+    }
+
+    .badge-notification {
+      @include icon-badge;
+      box-shadow: 0 0 0 2px var(--siderail-badge-ring);
+    }
+  }
+
+  // Unread chat without mentions or direct messages
+  &__dot {
+    position: absolute;
+    top: 0.375rem;
+    inset-inline-end: 0.375rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--siderail-badge-ring);
+  }
+
   // One card behind the active place, which slides from the last one.
   // Without an inline offset it keeps its static place, centred like the
   // items.

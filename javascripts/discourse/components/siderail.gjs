@@ -8,7 +8,7 @@ import bodyClass from "discourse/helpers/body-class";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import optionalService from "discourse/lib/optional-service";
 import DiscourseURL from "discourse/lib/url";
-import { eq, gte } from "discourse/truth-helpers";
+import { and, eq, gte } from "discourse/truth-helpers";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -18,7 +18,7 @@ import { i18n } from "discourse-i18n";
  * A rail of places along the app frame's start edge: home, chat, the AI
  * bot, messages and, for staff, admin. The sidebar follows the place
  * (basic.gjs, siderail.scss): chat's panel for chat, the forum's sections
- * elsewhere.
+ * elsewhere. Chat carries its unread indicator, and messages their count.
  */
 export default class Siderail extends Component {
   @service siderail;
@@ -92,7 +92,24 @@ export default class Siderail extends Component {
             title={{i18n (themePrefix (concat "siderail." item.mode))}}
             aria-current={{if (eq item.mode this.siderail.mode) "page"}}
             {{on "click" (fn this.go item)}}
-          >{{dIcon item.icon}}</a>
+          >
+            {{dIcon item.icon}}
+            {{#if (eq item.mode "chat")}}
+              {{#if this.siderail.chatBadge.count}}
+                <span
+                  class="badge-notification"
+                >{{this.siderail.chatBadge.count}}</span>
+              {{else if this.siderail.chatBadge.dot}}
+                <span class="siderail__dot"></span>
+              {{/if}}
+            {{else if
+              (and (eq item.mode "messages") this.siderail.unreadMessagesCount)
+            }}
+              <span
+                class="badge-notification"
+              >{{this.siderail.unreadMessagesCount}}</span>
+            {{/if}}
+          </a>
         {{/each}}
       </nav>
     {{/if}}

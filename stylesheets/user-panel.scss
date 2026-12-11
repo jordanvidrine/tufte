@@ -69,44 +69,6 @@
     display: none;
   }
 
-  // Chat's header icon, drawn as the bell is
-  &__chat {
-    display: flex;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-
-    .icon {
-      position: relative;
-
-      .d-icon {
-        color: var(--ink-muted);
-        font-size: var(--d-sidebar-section-link-icon-size, 0.9375rem);
-      }
-
-      &:hover .d-icon {
-        color: var(--primary);
-      }
-    }
-
-    // Core places these for the header; this matches the bell's badge
-    .chat-header-icon .icon .chat-channel-unread-indicator {
-      border: 0;
-
-      &.-urgent {
-        @include icon-badge;
-      }
-
-      &:not(.-urgent) {
-        --d-new-indicator-size: 0.5rem;
-        position: absolute;
-        top: 0.25rem;
-        inset-inline-end: 0.25rem;
-        box-shadow: 0 0 0 2px var(--app-frame-card-background, var(--secondary));
-      }
-    }
-  }
-
   &__notifications {
     position: relative;
 

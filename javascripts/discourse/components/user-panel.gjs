@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
 import { on } from "@ember/modifier";
-import { action } from "@ember/object";
+import { action, get } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
@@ -9,14 +9,13 @@ import Notifications from "discourse/components/header/user-dropdown/notificatio
 import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import { getChatHeaderIcon } from "../lib/chat-header-icon";
 import ProfileMenuPopover from "./profile-menu-popover";
 import UserMenuPopover from "./user-menu-popover";
 
 /**
  * @component UserPanel
- * The panel at the foot of the sidebar: the profile menu behind your name,
- * chat's icon with its unread badge, and notifications behind the bell.
+ * The panel at the foot of the sidebar: the profile menu behind your name
+ * and notifications behind the bell.
  * Signed-out visitors get log in and sign up.
  */
 export default class UserPanel extends Component {
@@ -43,10 +42,6 @@ export default class UserPanel extends Component {
     });
   }
 
-  get chatIcon() {
-    return getChatHeaderIcon();
-  }
-
   get name() {
     return (
       (this.siteSettings.enable_names && this.currentUser.name?.trim()) ||
@@ -55,11 +50,13 @@ export default class UserPanel extends Component {
   }
 
   // The badge core shows on the header avatar, in the same order of priority.
+  // Through `get`: the counts update by `set`, which plain reads don't track
   get notificationCount() {
+    const user = this.currentUser;
     return (
-      this.currentUser.new_personal_messages_notifications_count ||
-      this.currentUser.unseen_reviewable_count ||
-      this.currentUser.all_unread_notifications_count
+      get(user, "new_personal_messages_notifications_count") ||
+      get(user, "unseen_reviewable_count") ||
+      get(user, "all_unread_notifications_count")
     );
   }
 
@@ -145,11 +142,6 @@ export default class UserPanel extends Component {
             {{/if}}
           </span>
         </button>
-        {{#if this.chatIcon}}
-          <ul class="sidebar-user-panel__chat">
-            <this.chatIcon />
-          </ul>
-        {{/if}}
         <DButton
           @icon="bell"
           @title="user.notifications"

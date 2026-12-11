@@ -1,4 +1,5 @@
 import { tracked } from "@glimmer/tracking";
+import { get } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import Service, { service } from "@ember/service";
 import getURL from "discourse/lib/get-url";
@@ -23,6 +24,7 @@ export default class Siderail extends Service {
   @service siteSettings;
   @optionalService chat;
   @optionalService chatChannelsManager;
+  @optionalService chatTrackingStateManager;
 
   // Kept across reloads, which would otherwise lose chat's pages that aren't
   // a channel, like browsing channels
@@ -79,6 +81,42 @@ export default class Siderail extends Service {
     }
 
     return "home";
+  }
+
+  /**
+   * Chat's unread badge, by the user's chat indicator preference, as chat's
+   * header icon shows it: a count of mentions and direct messages, or a dot
+   * for other unread messages.
+   *
+   * @returns {{ count: string } | { dot: true } | null}
+   */
+  get chatBadge() {
+    const tracking = this.chatTrackingStateManager;
+    const preference =
+      this.currentUser?.user_option?.chat_header_indicator_preference;
+    if (!tracking || preference === "never") {
+      return null;
+    }
+
+    const urgent =
+      preference === "only_mentions"
+        ? tracking.allChannelMentionCount()
+        : tracking.allChannelUrgentCount();
+    if (urgent > 0) {
+      return { count: urgent > 99 ? "99+" : String(urgent) };
+    }
+
+    const hasUnread =
+      tracking.publicChannelUnreadCount() > 0 || tracking.hasUnreadThreads();
+    return preference === "all_new" && hasUnread ? { dot: true } : null;
+  }
+
+  // Through `get`: the count updates by `set`, which plain reads don't track
+  get unreadMessagesCount() {
+    return (
+      this.currentUser &&
+      get(this.currentUser, "new_personal_messages_notifications_count")
+    );
   }
 
   get showChat() {
