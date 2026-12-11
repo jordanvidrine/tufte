@@ -88,7 +88,7 @@ export default class FrameGutters extends Component {
           @max={{this.dockMax}}
           @measure={{this.chatDrawer}}
           @min={{DOCK_MIN}}
-          @preference={{this.chatDock.preference}}
+          @preference={{this.chatDock.width}}
           @side="end"
         />
       {{/if}}

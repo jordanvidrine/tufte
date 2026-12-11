@@ -2,22 +2,22 @@ import { getOwner } from "@ember/owner";
 import Service, { service } from "@ember/service";
 import optionalService from "discourse/lib/optional-service";
 import { isDockAvailable } from "../lib/dock-available";
-import DockPreference from "../lib/dock-preference";
+import WidthPreference from "../lib/width-preference";
 
 /**
  * Whether the expanded chat drawer sits in its own card after the content
- * (chat-dock.scss), and how wide that card is. The composer's card wins when
- * both would dock.
+ * (app-frame.scss), and how wide that card is. Outside full page, chat is
+ * only ever that card where there's room for it. The composer's card wins
+ * when both would dock.
  */
 export default class ChatDock extends Service {
   @service composerDock;
   @service keyValueStore;
   @optionalService chatStateManager;
 
-  preference = new DockPreference(this.keyValueStore, {
-    dockedKey: "tufte_chat_docked",
-    widthKey: "tufte_chat_dock_width",
-    widthProperty: "--chat-dock-width",
+  width = new WidthPreference(this.keyValueStore, {
+    key: "tufte_chat_dock_width",
+    property: "--chat-dock-width",
   });
 
   get available() {
@@ -27,7 +27,6 @@ export default class ChatDock extends Service {
   /** Whether the drawer would dock if the composer's card weren't there. */
   get wanted() {
     return (
-      this.preference.enabled &&
       this.available &&
       this.chatStateManager.isDrawerActive &&
       this.chatStateManager.isDrawerExpanded
