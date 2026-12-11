@@ -51,8 +51,15 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
 }
 
 // Points the panel icon at the side the cards dock to
-.dock-toggle .d-icon {
+.dock-toggle .d-icon,
+.chat-sidebar-button .d-icon {
   transform: scaleX(-1);
+}
+
+// Full-page chat's way to the column (chat-sidebar-button.gjs), in place
+// of chat's own
+.chat-sidebar-button + .c-navbar__open-drawer-button {
+  display: none;
 }
 
 // Core leaves the room under a narrow composer's buttons to a phone's safe

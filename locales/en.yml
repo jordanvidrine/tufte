@@ -16,6 +16,8 @@ en:
     messages: "Messages"
     parents: "Parent categories"
     tags: "Tags"
+  chat_sidebar_button:
+    title: "Open chat beside the content"
   dock:
     dock: "Dock beside the content"
     undock: "Float over the content"

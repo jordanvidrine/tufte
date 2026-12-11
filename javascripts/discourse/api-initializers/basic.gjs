@@ -3,6 +3,7 @@ import { action } from "@ember/object";
 import { apiInitializer } from "discourse/lib/api";
 import ChatDock from "../components/chat-dock";
 import ChatHeaderSearch from "../components/chat-header-search";
+import ChatSidebarButton from "../components/chat-sidebar-button";
 import ComposerDock from "../components/composer-dock";
 import ComposerDockToggle from "../components/composer-dock-toggle";
 import DockAnimation from "../components/dock-animation";
@@ -190,6 +191,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("before-composer-toggles", ComposerDockToggle);
   api.renderInOutlet("below-site-header", ChatDock);
   api.renderInOutlet("below-site-header", ChatHeaderSearch);
+  api.renderInOutlet("below-site-header", ChatSidebarButton);
   api.renderInOutlet("below-site-header", DockAnimation);
   api.renderInOutlet("below-site-header", FrameGutters);
   api.renderInOutlet("below-site-header", SearchShortcut);
