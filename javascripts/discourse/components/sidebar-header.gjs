@@ -3,22 +3,23 @@ import { action } from "@ember/object";
 import { schedule } from "@ember/runloop";
 import { service } from "@ember/service";
 import HomeLogo from "discourse/components/header/home-logo";
-import getURL from "discourse/lib/get-url";
 import discourseLater from "discourse/lib/later";
 import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import SearchButton from "./search-button";
 
 const AI_CONVERSATIONS_INPUT_ID = "ai-bot-conversations-input";
 const AI_CONVERSATIONS_ROUTE = "discourse-ai-bot-conversations";
 
 /**
  * @component SidebarHeader
- * The top of the full-height sidebar: the site logo, then the collapse,
- * messages and new-topic buttons. In the AI bot's place, new topic starts a
- * conversation instead, as the AI bot's new question button does, which the
- * siderail hides. Search is in the bars over the content, and the search
- * shortcut opens it on pages without one (search-shortcut.gjs).
+ * The top of the full-height sidebar: the site logo, then the search,
+ * collapse and new-topic buttons. While it shows, the bars over the content
+ * leave their search out (search-popover.scss); admin pages have the admin
+ * sidebar's own. In the AI bot's place, new topic starts a conversation
+ * instead, as the AI bot's new question button does, which the siderail
+ * hides.
  */
 export default class SidebarHeader extends Component {
   @service appEvents;
@@ -28,8 +29,8 @@ export default class SidebarHeader extends Component {
   @service router;
   @service siderail;
 
-  get messagesHref() {
-    return getURL(`/u/${this.currentUser.username_lower}/messages`);
+  get showSearch() {
+    return !this.router.currentRouteName?.startsWith("admin");
   }
 
   get isAi() {
@@ -40,10 +41,6 @@ export default class SidebarHeader extends Component {
     return this.isAi
       ? i18n("discourse_ai.ai_bot.conversations.new")
       : i18n(themePrefix("sidebar_header.new_topic"));
-  }
-
-  get unreadMessagesCount() {
-    return this.currentUser.new_personal_messages_notifications_count;
   }
 
   // Core's header owns the sidebar toggle. Once collapsed, the reopen button
@@ -101,6 +98,13 @@ export default class SidebarHeader extends Component {
         <HomeLogo @minimized={{false}} />
 
         <div class="sidebar-header__actions">
+          {{#if this.showSearch}}
+            <SearchButton
+              @placement="bottom-start"
+              class="btn-transparent sidebar-header__search"
+            />
+          {{/if}}
+
           <DButton
             @action={{this.collapseSidebar}}
             @icon="tufte-sidebar"
@@ -111,19 +115,6 @@ export default class SidebarHeader extends Component {
           />
 
           {{#if this.currentUser}}
-            <DButton
-              @href={{this.messagesHref}}
-              @icon="envelope"
-              @translatedTitle={{i18n (themePrefix "sidebar_header.messages")}}
-              class="btn-transparent sidebar-header__messages"
-            >
-              {{#if this.unreadMessagesCount}}
-                <span
-                  class="badge-notification"
-                >{{this.unreadMessagesCount}}</span>
-              {{/if}}
-            </DButton>
-
             {{#if (or this.isAi this.currentUser.can_create_topic)}}
               <DButton
                 @action={{this.newTopic}}

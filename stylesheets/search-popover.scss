@@ -23,3 +23,9 @@
 .fk-d-menu[data-identifier="tufte-search"] {
   position: fixed;
 }
+
+// Search sits in the sidebar's header while the sidebar shows, and in the
+// bars over the content while it's collapsed
+body.has-sidebar-page .tufte-search-button:not(.sidebar-header__search) {
+  display: none;
+}
