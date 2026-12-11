@@ -62,6 +62,13 @@
     }
   }
 
+  // Not a place: the column it opens lights it instead of the indicator
+  &__bell.is-active {
+    background: var(--app-frame-card-background);
+    box-shadow: 0 0 0 var(--app-frame-border-width)
+      var(--app-frame-border-color);
+  }
+
   // Unread chat without mentions or direct messages
   &__dot {
     position: absolute;

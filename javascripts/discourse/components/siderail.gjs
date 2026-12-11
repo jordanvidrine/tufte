@@ -12,6 +12,7 @@ import { and, eq, gte } from "discourse/truth-helpers";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
+import NotificationsBell from "./notifications-bell";
 
 /**
  * @component Siderail
@@ -19,6 +20,7 @@ import { i18n } from "discourse-i18n";
  * bot, messages and, for staff, admin. The sidebar follows the place
  * (basic.gjs, siderail.scss): chat's panel for chat, the forum's sections
  * elsewhere. Chat carries its unread indicator, and messages their count.
+ * The bell after the places opens the notifications column.
  */
 export default class Siderail extends Component {
   @service siderail;
@@ -111,6 +113,7 @@ export default class Siderail extends Component {
             {{/if}}
           </a>
         {{/each}}
+        <NotificationsBell class="siderail__item siderail__bell" />
       </nav>
     {{/if}}
   </template>

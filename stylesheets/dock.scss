@@ -10,6 +10,7 @@
 :root {
   --composer-dock-width: clamp(22rem, 33vw, 42rem);
   --chat-dock-width: clamp(20rem, 26vw, 32rem);
+  --notifications-dock-width: clamp(20rem, 24vw, 28rem);
   --dock-slide-from: calc(100% + var(--app-frame-gap));
 }
 
@@ -88,5 +89,60 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
   .save-or-cancel .btn-primary .spinner {
     display: inline-block;
     margin: 0 var(--space-2) 0 0;
+  }
+}
+
+// Core's user menu as a card after the content (notifications-dock.gjs).
+// app-frame.scss makes room for it.
+.notifications-dock {
+  position: fixed;
+  inset-block: var(--app-frame-gap);
+  inset-inline-end: var(--app-frame-gap);
+  z-index: z("header");
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--notifications-dock-width);
+  overflow: hidden;
+  border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+  border-radius: var(--app-frame-radius);
+  background: var(--app-frame-card-background);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--topic-breadcrumb-height);
+    padding-inline: var(--app-frame-padding) var(--space-2);
+    border-bottom: 1px solid var(--content-border-color);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--font-0);
+    font-weight: 600;
+  }
+
+  .user-menu.revamped {
+    position: static;
+    flex: 1 1 auto;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border: none;
+    box-shadow: none;
+
+    // The user's name in the sidebar opens the profile tab
+    .bottom-tabs {
+      display: none;
+    }
+
+    // Core sizes the list for a menu; here it takes the card's width beside
+    // the tabs
+    .quick-access-panel {
+      flex: 1 1 0;
+      width: auto;
+      max-height: none;
+    }
   }
 }

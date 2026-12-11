@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
 import { on } from "@ember/modifier";
-import { action, get } from "@ember/object";
+import { action } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
@@ -15,7 +15,8 @@ import UserMenuPopover from "./user-menu-popover";
 /**
  * @component UserPanel
  * The panel at the foot of the sidebar: the profile menu behind your name
- * and notifications behind the bell.
+ * and, where the notifications column has no room, notifications behind
+ * the bell (the siderail has it otherwise).
  * Signed-out visitors get log in and sign up.
  */
 export default class UserPanel extends Component {
@@ -23,6 +24,7 @@ export default class UserPanel extends Component {
   @service currentUser;
   @service header;
   @service menu;
+  @service notificationsDock;
   @service site;
   @service siteSettings;
 
@@ -46,17 +48,6 @@ export default class UserPanel extends Component {
     return (
       (this.siteSettings.enable_names && this.currentUser.name?.trim()) ||
       this.currentUser.username
-    );
-  }
-
-  // The badge core shows on the header avatar, in the same order of priority.
-  // Through `get`: the counts update by `set`, which plain reads don't track
-  get notificationCount() {
-    const user = this.currentUser;
-    return (
-      get(user, "new_personal_messages_notifications_count") ||
-      get(user, "unseen_reviewable_count") ||
-      get(user, "all_unread_notifications_count")
     );
   }
 
@@ -142,17 +133,22 @@ export default class UserPanel extends Component {
             {{/if}}
           </span>
         </button>
-        <DButton
-          @icon="bell"
-          @title="user.notifications"
-          class="btn-flat sidebar-user-panel__notifications"
-          {{on "click" this.openUserMenu}}
-          {{this.registerNotificationsButton}}
-        >
-          {{#if this.notificationCount}}
-            <span class="badge-notification">{{this.notificationCount}}</span>
-          {{/if}}
-        </DButton>
+        {{! The siderail has it where the column has room }}
+        {{#unless this.notificationsDock.available}}
+          <DButton
+            @icon="bell"
+            @title="user.notifications"
+            class="btn-flat sidebar-user-panel__notifications"
+            {{on "click" this.openUserMenu}}
+            {{this.registerNotificationsButton}}
+          >
+            {{#if this.notificationsDock.count}}
+              <span
+                class="badge-notification"
+              >{{this.notificationsDock.count}}</span>
+            {{/if}}
+          </DButton>
+        {{/unless}}
       {{else}}
         <DButton
           @action={{this.showLogin}}

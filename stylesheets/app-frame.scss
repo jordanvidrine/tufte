@@ -371,6 +371,28 @@ body.has-app-frame:not(
     }
   }
 
+  &.has-docked-notifications {
+    #main-outlet-wrapper {
+      padding-inline-end: calc(
+        2 * var(--app-frame-gap) + var(--notifications-dock-width)
+      );
+    }
+
+    // Chat's collapsed bar and the minimized composer keep to the content
+    .chat-drawer-outlet-container {
+      inset-inline-end: calc(
+        2 * var(--app-frame-gap) + var(--notifications-dock-width) +
+          var(--app-frame-padding)
+      );
+    }
+
+    #reply-control:not(.fullscreen) {
+      inset-inline-end: calc(
+        2 * var(--app-frame-gap) + var(--notifications-dock-width)
+      );
+    }
+  }
+
   // Core transitions only the columns
   &.sidebar-animate #main-outlet-wrapper {
     @media (prefers-reduced-motion: no-preference) {
@@ -390,7 +412,8 @@ body.has-app-frame:not(
 
     &.dock-animate {
       &.has-docked-composer #reply-control:not(.fullscreen),
-      &.has-docked-chat .chat-drawer-outlet-container {
+      &.has-docked-chat .chat-drawer-outlet-container,
+      &.has-docked-notifications .notifications-dock {
         animation: dock-slide-in var(--d-sidebar-animation-time)
           var(--d-sidebar-animation-ease);
       }
