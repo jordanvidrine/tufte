@@ -250,13 +250,28 @@
   opacity: 1;
 }
 
-.navigation-container #create-topic {
-  --d-button-default-text-color: var(--paper);
-  --d-button-default-text-color--hover: var(--paper);
-  --d-button-default-icon-color: var(--paper);
-  --d-button-default-icon-color--hover: var(--paper);
-  --d-button-default-bg-color: var(--ink);
-  --d-button-default-bg-color--hover: var(--ink-muted);
+// New topic and its drafts menu, outlined in place of core's fill
+.topic-create-button__combo {
+  --d-button-primary-text-color: var(--ink);
+  --d-button-primary-text-color--hover: var(--ink);
+  --d-button-primary-icon-color: var(--ink);
+  --d-button-primary-icon-color--hover: var(--ink);
+  --d-button-primary-bg-color: transparent;
+  --d-button-primary-bg-color--hover: var(--paper-deep);
+  --d-button-primary-border: 1px solid var(--rule-strong);
+  --d-button-primary-border--hover: 1px solid var(--rule-strong);
+
+  // One shared line between the two halves, as core draws for outlined ones
+  &.--has-menu {
+    .d-combo-button-button {
+      border-right: var(--d-button-primary-border);
+    }
+
+    .d-combo-button-menu {
+      margin-left: -1px;
+      border-left: var(--d-button-primary-border);
+    }
+  }
 }
 
 .user-menu .quick-access-panel .user-menu-button-profile .d-icon,
