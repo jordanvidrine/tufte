@@ -1,0 +1,40 @@
+// Live rooms
+// Block: the live plugin's .live-room-page on body.live-room-route
+// (page-classes.gjs)
+//
+// A room fills the content card as full-page chat does (app-frame.scss),
+// its header, which is chat's, standing in for the page bar. The plugin
+// marks the page as full-page chat but not the root, which the theme's rules
+// for chat key on, so these repeat them.
+body.has-app-frame.live-room-route {
+  // The room sizes itself from this, which core writes for its header
+  --main-outlet-offset: calc(
+    2 * var(--app-frame-gap) + 2 * var(--app-frame-border-width)
+  );
+
+  // Chat's rules and the plugin's close the gap beside the sidebar
+  &.has-sidebar-page #main-outlet-wrapper {
+    gap: 0 var(--d-main-content-gap);
+  }
+
+  #main-outlet {
+    --main-outlet-padding-top: 0;
+    --main-outlet-padding-x: 0;
+    --main-outlet-padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  // The room fills the card, as chat does, where core hides it too
+  #main-outlet-wrapper > .powered-by-discourse {
+    display: none;
+  }
+
+  #main-outlet-wrapper:has(> .powered-by-discourse) #main-outlet {
+    padding-bottom: 0;
+  }
+
+  // The card draws the edges
+  .live-room-page {
+    border-inline-end: 0;
+  }
+}

@@ -15,9 +15,16 @@ import { isAppFrame } from "../lib/app-frame";
 import { watchElement } from "../lib/watch-element";
 import SearchButton from "./search-button";
 
-// Routes with a bar of their own (topic, list and chat bars) or a header
-// (admin) already.
-const OWN_BAR_ROUTES = ["topic", "discovery", "tag", "tags.intersection"];
+// Routes with a bar of their own (topic, list and chat bars, and live rooms'
+// header, which is chat's) or a header (admin) already.
+const OWN_BAR_ROUTES = [
+  "topic",
+  "discovery",
+  "tag",
+  "tags.intersection",
+  "live-room",
+  "live-room-invite",
+];
 
 const NAMES_KEY = "tufte_page_bar_names";
 
