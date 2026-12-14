@@ -1,6 +1,7 @@
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
 import { apiInitializer } from "discourse/lib/api";
+import { wantsNewWindow } from "discourse/lib/intercept-click";
 import ChatDock from "../components/chat-dock";
 import ChatHeaderSearch from "../components/chat-header-search";
 import ChatSidebarButton from "../components/chat-sidebar-button";
@@ -155,6 +156,37 @@ export default apiInitializer((api) => {
     }
     return columns;
   });
+
+  // The whole row opens its topic, as core's rows do on mobile. Its links and
+  // controls keep their own clicks, and selecting its text doesn't navigate.
+  // Passed on as a click on the title, so core's link handling applies.
+  api.registerBehaviorTransformer(
+    "topic-list-item-click",
+    ({ context: { event }, next }) => {
+      const title = event.target
+        .closest(".topic-list-item")
+        ?.querySelector("a.raw-topic-link");
+      if (
+        !title ||
+        event.target.closest("a, button, input, label, details, .select-kit") ||
+        window.getSelection()?.toString()
+      ) {
+        return next();
+      }
+
+      // A synthetic click's modifier keys don't open a new tab. Checked
+      // first: core reads a prevented event as wanting one.
+      const newTab = event.button === 1 || wantsNewWindow(event);
+      event.preventDefault();
+      if (newTab) {
+        window.open(title.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+      title.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true })
+      );
+    }
+  );
 
   // Marks the topic being read where a list shows it beside the topic
   // (topics-dock.gjs)
