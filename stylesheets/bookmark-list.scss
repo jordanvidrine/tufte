@@ -1,0 +1,125 @@
+// Bookmark list
+// Block: core's .bookmark-list (the bookmarks page, bookmarks-column.gjs)
+//
+// Bookmarks laid out as topic list rows: the post's author small in front of
+// its title, then its category and tags, the bookmark's reminder or name and
+// the post's opening words under it, lined up with the title. Its actions
+// stay quiet at the end, and the dates give way, as on the topic list.
+.bookmark-list {
+  .topic-list-header th:not(:first-child) {
+    display: none;
+  }
+
+  .bookmark-list-item {
+    --bookmark-avatar-size: var(--topic-list-op-size);
+    --bookmark-avatar-gap: var(--topic-list-op-gap);
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: start;
+    padding: var(--d-topic-list-data-padding-y)
+      var(--d-topic-list-data-padding-inline-end)
+      var(--d-topic-list-data-padding-y)
+      var(--d-topic-list-data-padding-inline-start);
+
+    > .topic-list-data {
+      grid-row: 1;
+      padding: 0;
+    }
+
+    > .bulk-select {
+      grid-column: 1;
+      margin-inline-end: var(--bookmark-avatar-gap);
+    }
+
+    > .author-avatar {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      height: calc(
+        var(--d-topic-list-title-font-size) * var(--line-height-medium)
+      );
+      margin-inline-end: var(--bookmark-avatar-gap);
+
+      img.avatar {
+        width: var(--bookmark-avatar-size);
+        height: var(--bookmark-avatar-size);
+      }
+    }
+
+    > .main-link {
+      grid-column: 3;
+    }
+
+    > .post-metadata {
+      display: none;
+    }
+
+    > :last-child {
+      grid-column: 4;
+      margin-inline-start: var(--space-2);
+    }
+  }
+
+  // The title first, then the reminder or name under it
+  .link-top-line {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--d-topic-list-title-font-size);
+    line-height: var(--line-height-medium);
+  }
+
+  .bookmark-list-item .bookmark-status-with-link .title {
+    padding: 0;
+    font-weight: var(--topic-title-font-weight--visited);
+    color: var(--primary);
+  }
+
+  .bookmark-metadata {
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: var(--d-topic-list-metadata-top-space) 0 0;
+
+    // As the topic list's reply count and last reply
+    font-size: var(--font-down-2);
+    color: var(--primary-medium);
+
+    .bookmark-metadata-item {
+      margin: 0;
+      font-size: inherit;
+    }
+  }
+
+  .link-bottom-line {
+    margin-top: var(--d-topic-list-metadata-top-space);
+    font-size: var(--font-down-1);
+  }
+
+  // The post's opening words, on one quiet line
+  .post-excerpt {
+    @include ellipsis;
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-down-2);
+    color: var(--primary-medium);
+
+    .anchor {
+      display: none;
+    }
+  }
+
+  // Quiet until pointed at, as the drafts page's actions
+  .bookmark-actions-dropdown .select-kit-header.btn {
+    min-height: 0;
+    padding: var(--space-1) var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--primary-medium);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--d-hover);
+      color: var(--primary);
+    }
+  }
+}

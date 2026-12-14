@@ -207,6 +207,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("topic-list-before-link", TopicListOp);
   api.renderInOutlet("topic-list-before-category", TopicListMeta);
   api.renderInOutlet("topic-list-tags-wrapper", TopicTags);
+  api.renderInOutlet("bookmark-list-tags-wrapper", TopicTags);
   api.renderInOutlet("below-site-header", HiddenHeader);
   api.renderInOutlet("below-site-header", ComposerDock);
   api.renderInOutlet("before-composer-toggles", ComposerDockToggle);

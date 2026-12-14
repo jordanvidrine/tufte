@@ -13,15 +13,17 @@ import { i18n } from "discourse-i18n";
  * tags wrapper outlet) and in the topic's bar; the tags are core's
  * renderer's, so plugins' items (addTagsHtmlCallback) are among them.
  *
- * @param {object} outletArgs - `topic`, and in lists core's `tagsForUser`.
+ * @param {object} outletArgs - `topic`, or a bookmarked one's `bookmark`, and
+ *   in lists core's `tagsForUser`.
  */
 export default class TopicTags extends Component {
   /** The rendered items: the first, and the rest wrapped as core's list. */
   @cached
   get parts() {
-    const { topic, tagsForUser } = this.args.outletArgs;
+    const { topic, bookmark, tagsForUser } = this.args.outletArgs;
     const list = document.createElement("template");
-    list.innerHTML = renderTags(topic, { mode: "list", tagsForUser }) ?? "";
+    list.innerHTML =
+      renderTags(topic ?? bookmark, { mode: "list", tagsForUser }) ?? "";
 
     const [first, ...rest] = list.content.querySelectorAll(".discourse-tag");
     if (!first) {
