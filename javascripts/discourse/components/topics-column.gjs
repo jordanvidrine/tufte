@@ -6,29 +6,29 @@ import BulkSelectHelper from "discourse/lib/bulk-select-helper";
 import DLoadMore from "discourse/ui-kit/d-load-more";
 import { listCategories } from "../lib/list-categories";
 import ListFilters from "./list-filters";
-import TopicsDockViews from "./topics-dock-views";
+import TopicsColumnViews from "./topics-column-views";
 
 const TRACKED_VIEWS = ["new", "unread"];
 
 /**
  * @component TopicsColumn
  * A topic list in a narrow column beside a topic (topic-split.gjs): the last
- * list viewed (topics-dock.js), with the list bar's filters to change it.
+ * list viewed (topics-column.js), with the list bar's filters to change it.
  */
 export default class TopicsColumn extends Component {
   @service currentUser;
   @service topicTrackingState;
-  @service topicsDock;
+  @service topicsColumn;
 
   bulkSelectHelper = new BulkSelectHelper(this);
 
   constructor() {
     super(...arguments);
-    this.topicsDock.ensureList();
+    this.topicsColumn.ensureList();
   }
 
   get list() {
-    return this.topicsDock.list;
+    return this.topicsColumn.list;
   }
 
   // As core's lists allow it: to manage topics, or to dismiss them
@@ -44,7 +44,7 @@ export default class TopicsColumn extends Component {
   }
 
   get state() {
-    return this.topicsDock.state;
+    return this.topicsColumn.state;
   }
 
   // As core's New and Unread lose what's been read, which they do by loading
@@ -73,17 +73,17 @@ export default class TopicsColumn extends Component {
 
   @action
   pickCategory(category, noSubcategories) {
-    this.topicsDock.filter({ category, noSubcategories });
+    this.topicsColumn.filter({ category, noSubcategories });
   }
 
   @action
   pickTag(tag) {
-    this.topicsDock.filter({ tag });
+    this.topicsColumn.filter({ tag });
   }
 
   @action
   pickView(view, subset = null) {
-    this.topicsDock.filter({ view, subset });
+    this.topicsColumn.filter({ view, subset });
   }
 
   @action
@@ -102,7 +102,7 @@ export default class TopicsColumn extends Component {
           @onPickTag={{this.pickTag}}
           @tag={{this.tag}}
         />
-        <TopicsDockViews @onPick={{this.pickView}} @state={{this.state}} />
+        <TopicsColumnViews @onPick={{this.pickView}} @state={{this.state}} />
       </div>
       <div class="topics-column__body">
         {{#if this.list}}

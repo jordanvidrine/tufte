@@ -10,7 +10,7 @@ import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
 
 /**
- * @component TopicsDockViews
+ * @component TopicsColumnViews
  * The topic list column's view (Latest, New, Hot...) as a menu, styled as
  * the list bar's (list-views-menu.gjs) but choosing for the column only.
  * Inline, as floating menus open under the column.
@@ -18,7 +18,7 @@ import { i18n } from "discourse-i18n";
  * @param {import("../lib/list-filter").ListState} state
  * @param {(view: string, subset?: string) => void} onPick
  */
-export default class TopicsDockViews extends Component {
+export default class TopicsColumnViews extends Component {
   @service currentUser;
   @service siteSettings;
   @service topicTrackingState;

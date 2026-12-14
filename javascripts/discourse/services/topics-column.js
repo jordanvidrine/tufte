@@ -9,7 +9,7 @@ import { readListFilter, writeListFilter } from "../lib/list-filter";
  * Latest before any, until it's filtered in the column; then it keeps its
  * own.
  */
-export default class TopicsDock extends Service {
+export default class TopicsColumn extends Service {
   @service session;
   @service store;
 

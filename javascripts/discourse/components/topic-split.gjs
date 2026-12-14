@@ -34,7 +34,7 @@ export default class TopicSplit extends Component {
       {{#if this.wrapper}}
         {{#in-element this.wrapper insertBefore=null}}
           <aside
-            aria-label={{i18n (themePrefix "topics_dock.label")}}
+            aria-label={{i18n (themePrefix "topics_column.label")}}
             class="topic-split__list"
           >
             <TopicsColumn />

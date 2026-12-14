@@ -19,7 +19,7 @@ export default class TopicSplit extends Service {
   @service keyValueStore;
   @service notificationsDock;
   @service router;
-  @service topicsDock;
+  @service topicsColumn;
 
   @tracked fullWidth = false;
 
@@ -86,7 +86,7 @@ export default class TopicSplit extends Service {
 
   /** Leaves the topic for the list beside it, across the full width. */
   closeTopic() {
-    const state = this.topicsDock.state;
+    const state = this.topicsColumn.state;
     const path = `/${writeListFilter(state)}`;
     DiscourseURL.routeTo(
       state.subset ? `${path}?subset=${state.subset}` : path
