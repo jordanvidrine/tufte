@@ -102,6 +102,7 @@ export default class TopicsColumn extends Component {
           @onPickTag={{this.pickTag}}
           @tag={{this.tag}}
         />
+        <span class="topic-breadcrumb__divider"></span>
         <TopicsColumnViews @onPick={{this.pickView}} @state={{this.state}} />
       </div>
       <div class="topics-column__body">
