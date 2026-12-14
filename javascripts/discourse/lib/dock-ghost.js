@@ -1,3 +1,5 @@
+import { schedule } from "@ember/runloop";
+
 // The cards that can be beside the content (app-frame.scss)
 const DOCKED = [
   "has-docked-composer",
@@ -14,7 +16,7 @@ const DOCKED = [
  * @param {string} widthProperty - The custom property for the card's width.
  */
 export function slideOut(copy, widthProperty) {
-  if (!copy || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (!copy || reducedMotion()) {
     return;
   }
 
@@ -23,24 +25,54 @@ export function slideOut(copy, widthProperty) {
     if (DOCKED.some((name) => document.body.classList.contains(name))) {
       return;
     }
-
-    copy.removeAttribute("style");
-    copy.querySelectorAll("[id]:not(#reply-control)").forEach((element) => {
-      element.removeAttribute("id");
-    });
-
-    const ghost = document.createElement("div");
-    ghost.className = "dock-ghost";
-    ghost.inert = true;
-    ghost.setAttribute("aria-hidden", "true");
-    ghost.style.setProperty("--dock-ghost-width", `var(${widthProperty})`);
-    ghost.append(copy);
-
-    const remove = () => ghost.remove();
-    ghost.addEventListener("animationend", remove, { once: true });
-    setTimeout(remove, 1000);
-    document.body.append(ghost);
+    document.body.append(ghostOf(copy, widthProperty));
   });
+}
+
+/**
+ * As `slideOut`, for a card the coming render replaces: shown at once, so it
+ * never goes missing, and held still until the render is done, which can
+ * take longer than the slide.
+ *
+ * @param {HTMLElement | null} copy - The card as it last looked, detached.
+ * @param {string} widthProperty - The custom property for the card's width.
+ */
+export function slideOutAfterRender(copy, widthProperty) {
+  if (!copy || reducedMotion()) {
+    return;
+  }
+
+  const ghost = ghostOf(copy, widthProperty);
+  ghost.classList.add("--held");
+  document.body.append(ghost);
+  schedule("afterRender", () => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => ghost.classList.remove("--held"));
+    });
+  });
+}
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function ghostOf(copy, widthProperty) {
+  copy.removeAttribute("style");
+  copy.querySelectorAll("[id]:not(#reply-control)").forEach((element) => {
+    element.removeAttribute("id");
+  });
+
+  const ghost = document.createElement("div");
+  ghost.className = "dock-ghost";
+  ghost.inert = true;
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.style.setProperty("--dock-ghost-width", `var(${widthProperty})`);
+  ghost.append(copy);
+
+  const remove = () => ghost.remove();
+  ghost.addEventListener("animationend", remove, { once: true });
+  setTimeout(remove, 2000);
+  return ghost;
 }
 
 /**

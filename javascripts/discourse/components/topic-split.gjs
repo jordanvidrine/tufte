@@ -1,10 +1,12 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { registerDestructor } from "@ember/destroyable";
 import { next } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import bodyClass from "discourse/helpers/body-class";
 import { i18n } from "discourse-i18n";
+import { slideOutAfterRender } from "../lib/dock-ghost";
 import TopicsColumn from "./topics-column";
 
 /**
@@ -13,9 +15,15 @@ import TopicsColumn from "./topics-column";
  * page narrows to a card at the end, as wide as the cards beside the content,
  * and the list takes the rest (topic-split.scss). The list goes in the
  * content's grid, so it follows the sidebar. The topic bar switches it off
- * and on (topic-split.js).
+ * and on (topic-split.js). Closed to a list, the topic slides out as the
+ * cards beside the content do.
  */
+function isTopic(routeInfo) {
+  return !!routeInfo?.name?.startsWith("topic.");
+}
+
 export default class TopicSplit extends Component {
+  @service router;
   @service topicSplit;
 
   @tracked wrapper = null;
@@ -26,6 +34,61 @@ export default class TopicSplit extends Component {
       this.wrapper = document.getElementById("main-outlet-wrapper");
     });
   });
+
+  #leaving = null;
+
+  // Taken before the list replaces the topic, to slide out once it has
+  #onRouteWillChange = (transition) => {
+    this.#leaving =
+      this.topicSplit.active && !isTopic(transition.to)
+        ? this.#copyTopic()
+        : null;
+  };
+
+  // Before the render, so the topic never goes missing as the list replaces it
+  #onRouteDidChange = (transition) => {
+    if (this.#leaving && !isTopic(transition.to)) {
+      slideOutAfterRender(this.#leaving, "--dock-column-width");
+    }
+    this.#leaving = null;
+  };
+
+  constructor() {
+    super(...arguments);
+    this.router.on("routeWillChange", this.#onRouteWillChange);
+    this.router.on("routeDidChange", this.#onRouteDidChange);
+    registerDestructor(this, () => {
+      this.router.off("routeWillChange", this.#onRouteWillChange);
+      this.router.off("routeDidChange", this.#onRouteDidChange);
+    });
+  }
+
+  // The card as it shows: scrolled to where it was read, its bar at the top
+  #copyTopic() {
+    const outlet = document.getElementById("main-outlet");
+    const list = document.querySelector(".topic-split__list");
+    if (!outlet || !list) {
+      return null;
+    }
+
+    const copy = outlet.cloneNode(true);
+    const offset =
+      outlet.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    copy.style.marginTop = `${offset}px`;
+
+    const frame = document.createElement("div");
+    frame.append(copy);
+
+    // Its own would stick a little lower in the copy, which scrolls nowhere
+    const ownBar = copy.querySelector(".topic-breadcrumb");
+    if (ownBar) {
+      const bar = ownBar.cloneNode(true);
+      bar.style.cssText = "position: absolute; inset-inline: 0; top: 0;";
+      ownBar.style.visibility = "hidden";
+      frame.append(bar);
+    }
+    return frame;
+  }
 
   <template>
     <span hidden {{this.findWrapper}}></span>

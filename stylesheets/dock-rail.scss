@@ -66,6 +66,11 @@ body.has-app-frame.has-dock-rail {
   animation: dock-slide-out var(--d-sidebar-animation-time)
     var(--d-sidebar-animation-ease) forwards;
 
+  // Waiting for what replaces it to render (slideOutAfterRender)
+  &.--held {
+    animation: none;
+  }
+
   // Fills it, over each card's own placement in the column. Important: the
   // composer's comes from rules on its id.
   > * {
