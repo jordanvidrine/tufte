@@ -144,6 +144,10 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
       display: none;
     }
 
+    .menu-tabs-container {
+      @include quiet-scrollbar;
+    }
+
     // Core sizes the list for a menu; here it takes the card's width beside
     // the tabs
     .quick-access-panel {

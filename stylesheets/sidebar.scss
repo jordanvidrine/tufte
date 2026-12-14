@@ -21,6 +21,7 @@
 
 .sidebar-wrapper {
   .sidebar-sections {
+    @include quiet-scrollbar;
     gap: 0;
   }
 
