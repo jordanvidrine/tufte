@@ -33,6 +33,13 @@ en:
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"
+  dock_rail:
+    label: "Beside the content"
+    chat: "Chat"
+    bookmarks: "Bookmarks"
+    assigns: "Assigned"
+    new_topic: "New topic"
+    drafts: "Drafts"
   topics_dock:
     label: "Topics"
   frame_gutter:

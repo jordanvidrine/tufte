@@ -7,6 +7,7 @@ import ChatSidebarButton from "../components/chat-sidebar-button";
 import ComposerDock from "../components/composer-dock";
 import ComposerDockToggle from "../components/composer-dock-toggle";
 import DockAnimation from "../components/dock-animation";
+import DockRail from "../components/dock-rail";
 import FrameGutters from "../components/frame-gutters";
 import HiddenHeader from "../components/hidden-header";
 import ListBreadcrumb from "../components/list-breadcrumb";
@@ -219,6 +220,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("below-site-header", NotificationsDock);
   api.renderInOutlet("below-site-header", TopicSplit);
   api.renderInOutlet("below-site-header", TopicsDock);
+  api.renderInOutlet("below-site-header", DockRail);
   api.renderInOutlet("below-site-header", PageClasses);
   api.renderInOutlet("above-main-container", PageBar);
 });

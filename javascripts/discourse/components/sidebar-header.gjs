@@ -1,12 +1,13 @@
 import Component from "@glimmer/component";
 import { action } from "@ember/object";
+import { getOwner } from "@ember/owner";
 import { schedule } from "@ember/runloop";
 import { service } from "@ember/service";
 import HomeLogo from "discourse/components/header/home-logo";
 import discourseLater from "discourse/lib/later";
-import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import { isDockAvailable } from "../lib/dock-available";
 import SearchButton from "./search-button";
 
 const AI_CONVERSATIONS_INPUT_ID = "ai-bot-conversations-input";
@@ -15,7 +16,8 @@ const AI_CONVERSATIONS_ROUTE = "discourse-ai-bot-conversations";
 /**
  * @component SidebarHeader
  * The top of the full-height sidebar: the site logo, then the search,
- * collapse and new-topic buttons. While it shows, the bars over the content
+ * collapse and new-topic buttons. New topic moves to the dock rail where
+ * it shows (dock-rail.gjs). While it shows, the bars over the content
  * leave their search out (search-popover.scss); admin pages have the admin
  * sidebar's own. In the AI bot's place, new topic starts a conversation
  * instead, as the AI bot's new question button does, which the siderail
@@ -35,6 +37,15 @@ export default class SidebarHeader extends Component {
 
   get isAi() {
     return this.siderail.mode === "ai";
+  }
+
+  get showNewTopic() {
+    if (this.isAi) {
+      return true;
+    }
+    return (
+      !!this.currentUser?.can_create_topic && !isDockAvailable(getOwner(this))
+    );
   }
 
   get newTopicTitle() {
@@ -114,15 +125,13 @@ export default class SidebarHeader extends Component {
             class="btn-transparent sidebar-header__toggle"
           />
 
-          {{#if this.currentUser}}
-            {{#if (or this.isAi this.currentUser.can_create_topic)}}
-              <DButton
-                @action={{this.newTopic}}
-                @icon="far-pen-to-square"
-                @translatedTitle={{this.newTopicTitle}}
-                class="btn-transparent sidebar-header__new-topic"
-              />
-            {{/if}}
+          {{#if this.showNewTopic}}
+            <DButton
+              @action={{this.newTopic}}
+              @icon="far-pen-to-square"
+              @translatedTitle={{this.newTopicTitle}}
+              class="btn-transparent sidebar-header__new-topic"
+            />
           {{/if}}
         </div>
       </div>

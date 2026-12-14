@@ -1,11 +1,13 @@
 // Drafts page
-// Block: core's .post-list on body.user-drafts-page (page-classes.gjs)
+// Block: core's .post-list on body.user-drafts-page (page-classes.gjs) and
+// in the rail's drafts column (drafts-column.gjs)
 //
 // The user's drafts laid out as topic list rows: a small icon for the kind
 // of draft in front of its title, then its category, age and opening words
 // under it, lined up with the title. The checkbox for bulk actions takes the
 // icon's place while a row is pointed at or once any is checked.
-body.user-drafts-page .post-list {
+body.user-drafts-page .post-list,
+.drafts-column .post-list {
   --draft-icon-size: var(--topic-list-op-size, 1.125rem);
   --draft-icon-gap: var(--topic-list-op-gap, var(--space-2));
 

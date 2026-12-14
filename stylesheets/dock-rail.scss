@@ -1,0 +1,92 @@
+// Dock rail
+// Block: .dock-rail (dock-rail.gjs)
+//
+// What can open in the column beside the content, along the app frame's end
+// edge as the siderail runs along its start. Its items look like the
+// siderail's (siderail.scss); app-frame.scss keeps the frame clear of it.
+.dock-rail {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+
+  // Over the cards beside the content, which slide in from under it
+  // (app-frame.scss), on what's behind the frame
+  z-index: calc(z("header") + 1);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--siderail-item-gap);
+  width: var(--siderail-width);
+  padding-block: var(--app-frame-gap);
+  padding-inline-end: var(--app-frame-gap);
+  background: var(--app-frame-background);
+
+  // Not places: the card each opens lights it
+  &__item.is-active {
+    --siderail-badge-ring: var(--app-frame-card-background);
+    background: var(--app-frame-card-background);
+    box-shadow: 0 0 0 var(--app-frame-border-width)
+      var(--app-frame-border-color);
+
+    .d-icon {
+      color: var(--primary);
+    }
+  }
+}
+
+// The rail's new topic item stands in for the minimized composer
+body.has-app-frame.has-rail-draft {
+  --composer-height: 0px;
+
+  #reply-control.draft {
+    display: none;
+  }
+}
+
+body.has-app-frame.has-dock-rail {
+  --app-frame-end: calc(var(--app-frame-gap) + var(--siderail-width));
+}
+
+// A card that just left the column, sliding back out under the rail
+// (dock-ghost.js). It draws the card's edges, so it looks the same whichever
+// card it holds.
+.dock-ghost {
+  position: fixed;
+  inset-block: var(--app-frame-gap);
+  inset-inline-end: var(--app-frame-end);
+  z-index: z("header");
+  box-sizing: border-box;
+  width: var(--dock-ghost-width);
+  overflow: hidden;
+  border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+  border-radius: var(--app-frame-radius);
+  background: var(--app-frame-card-background);
+  pointer-events: none;
+  animation: dock-slide-out var(--d-sidebar-animation-time)
+    var(--d-sidebar-animation-ease) forwards;
+
+  // Fills it, over each card's own placement in the column. Important: the
+  // composer's comes from rules on its id.
+  > * {
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes dock-slide-out {
+  to {
+    translate: var(--dock-slide-from);
+  }
+}

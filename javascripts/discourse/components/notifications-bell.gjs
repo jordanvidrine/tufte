@@ -8,7 +8,7 @@ import { i18n } from "discourse-i18n";
 
 /**
  * @component NotificationsBell
- * The siderail's bell, which opens and closes the notifications column
+ * The dock rail's bell, which opens and closes the notifications column
  * (notifications-dock.gjs). Where the column has no room, the bell is in the
  * sidebar's user panel instead.
  */
@@ -24,10 +24,14 @@ export default class NotificationsBell extends Component {
     {{#if this.notificationsDock.available}}
       <button
         ...attributes
-        aria-pressed={{if this.notificationsDock.docked "true" "false"}}
+        aria-pressed={{if
+          this.notificationsDock.notificationsShown
+          "true"
+          "false"
+        }}
         class={{dConcatClass
           "btn btn-icon no-text btn-transparent notifications-bell"
-          (if this.notificationsDock.docked "is-active")
+          (if this.notificationsDock.notificationsShown "is-active")
         }}
         title={{i18n "user.notifications"}}
         type="button"

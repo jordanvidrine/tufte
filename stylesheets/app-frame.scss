@@ -37,7 +37,8 @@ body.has-app-frame:not(
   // The content card's inline-start edge, for fixed elements lined up with it
   --app-frame-content-left: var(--app-frame-gap);
 
-  // The viewport's end edge to the frame's last card
+  // The viewport's end edge to the frame's last card, past the dock rail
+  // (dock-rail.scss) when there is one
   --app-frame-end: var(--app-frame-gap);
   background-color: var(--app-frame-background);
 
@@ -326,6 +327,12 @@ body.has-app-frame:not(
         white-space: nowrap;
       }
     }
+  }
+
+  // Where chat can dock it only ever does (chat-dock.js). While another card
+  // takes its place, it would show for a frame where it floats.
+  &.has-dock-rail:not(.has-docked-chat) .chat-drawer-outlet-container {
+    visibility: hidden;
   }
 
   &.has-docked-chat {

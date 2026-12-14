@@ -4,7 +4,6 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import optionalService from "discourse/lib/optional-service";
-import DiscourseURL from "discourse/lib/url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { watchElement } from "../lib/watch-element";
@@ -44,13 +43,9 @@ export default class ChatSidebarButton extends Component {
     return this.chatDock.available && this.chatStateManager.isFullPageActive;
   }
 
-  // As chat's own button does
   @action
   openInSidebar() {
-    this.chatStateManager.prefersDrawer();
-    DiscourseURL.routeTo(this.chatStateManager.lastKnownAppURL).then(() => {
-      DiscourseURL.routeTo(this.chatStateManager.lastKnownChatURL);
-    });
+    this.chatDock.openInColumn();
   }
 
   <template>

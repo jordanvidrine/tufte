@@ -10,12 +10,17 @@ import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { slideOut } from "../lib/dock-ghost";
+import AssignsColumn from "./assigns-column";
+import BookmarksColumn from "./bookmarks-column";
+import DraftsColumn from "./drafts-column";
 
 /**
  * @component NotificationsDock
- * Core's user menu in a card after the content, opened from the siderail's
- * bell (notifications-bell.gjs) or the user menu's shortcut. It stays open as notifications are followed. Only one
- * card docks at a time, so opening it puts away the others.
+ * Core's user menu in a card after the content, opened from the dock rail's
+ * bell (notifications-bell.gjs) or the user menu's shortcut, or core's
+ * user's bookmarks, drafts or assigned topics, opened from the rail. It stays open
+ * as items are followed. Only one card docks at a time, so opening
+ * it puts away the others.
  */
 export default class NotificationsDock extends Component {
   @service appEvents;
@@ -73,19 +78,30 @@ export default class NotificationsDock extends Component {
     this.notificationsDock.toggle();
   }
 
+  get title() {
+    switch (this.notificationsDock.view) {
+      case "bookmarks":
+        return i18n("user.bookmarks");
+      case "drafts":
+        return i18n("user_action_groups.15");
+      case "assigns":
+        return i18n(themePrefix("dock_rail.assigns"));
+      default:
+        return i18n("user.notifications");
+    }
+  }
+
   <template>
     {{#if this.notificationsDock.docked}}
       {{bodyClass "has-docked-notifications"}}
       <aside
-        aria-label={{i18n "user.notifications"}}
+        aria-label={{this.title}}
         class="notifications-dock"
         {{this.claimDock}}
         {{this.slideOutOnLeave}}
       >
         <div class="notifications-dock__header">
-          <h2 class="notifications-dock__title">{{i18n
-              "user.notifications"
-            }}</h2>
+          <h2 class="notifications-dock__title">{{this.title}}</h2>
           <DButton
             @action={{this.close}}
             @icon="xmark"
@@ -93,7 +109,15 @@ export default class NotificationsDock extends Component {
             class="btn-transparent no-text notifications-dock__close"
           />
         </div>
-        <UserMenu @closeUserMenu={{this.keepOpen}} />
+        {{#if this.notificationsDock.bookmarksShown}}
+          <BookmarksColumn />
+        {{else if this.notificationsDock.draftsShown}}
+          <DraftsColumn />
+        {{else if this.notificationsDock.assignsShown}}
+          <AssignsColumn />
+        {{else}}
+          <UserMenu @closeUserMenu={{this.keepOpen}} />
+        {{/if}}
       </aside>
     {{/if}}
   </template>

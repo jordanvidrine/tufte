@@ -7,8 +7,8 @@ const DOCKED = [
 ];
 
 /**
- * Slides a copy of a card that just left the column back out past the
- * frame's edge, as the content eases over, instead of it vanishing.
+ * Slides a copy of a card that just left the column back out under the dock
+ * rail, as the content eases over, instead of it vanishing (dock-rail.scss).
  * Not when another card takes its place, which slides in itself.
  *
  * @param {HTMLElement | null} copy - The card as it last looked, detached.

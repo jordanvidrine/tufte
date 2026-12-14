@@ -9,7 +9,8 @@ import { isDockAvailable } from "../lib/dock-available";
  * Whether the expanded chat drawer sits in its own card after the content
  * (app-frame.scss). Outside full page, chat is
  * only ever that card where there's room for it. Another card taking its
- * place closes it; the siderail's chat brings it back (siderail.gjs).
+ * place closes it; the siderail's chat brings it back (siderail.gjs), as
+ * does the dock rail's (dock-rail.gjs).
  */
 export default class ChatDock extends Service {
   @service composerDock;
@@ -52,5 +53,28 @@ export default class ChatDock extends Service {
     this.displaced = false;
     this.chatStateManager.prefersDrawer();
     DiscourseURL.routeTo(this.chatStateManager.lastKnownChatURL);
+  }
+
+  /** Opens chat in its card, leaving full-page chat for where it was. */
+  openInColumn() {
+    if (!this.chatStateManager.isFullPageActive) {
+      this.bringBack();
+      return;
+    }
+    this.displaced = false;
+    this.chatStateManager.prefersDrawer();
+    DiscourseURL.routeTo(this.chatStateManager.lastKnownAppURL).then(() => {
+      DiscourseURL.routeTo(this.chatStateManager.lastKnownChatURL);
+    });
+  }
+
+  /** Opens chat in its card, or closes it there. */
+  toggle() {
+    if (this.docked) {
+      this.chatStateManager.didCloseDrawer();
+      this.chat.activeChannel = null;
+    } else {
+      this.openInColumn();
+    }
   }
 }
