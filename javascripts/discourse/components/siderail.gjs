@@ -37,7 +37,7 @@ export default class Siderail extends Component {
         href: rail.chatUrl,
         show: rail.showChat,
       },
-      { mode: "ai", icon: "discobot", href: rail.aiUrl, show: rail.showAi },
+      { mode: "ai", icon: "robot", href: rail.aiUrl, show: rail.showAi },
       {
         mode: "messages",
         icon: "envelope",
