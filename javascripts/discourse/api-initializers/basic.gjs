@@ -14,6 +14,7 @@ import ListNavOffset from "../components/list-nav-offset";
 import ListSearchButton from "../components/list-search-button";
 import NotificationsDock from "../components/notifications-dock";
 import PageBar from "../components/page-bar";
+import PageClasses from "../components/page-classes";
 import { SEARCH_INPUT_ID } from "../components/search-popover";
 import SearchShortcut from "../components/search-shortcut";
 import SidebarAddSection from "../components/sidebar-add-section";
@@ -197,5 +198,6 @@ export default apiInitializer((api) => {
   api.renderInOutlet("below-site-header", SearchShortcut);
   api.renderInOutlet("below-site-header", Siderail);
   api.renderInOutlet("below-site-header", NotificationsDock);
+  api.renderInOutlet("below-site-header", PageClasses);
   api.renderInOutlet("above-main-container", PageBar);
 });

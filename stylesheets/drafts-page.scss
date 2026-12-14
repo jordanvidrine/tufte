@@ -1,0 +1,170 @@
+// Drafts page
+// Block: core's .post-list on body.user-drafts-page (page-classes.gjs)
+//
+// The user's drafts laid out as topic list rows: a small icon for the kind
+// of draft in front of its title, then its category, age and opening words
+// under it, lined up with the title. The checkbox for bulk actions takes the
+// icon's place while a row is pointed at or once any is checked.
+body.user-drafts-page .post-list {
+  --draft-icon-size: var(--topic-list-op-size, 1.125rem);
+  --draft-icon-gap: var(--topic-list-op-gap, var(--space-2));
+
+  .post-list-item {
+    position: relative;
+    padding: var(--d-topic-list-data-padding-y)
+      var(--d-topic-list-data-padding-inline-end)
+      var(--d-topic-list-data-padding-y)
+      var(--d-topic-list-data-padding-inline-start);
+    border-inline-start: 0;
+
+    &:hover {
+      background: var(--paper-deep);
+    }
+
+    &.post-list-item--selected {
+      background: var(--d-selected);
+    }
+  }
+
+  .post-list-item__header {
+    align-items: flex-start;
+    gap: var(--draft-icon-gap);
+    font-size: var(--d-topic-list-title-font-size);
+    line-height: var(--line-height-medium);
+  }
+
+  .draft-icon,
+  .post-list-item__bulk-select {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--draft-icon-size);
+    height: 1lh;
+    margin: 0;
+  }
+
+  // Clicks reach the checkbox under it
+  .draft-icon {
+    pointer-events: none;
+    font-size: 0.875em;
+    color: var(--primary-medium);
+  }
+
+  // Over the icon, which it hides while shown
+  .post-list-item__bulk-select {
+    position: absolute;
+    z-index: 1;
+    opacity: 0;
+  }
+
+  .post-list-item:hover,
+  .post-list-item:focus-within,
+  &:has(.bulk-select-checkbox:checked) .post-list-item {
+    .post-list-item__bulk-select {
+      opacity: 1;
+    }
+
+    .draft-icon {
+      opacity: 0;
+    }
+  }
+
+  .draft-title.btn {
+    padding: 0;
+    font-size: inherit;
+    font-weight: normal;
+    line-height: inherit;
+    text-align: start;
+    color: var(--primary);
+
+    &:hover,
+    &:focus-visible {
+      background: none;
+      color: var(--primary);
+      text-decoration: underline;
+    }
+  }
+
+  .post-list-item__metadata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--d-topic-list-metadata-top-space);
+    font-size: var(--font-down-1);
+    line-height: var(--line-height-medium);
+    color: var(--primary-medium);
+
+    // Spaced by the gap instead
+    span + span::before {
+      content: none;
+    }
+
+    .badge-category__wrapper {
+      width: auto;
+      padding: 0;
+      background-color: transparent;
+    }
+
+    // As the topic list's last reply
+    .relative-date {
+      padding: 0;
+      font-size: var(--font-down-1);
+      line-height: inherit;
+    }
+  }
+
+  // The draft's opening words, on one quiet line under the title's
+  .excerpt {
+    margin: var(--space-1) 0 0;
+    padding-inline-start: calc(var(--draft-icon-size) + var(--draft-icon-gap));
+    font-size: var(--font-down-1);
+    color: var(--primary-medium);
+
+    .cooked {
+      @include ellipsis;
+      font-size: inherit;
+
+      > * {
+        display: inline;
+        margin: 0;
+      }
+    }
+
+    &:has(.cooked:empty) {
+      display: none;
+    }
+  }
+
+  // Quiet until pointed at, as the row's other controls
+  .user-stream-item-draft-actions {
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+
+    .btn {
+      padding: var(--space-1) var(--space-2);
+      border: 0;
+      background: none;
+
+      .d-icon {
+        color: var(--primary-medium);
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: var(--d-hover);
+
+        .d-icon {
+          color: var(--primary);
+        }
+      }
+    }
+
+    .remove-draft:is(:hover, :focus-visible) .d-icon {
+      color: var(--danger);
+    }
+  }
+}
