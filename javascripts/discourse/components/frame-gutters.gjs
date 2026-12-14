@@ -14,13 +14,16 @@ const DOCK_MIN = 320;
 /**
  * @component FrameGutters
  * The resize handles in the app frame's gaps: after the sidebar, and before
- * the card beside the content, whichever it is (frame-gutters.scss).
+ * the card beside the content, whichever it is, or a topic beside its list
+ * (frame-gutters.scss).
  */
 export default class FrameGutters extends Component {
   @service chatDock;
   @service composerDock;
   @service keyValueStore;
   @service notificationsDock;
+  @service topicSplit;
+  @service topicsDock;
 
   // On the body, as core's own value for it is set there
   sidebarWidth = new WidthPreference(this.keyValueStore, {
@@ -39,8 +42,14 @@ export default class FrameGutters extends Component {
     return (
       this.composerDock.docked ||
       this.chatDock.docked ||
-      this.notificationsDock.docked
+      this.notificationsDock.docked ||
+      this.topicsDock.docked
     );
+  }
+
+  // A topic beside its list is as wide as the cards (topic-split.gjs)
+  get columnOpen() {
+    return this.cardDocked || this.topicSplit.active;
   }
 
   get frame() {
@@ -71,7 +80,7 @@ export default class FrameGutters extends Component {
       return document.querySelector(".chat-drawer-outlet-container");
     }
     return (
-      document.querySelector(".notifications-dock") ??
+      document.querySelector(".notifications-dock, .topics-dock") ??
       document.getElementById("main-outlet")
     );
   }
@@ -88,7 +97,7 @@ export default class FrameGutters extends Component {
         @side="start"
       />
 
-      {{#if this.cardDocked}}
+      {{#if this.columnOpen}}
         <FrameGutter
           class="--column"
           @label={{i18n (themePrefix "frame_gutter.column")}}

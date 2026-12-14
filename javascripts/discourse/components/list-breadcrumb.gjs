@@ -5,6 +5,7 @@ import { calculateFilterMode } from "discourse/lib/filter-mode";
 import { TRACKED_QUERY_PARAM_VALUE } from "discourse/lib/topic-list-tracked-filter";
 import { applyValueTransformer } from "discourse/lib/transformer";
 import NavItem from "discourse/models/nav-item";
+import { listCategories } from "../lib/list-categories";
 import ListFilters from "./list-filters";
 import ListViewsMenu from "./list-views-menu";
 
@@ -87,24 +88,8 @@ export default class ListBreadcrumb extends Component {
     return this.#attributes?.tag;
   }
 
-  // Mirrors the categories core's own pickers offer.
   get categories() {
-    let categories = this.site.categoriesList;
-
-    if (!this.siteSettings.allow_uncategorized_topics) {
-      categories = categories.filter(
-        (category) => category.id !== this.site.uncategorized_category_id
-      );
-    }
-
-    const mutedIds = this.currentUser?.indirectly_muted_category_ids;
-    if (mutedIds) {
-      categories = categories.filter(
-        (category) => !mutedIds.includes(category.id)
-      );
-    }
-
-    return categories;
+    return listCategories(this);
   }
 
   get filterMode() {

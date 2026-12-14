@@ -23,7 +23,9 @@ import Siderail from "../components/siderail";
 import TopicBreadcrumb from "../components/topic-breadcrumb";
 import TopicListMeta from "../components/topic-list-meta";
 import TopicListOp from "../components/topic-list-op";
+import TopicSplit from "../components/topic-split";
 import TopicTags from "../components/topic-tags";
+import TopicsDock from "../components/topics-dock";
 import UserPanel from "../components/user-panel";
 
 export default apiInitializer((api) => {
@@ -153,6 +155,23 @@ export default apiInitializer((api) => {
     return columns;
   });
 
+  // Marks the topic being read where a list shows it beside the topic
+  // (topics-dock.gjs)
+  const router = api.container.lookup("service:router");
+  api.container.lookup("service:topic-split");
+  api.registerValueTransformer(
+    "topic-list-item-class",
+    ({ value, context: { topic } }) => {
+      const reading = router.currentRoute?.find(
+        (route) => route.name === "topic"
+      );
+      if (reading && Number(reading.params.id) === topic.id) {
+        value.push("is-current-topic");
+      }
+      return value;
+    }
+  );
+
   // The topic bar's horizontal timeline replaces core's on desktop. With
   // false core renders topic-progress instead, which the stylesheet hides.
   api.registerValueTransformer(
@@ -198,6 +217,8 @@ export default apiInitializer((api) => {
   api.renderInOutlet("below-site-header", SearchShortcut);
   api.renderInOutlet("below-site-header", Siderail);
   api.renderInOutlet("below-site-header", NotificationsDock);
+  api.renderInOutlet("below-site-header", TopicSplit);
+  api.renderInOutlet("below-site-header", TopicsDock);
   api.renderInOutlet("below-site-header", PageClasses);
   api.renderInOutlet("above-main-container", PageBar);
 });

@@ -313,6 +313,10 @@
 }
 
 .main-link:has(> .topic-list-op) {
+  // Holds the hanging avatar, which would otherwise stay put in a list that
+  // scrolls inside a card (topics-dock.gjs)
+  position: relative;
+
   > .link-top-line {
     display: block;
   }

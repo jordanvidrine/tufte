@@ -42,6 +42,7 @@ export default class TopicBreadcrumb extends Component {
   @service header;
   @service router;
   @service site;
+  @service topicSplit;
 
   trackOffset = modifier((element) => {
     this.#element = element;
@@ -226,6 +227,16 @@ export default class TopicBreadcrumb extends Component {
       `${breadcrumbHeight}px`
     );
     this.#syncHeaderOffset(breadcrumbHeight);
+  }
+
+  @action
+  toggleSplit() {
+    this.topicSplit.toggle();
+  }
+
+  @action
+  closeSplit() {
+    this.topicSplit.closeTopic();
   }
 
   <template>
@@ -442,6 +453,30 @@ export default class TopicBreadcrumb extends Component {
                   @expanded={{false}}
                   @topic={{this.timelineTopic}}
                 />
+              {{/if}}
+
+              {{#if this.topicSplit.available}}
+                {{#if this.topicSplit.active}}
+                  <DButton
+                    class="btn-transparent topic-breadcrumb__action topic-breadcrumb__split --full"
+                    @action={{this.toggleSplit}}
+                    @icon="tufte-maximize"
+                    @title={{themePrefix "topic_breadcrumb.full_width"}}
+                  />
+                  <DButton
+                    class="btn-transparent topic-breadcrumb__action topic-breadcrumb__close-split"
+                    @action={{this.closeSplit}}
+                    @icon="xmark"
+                    @title={{themePrefix "topic_breadcrumb.close_split"}}
+                  />
+                {{else}}
+                  <DButton
+                    class="btn-transparent topic-breadcrumb__action topic-breadcrumb__split --side"
+                    @action={{this.toggleSplit}}
+                    @icon="tufte-sidebar"
+                    @title={{themePrefix "topic_breadcrumb.beside_list"}}
+                  />
+                {{/if}}
               {{/if}}
             </div>
           {{/if}}

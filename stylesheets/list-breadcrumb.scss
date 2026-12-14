@@ -35,7 +35,7 @@
     display: inline-flex;
     align-items: center;
     box-sizing: border-box;
-    height: var(--list-pill-height);
+    height: var(--list-pill-height, 1.75rem);
     margin: 0;
     border: 1px solid var(--rule);
     border-radius: 999px;
@@ -337,8 +337,17 @@
     margin: 0;
   }
 
-  a {
+  // Links in the list bar; buttons in the topic list column's copy
+  // (topics-dock-views.gjs)
+  a,
+  .list-views-menu__choice {
     display: block;
+    width: 100%;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--d-border-radius);
     color: var(--primary);
@@ -357,7 +366,8 @@
 }
 
 // Under New, its subsets carry the highlight
-.list-views-menu__item:has(+ .list-views-menu__subsets) a.active {
+.list-views-menu__item:has(+ .list-views-menu__subsets)
+  :is(a, .list-views-menu__choice).active {
   background: transparent;
 }
 
@@ -367,7 +377,8 @@
   padding-inline-start: var(--space-3);
   list-style: none;
 
-  a {
+  a,
+  .list-views-menu__choice {
     color: var(--primary-medium);
     font-size: var(--font-down-1);
 

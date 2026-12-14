@@ -13,6 +13,7 @@ import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
+import { CategoryPickDrop, TagPickDrop } from "./list-filter-drops";
 
 /**
  * @component ListFilters
@@ -24,6 +25,9 @@ import { i18n } from "discourse-i18n";
  * @param {Category} [category]
  * @param {boolean} [noSubcategories]
  * @param {Tag} [tag]
+ * @param {(category: Category, noSubcategories: boolean) => void} [onPickCategory]
+ *   Given, the filters hand over what's chosen instead of going to its list.
+ * @param {(tag: Tag | "none" | null) => void} [onPickTag]
  */
 export default class ListFilters extends Component {
   @service siteSettings;
@@ -56,6 +60,14 @@ export default class ListFilters extends Component {
       .filter((filter) => filter.hasOptions);
   }
 
+  get categoryDrop() {
+    return this.args.onPickCategory ? CategoryPickDrop : CategoryDrop;
+  }
+
+  get tagDrop() {
+    return this.args.onPickTag ? TagPickDrop : TagDrop;
+  }
+
   get showTagFilter() {
     return this.siteSettings.tagging_enabled;
   }
@@ -67,6 +79,10 @@ export default class ListFilters extends Component {
   // Back to the parent category, keeping the tag, as "all categories" does.
   @action
   clearCategory(filter) {
+    if (this.args.onPickCategory) {
+      this.args.onPickCategory(filter.parentCategory, false);
+      return;
+    }
     DiscourseURL.routeToUrl(
       getCategoryAndTagUrl(filter.parentCategory, true, this.args.tag)
     );
@@ -74,6 +90,10 @@ export default class ListFilters extends Component {
 
   @action
   clearTag() {
+    if (this.args.onPickTag) {
+      this.args.onPickTag(null);
+      return;
+    }
     DiscourseURL.routeToUrl(
       getCategoryAndTagUrl(this.args.category, !this.args.noSubcategories)
     );
@@ -104,7 +124,7 @@ export default class ListFilters extends Component {
           {{#unless filter.active}}
             {{dIcon "plus" class="list-filters__add-icon"}}
           {{/unless}}
-          <CategoryDrop
+          <this.categoryDrop
             class={{if
               filter.isSubcategory
               "category-breadcrumb__subcategory-selector"
@@ -112,6 +132,7 @@ export default class ListFilters extends Component {
             }}
             @categories={{filter.options}}
             @category={{filter.category}}
+            @onPick={{@onPickCategory}}
             @options={{hash
               parentCategory=filter.parentCategory
               subCategory=filter.isSubcategory
@@ -140,9 +161,10 @@ export default class ListFilters extends Component {
           {{#unless this.tagActive}}
             {{dIcon "plus" class="list-filters__add-icon"}}
           {{/unless}}
-          <TagDrop
+          <this.tagDrop
             @currentCategory={{@category}}
             @noSubcategories={{@noSubcategories}}
+            @onPick={{@onPickTag}}
             @tag={{@tag}}
           />
           {{#if this.tagActive}}

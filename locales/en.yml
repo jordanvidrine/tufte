@@ -16,6 +16,9 @@ en:
     messages: "Messages"
     parents: "Parent categories"
     tags: "Tags"
+    full_width: "Open full width"
+    beside_list: "Open beside the topic list"
+    close_split: "Close and show the topic list"
   chat_sidebar_button:
     title: "Open chat beside the content"
   dock:
@@ -30,6 +33,8 @@ en:
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"
+  topics_dock:
+    label: "Topics"
   frame_gutter:
     sidebar: "Resize sidebar"
     column: "Resize the column"

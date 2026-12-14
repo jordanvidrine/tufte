@@ -1,0 +1,45 @@
+// Topic split
+// Block: .topic-split (topic-split.gjs)
+//
+// On a topic, the topic's own page is a card at the end, as wide as the
+// cards beside the content and resized with them, and the topic list fills
+// the space before it. Both sit in the content's grid area; percentages in a
+// grid item's margins are of that area, so the topic keeps its width as the
+// sidebar changes the area's.
+body.has-app-frame.has-topic-split {
+  --topic-split-width: min(var(--dock-column-width), 100% - 16rem);
+
+  // Powered by Discourse is centred over the card's foot (app-frame.scss),
+  // so it moves with the card rather than sitting in the gap
+  #main-outlet,
+  #main-outlet-wrapper::before,
+  #main-outlet-wrapper::after,
+  #main-outlet-wrapper > .powered-by-discourse {
+    margin-inline-start: calc(100% - var(--topic-split-width));
+  }
+}
+
+.topic-split__list {
+  grid-area: content;
+  position: sticky;
+  top: var(--app-frame-gap);
+  align-self: start;
+  box-sizing: border-box;
+  display: flex;
+  height: calc(var(--composer-vh, 1dvh) * 100 - 2 * var(--app-frame-gap));
+  margin-inline-end: calc(var(--topic-split-width) + var(--app-frame-gap));
+  overflow: hidden;
+  border: var(--app-frame-border-width) solid var(--app-frame-border-color);
+  border-radius: var(--app-frame-radius);
+  background: var(--app-frame-card-background);
+}
+
+// The filters lead the list without its title, as the main list's bar
+// (list-breadcrumb.scss): its height and inset
+.topic-split__list .topics-column__filters {
+  box-sizing: content-box;
+  min-height: var(--topic-breadcrumb-height);
+  padding-block: 0;
+  padding-inline: var(--topic-breadcrumb-padding-x)
+    var(--topic-breadcrumb-padding-end);
+}
