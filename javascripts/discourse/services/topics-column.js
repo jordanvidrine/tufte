@@ -16,16 +16,22 @@ export default class TopicsColumn extends Service {
   /** @type {import("../lib/list-filter").ListState | null} */
   @tracked chosen = null;
 
+  #lastViewed = null;
   #latest = tracked(null);
   #loadingLatest = false;
   #own = tracked(null);
 
-  // Through `get`: core sets it with `set`
+  // Through `get`: core sets it with `set`. Core clears it while the next
+  // list loads, as the column closes to it, so the last one stays till then.
   get list() {
     if (this.chosen) {
       return this.#own.value;
     }
-    return get(this.session, "topicList") ?? this.#latest.value;
+    const viewed = get(this.session, "topicList");
+    if (viewed) {
+      this.#lastViewed = viewed;
+    }
+    return this.#lastViewed ?? this.#latest.value;
   }
 
   get state() {
