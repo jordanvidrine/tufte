@@ -23,7 +23,6 @@ export default class FrameGutters extends Component {
   @service keyValueStore;
   @service notificationsDock;
   @service topicSplit;
-  @service topicsDock;
 
   // On the body, as core's own value for it is set there
   sidebarWidth = new WidthPreference(this.keyValueStore, {
@@ -42,8 +41,7 @@ export default class FrameGutters extends Component {
     return (
       this.composerDock.docked ||
       this.chatDock.docked ||
-      this.notificationsDock.docked ||
-      this.topicsDock.docked
+      this.notificationsDock.docked
     );
   }
 
@@ -80,7 +78,7 @@ export default class FrameGutters extends Component {
       return document.querySelector(".chat-drawer-outlet-container");
     }
     return (
-      document.querySelector(".notifications-dock, .topics-dock") ??
+      document.querySelector(".notifications-dock") ??
       document.getElementById("main-outlet")
     );
   }

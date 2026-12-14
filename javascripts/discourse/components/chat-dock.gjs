@@ -17,7 +17,6 @@ export default class ChatDock extends Component {
   @service composerDock;
   @service notificationsDock;
   @service topicSplit;
-  @service topicsDock;
 
   // A topic beside its list closes rather than taking the content's width.
   // Checked in `next`, untracked, so other cards leaving can't rerun this.
@@ -31,7 +30,6 @@ export default class ChatDock extends Component {
         this.composer.shrink();
       }
       this.notificationsDock.close();
-      this.topicsDock.close();
     });
   });
 

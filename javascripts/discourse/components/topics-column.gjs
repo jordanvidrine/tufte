@@ -3,9 +3,7 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import BasicTopicList from "discourse/components/basic-topic-list";
 import BulkSelectHelper from "discourse/lib/bulk-select-helper";
-import DButton from "discourse/ui-kit/d-button";
 import DLoadMore from "discourse/ui-kit/d-load-more";
-import { i18n } from "discourse-i18n";
 import { listCategories } from "../lib/list-categories";
 import ListFilters from "./list-filters";
 import TopicsDockViews from "./topics-dock-views";
@@ -14,12 +12,8 @@ const TRACKED_VIEWS = ["new", "unread"];
 
 /**
  * @component TopicsColumn
- * A topic list in a narrow column: the last list viewed (topics-dock.js),
- * with the list bar's filters to change it. In the topics card
- * (topics-dock.gjs) and beside a topic (topic-split.gjs).
- *
- * @param {Function} [onClose] - Shows a title row, with a close button that
- *   calls it. Without it the filters lead.
+ * A topic list in a narrow column beside a topic (topic-split.gjs): the last
+ * list viewed (topics-dock.js), with the list bar's filters to change it.
  */
 export default class TopicsColumn extends Component {
   @service currentUser;
@@ -99,19 +93,6 @@ export default class TopicsColumn extends Component {
 
   <template>
     <div class="topics-column" ...attributes>
-      {{#if @onClose}}
-        <div class="topics-column__header">
-          <h2 class="topics-column__title">{{i18n
-              (themePrefix "topics_dock.label")
-            }}</h2>
-          <DButton
-            @action={{@onClose}}
-            @icon="xmark"
-            @title="close"
-            class="btn-transparent no-text topics-column__close"
-          />
-        </div>
-      {{/if}}
       <div class="topics-column__filters">
         <ListFilters
           @categories={{this.categories}}

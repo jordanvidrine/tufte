@@ -46,12 +46,7 @@ export default class TopicSplit extends Service {
   }
 
   get #cards() {
-    return [
-      this.composerDock,
-      this.chatDock,
-      this.notificationsDock,
-      this.topicsDock,
-    ];
+    return [this.composerDock, this.chatDock, this.notificationsDock];
   }
 
   get #cardDocked() {

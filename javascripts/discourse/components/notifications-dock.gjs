@@ -30,7 +30,6 @@ export default class NotificationsDock extends Component {
   @service header;
   @service notificationsDock;
   @service topicSplit;
-  @service topicsDock;
 
   slideOutOnLeave = modifier(
     (element) => () => slideOut(element.cloneNode(true), "--dock-column-width")
@@ -47,7 +46,6 @@ export default class NotificationsDock extends Component {
         this.composer.shrink();
       }
       this.chatDock.putAway();
-      this.topicsDock.close();
     });
   });
 

@@ -27,7 +27,6 @@ import TopicListMeta from "../components/topic-list-meta";
 import TopicListOp from "../components/topic-list-op";
 import TopicSplit from "../components/topic-split";
 import TopicTags from "../components/topic-tags";
-import TopicsDock from "../components/topics-dock";
 import UserPanel from "../components/user-panel";
 
 export default apiInitializer((api) => {
@@ -189,7 +188,7 @@ export default apiInitializer((api) => {
   );
 
   // Marks the topic being read where a list shows it beside the topic
-  // (topics-dock.gjs)
+  // (topic-split.gjs)
   const router = api.container.lookup("service:router");
   api.container.lookup("service:topic-split");
   api.registerValueTransformer(
@@ -252,7 +251,6 @@ export default apiInitializer((api) => {
   api.renderInOutlet("below-site-header", Siderail);
   api.renderInOutlet("below-site-header", NotificationsDock);
   api.renderInOutlet("below-site-header", TopicSplit);
-  api.renderInOutlet("below-site-header", TopicsDock);
   api.renderInOutlet("below-site-header", DockRail);
   api.renderInOutlet("below-site-header", PageClasses);
   api.renderInOutlet("above-main-container", PageBar);

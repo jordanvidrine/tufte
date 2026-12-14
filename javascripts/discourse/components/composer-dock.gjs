@@ -15,7 +15,6 @@ export default class ComposerDock extends Component {
   @service chatDock;
   @service composerDock;
   @service notificationsDock;
-  @service topicsDock;
 
   // Core's saving bar stays in the card, read out but not shown
   showSnapshot = modifier((element, [snapshot]) => {
@@ -36,7 +35,6 @@ export default class ComposerDock extends Component {
     next(() => {
       this.chatDock.putAway();
       this.notificationsDock.close();
-      this.topicsDock.close();
     });
   });
 

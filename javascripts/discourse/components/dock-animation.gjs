@@ -18,7 +18,6 @@ export default class DockAnimation extends Component {
   @service chatDock;
   @service composerDock;
   @service notificationsDock;
-  @service topicsDock;
 
   animate = modifier((element, [state]) => {
     if (this.#state === null) {
@@ -54,7 +53,6 @@ export default class DockAnimation extends Component {
       this.composerDock.docked,
       this.chatDock.docked,
       this.notificationsDock.docked,
-      this.topicsDock.docked,
     ].join(":");
   }
 
