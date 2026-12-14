@@ -1,34 +1,26 @@
 import { tracked } from "@glimmer/tracking";
-import WidthPreference from "./width-preference";
 
 /**
- * A docked card's saved preferences: whether it docks at all, and its width.
+ * Whether a card docks beside the content at all, as saved.
  */
-export default class DockPreference extends WidthPreference {
+export default class DockPreference {
   @tracked enabled;
 
-  #dockedKey;
+  #key;
   #keyValueStore;
 
   /**
    * @param {object} keyValueStore - Core's key-value store service.
-   * @param {object} options
-   * @param {string} options.dockedKey - Where the docked choice is stored.
-   * @param {string} options.widthKey - Where the width is stored.
-   * @param {string} options.widthProperty - The custom property for the width.
+   * @param {string} key - Where the choice is stored.
    */
-  constructor(keyValueStore, { dockedKey, widthKey, widthProperty }) {
-    super(keyValueStore, { key: widthKey, property: widthProperty });
+  constructor(keyValueStore, key) {
     this.#keyValueStore = keyValueStore;
-    this.#dockedKey = dockedKey;
-    this.enabled = keyValueStore.get(dockedKey) !== "false";
+    this.#key = key;
+    this.enabled = keyValueStore.get(key) !== "false";
   }
 
   toggle() {
     this.enabled = !this.enabled;
-    this.#keyValueStore.set({
-      key: this.#dockedKey,
-      value: String(this.enabled),
-    });
+    this.#keyValueStore.set({ key: this.#key, value: String(this.enabled) });
   }
 }

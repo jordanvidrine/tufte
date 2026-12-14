@@ -2,8 +2,8 @@
 // Block: .frame-gutter (frame-gutter.gjs, frame-gutters.gjs)
 //
 // The gaps between the app frame's cards, dragged to resize the card beside
-// them: the sidebar, a docked composer or a docked chat. Each shows a small
-// bar while hovered, focused or dragged.
+// them: the sidebar, or the card beside the content, whichever it is. Each
+// shows a small bar while hovered, focused or dragged.
 .frame-gutter {
   position: fixed;
   inset-block: var(--app-frame-gap);
@@ -55,11 +55,7 @@
     }
   }
 
-  &.--composer {
-    inset-inline-end: calc(var(--app-frame-gap) + var(--composer-dock-width));
-  }
-
-  &.--chat {
-    inset-inline-end: calc(var(--app-frame-gap) + var(--chat-dock-width));
+  &.--column {
+    inset-inline-end: calc(var(--app-frame-end) + var(--dock-column-width));
   }
 }

@@ -3,12 +3,12 @@ import { next } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import bodyClass from "discourse/helpers/body-class";
+import { slideOut, watchCard } from "../lib/dock-ghost";
 
 /**
  * @component ComposerDock
  * Marks the page while the composer is docked, for app-frame.scss. Only one
- * card docks at a time, so docking the composer closes a docked chat and
- * the notifications column.
+ * card docks at a time, so docking the composer closes the others.
  * While a post saves, the card keeps showing what was written.
  */
 export default class ComposerDock extends Component {
@@ -22,6 +22,15 @@ export default class ComposerDock extends Component {
     return () => snapshot.remove();
   });
 
+  // Slides out as it leaves the card for the bottom of the page
+  slideOutOnLeave = modifier(() => {
+    const card = watchCard(() => document.getElementById("reply-control"));
+    return () => {
+      card.stop();
+      slideOut(card.take(), "--dock-column-width");
+    };
+  });
+
   claimDock = modifier(() => {
     next(() => {
       this.chatDock.putAway();
@@ -32,7 +41,7 @@ export default class ComposerDock extends Component {
   <template>
     {{#if this.composerDock.docked}}
       {{bodyClass "has-docked-composer"}}
-      <span hidden {{this.claimDock}}></span>
+      <span hidden {{this.claimDock}} {{this.slideOutOnLeave}}></span>
     {{/if}}
     {{#if this.composerDock.savingSnapshot}}
       {{bodyClass "has-docked-composer-saving"}}

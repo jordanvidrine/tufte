@@ -14,12 +14,13 @@ const DOCK_MIN = 320;
 /**
  * @component FrameGutters
  * The resize handles in the app frame's gaps: after the sidebar, and before
- * a docked composer or chat (frame-gutters.scss).
+ * the card beside the content, whichever it is (frame-gutters.scss).
  */
 export default class FrameGutters extends Component {
   @service chatDock;
   @service composerDock;
   @service keyValueStore;
+  @service notificationsDock;
 
   // On the body, as core's own value for it is set there
   sidebarWidth = new WidthPreference(this.keyValueStore, {
@@ -27,6 +28,20 @@ export default class FrameGutters extends Component {
     property: "--d-sidebar-width",
     element: document.body,
   });
+
+  // One width for whichever card is beside the content
+  columnWidth = new WidthPreference(this.keyValueStore, {
+    key: "tufte_dock_column_width",
+    property: "--dock-column-width",
+  });
+
+  get cardDocked() {
+    return (
+      this.composerDock.docked ||
+      this.chatDock.docked ||
+      this.notificationsDock.docked
+    );
+  }
 
   get frame() {
     return isAppFrame(getOwner(this));
@@ -48,13 +63,17 @@ export default class FrameGutters extends Component {
   }
 
   @bind
-  replyControl() {
-    return document.getElementById("reply-control");
-  }
-
-  @bind
-  chatDrawer() {
-    return document.querySelector(".chat-drawer-outlet-container");
+  column() {
+    if (this.composerDock.docked) {
+      return document.getElementById("reply-control");
+    }
+    if (this.chatDock.docked) {
+      return document.querySelector(".chat-drawer-outlet-container");
+    }
+    return (
+      document.querySelector(".notifications-dock") ??
+      document.getElementById("main-outlet")
+    );
   }
 
   <template>
@@ -69,26 +88,14 @@ export default class FrameGutters extends Component {
         @side="start"
       />
 
-      {{#if this.composerDock.docked}}
+      {{#if this.cardDocked}}
         <FrameGutter
-          class="--composer"
-          @label={{i18n (themePrefix "frame_gutter.composer")}}
+          class="--column"
+          @label={{i18n (themePrefix "frame_gutter.column")}}
           @max={{this.dockMax}}
-          @measure={{this.replyControl}}
+          @measure={{this.column}}
           @min={{DOCK_MIN}}
-          @preference={{this.composerDock.preference}}
-          @side="end"
-        />
-      {{/if}}
-
-      {{#if this.chatDock.docked}}
-        <FrameGutter
-          class="--chat"
-          @label={{i18n (themePrefix "frame_gutter.chat")}}
-          @max={{this.dockMax}}
-          @measure={{this.chatDrawer}}
-          @min={{DOCK_MIN}}
-          @preference={{this.chatDock.width}}
+          @preference={{this.columnWidth}}
           @side="end"
         />
       {{/if}}

@@ -8,9 +8,9 @@
 // the content, as tall as the frame. app-frame.scss places the cards; core
 // still owns what is in them.
 :root {
-  --composer-dock-width: clamp(22rem, 33vw, 42rem);
-  --chat-dock-width: clamp(20rem, 26vw, 32rem);
-  --notifications-dock-width: clamp(20rem, 24vw, 28rem);
+  // Every card beside the content is this wide, resized from its gutter
+  // (frame-gutters.gjs)
+  --dock-column-width: clamp(22rem, 30vw, 40rem);
   --dock-slide-from: calc(100% + var(--app-frame-gap));
 }
 
@@ -104,12 +104,12 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
 .notifications-dock {
   position: fixed;
   inset-block: var(--app-frame-gap);
-  inset-inline-end: var(--app-frame-gap);
+  inset-inline-end: var(--app-frame-end);
   z-index: z("header");
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  width: var(--notifications-dock-width);
+  width: var(--dock-column-width);
   overflow: hidden;
   border: var(--app-frame-border-width) solid var(--app-frame-border-color);
   border-radius: var(--app-frame-radius);

@@ -9,7 +9,7 @@ import DockPreference from "../lib/dock-preference";
 
 /**
  * Whether the composer sits in its own card after the content
- * (composer-dock.scss), and how wide that card is.
+ * (app-frame.scss).
  */
 export default class ComposerDock extends Service {
   @service composer;
@@ -22,11 +22,7 @@ export default class ComposerDock extends Service {
    */
   @tracked snapshot = null;
 
-  preference = new DockPreference(this.keyValueStore, {
-    dockedKey: "tufte_composer_docked",
-    widthKey: "tufte_composer_dock_width",
-    widthProperty: "--composer-dock-width",
-  });
+  preference = new DockPreference(this.keyValueStore, "tufte_composer_docked");
 
   get available() {
     return isDockAvailable(getOwner(this));

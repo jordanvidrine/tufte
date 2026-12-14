@@ -4,11 +4,10 @@ import Service, { service } from "@ember/service";
 import optionalService from "discourse/lib/optional-service";
 import DiscourseURL from "discourse/lib/url";
 import { isDockAvailable } from "../lib/dock-available";
-import WidthPreference from "../lib/width-preference";
 
 /**
  * Whether the expanded chat drawer sits in its own card after the content
- * (app-frame.scss), and how wide that card is. Outside full page, chat is
+ * (app-frame.scss). Outside full page, chat is
  * only ever that card where there's room for it. Another card taking its
  * place closes it; the siderail's chat brings it back (siderail.gjs).
  */
@@ -20,11 +19,6 @@ export default class ChatDock extends Service {
 
   /** Whether another card closed chat, which it can go back to. */
   @tracked displaced = false;
-
-  width = new WidthPreference(this.keyValueStore, {
-    key: "tufte_chat_dock_width",
-    property: "--chat-dock-width",
-  });
 
   get available() {
     return !!this.chatStateManager && isDockAvailable(getOwner(this));

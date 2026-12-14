@@ -32,5 +32,4 @@ en:
     admin: "Admin"
   frame_gutter:
     sidebar: "Resize sidebar"
-    composer: "Resize composer"
-    chat: "Resize chat"
+    column: "Resize the column"

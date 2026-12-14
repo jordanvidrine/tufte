@@ -3,12 +3,13 @@ import { next } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import bodyClass from "discourse/helpers/body-class";
+import { slideOut, watchCard } from "../lib/dock-ghost";
 
 /**
  * @component ChatDock
  * Marks the page while the chat drawer is docked, for app-frame.scss. Only
  * one card docks at a time, so expanding chat minimizes a docked composer
- * and closes the notifications column.
+ * and closes the other columns.
  */
 export default class ChatDock extends Component {
   @service chatDock;
@@ -26,12 +27,23 @@ export default class ChatDock extends Component {
     });
   });
 
+  slideOutOnLeave = modifier(() => {
+    const card = watchCard(() =>
+      document.querySelector(".chat-drawer-outlet-container .chat-drawer")
+    );
+    return () => {
+      card.stop();
+      slideOut(card.take(), "--dock-column-width");
+    };
+  });
+
   <template>
     {{#if this.chatDock.wanted}}
       <span hidden {{this.claimDock}}></span>
     {{/if}}
     {{#if this.chatDock.docked}}
       {{bodyClass "has-docked-chat"}}
+      <span hidden {{this.slideOutOnLeave}}></span>
     {{/if}}
   </template>
 }

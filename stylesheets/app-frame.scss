@@ -36,6 +36,9 @@ body.has-app-frame:not(
 
   // The content card's inline-start edge, for fixed elements lined up with it
   --app-frame-content-left: var(--app-frame-gap);
+
+  // The viewport's end edge to the frame's last card
+  --app-frame-end: var(--app-frame-gap);
   background-color: var(--app-frame-background);
 
   &.has-sidebar-page {
@@ -48,6 +51,7 @@ body.has-app-frame:not(
   // element's top.
   #main-outlet-wrapper {
     padding: var(--app-frame-gap);
+    padding-inline-end: var(--app-frame-end);
   }
 
   .d-header-wrap {
@@ -196,7 +200,7 @@ body.has-app-frame:not(
     #main-outlet-wrapper {
       --d-main-content-gap: var(--app-frame-gap);
       gap: 0 var(--d-main-content-gap);
-      padding-inline-end: var(--app-frame-gap);
+      padding-inline-end: var(--app-frame-end);
     }
 
     // The plugin hides "Powered by Discourse", so its room is given back
@@ -252,7 +256,7 @@ body.has-app-frame:not(
   // Core lines the composer up with `--d-max-width`, which this theme sets to
   // the viewport width, so it would land over the sidebar.
   #reply-control:not(.fullscreen) {
-    inset-inline: var(--app-frame-content-left) var(--app-frame-gap);
+    inset-inline: var(--app-frame-content-left) var(--app-frame-end);
     width: auto;
     margin-inline: auto;
 
@@ -269,23 +273,15 @@ body.has-app-frame:not(
 
     #main-outlet-wrapper {
       padding-inline-end: calc(
-        2 * var(--app-frame-gap) + var(--composer-dock-width)
-      );
-    }
-
-    // Chat's collapsed bar keeps to the content card
-    .chat-drawer-outlet-container {
-      inset-inline-end: calc(
-        2 * var(--app-frame-gap) + var(--composer-dock-width) +
-          var(--app-frame-padding)
+        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
       );
     }
 
     #reply-control:is(.open, .saving):not(.fullscreen) {
       inset-block: var(--app-frame-gap);
-      inset-inline: auto var(--app-frame-gap);
+      inset-inline: auto var(--app-frame-end);
       box-sizing: border-box;
-      width: var(--composer-dock-width);
+      width: var(--dock-column-width);
       max-width: none;
       height: auto;
       min-height: 0;
@@ -335,14 +331,14 @@ body.has-app-frame:not(
   &.has-docked-chat {
     #main-outlet-wrapper {
       padding-inline-end: calc(
-        2 * var(--app-frame-gap) + var(--chat-dock-width)
+        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
       );
     }
 
     .chat-drawer-outlet-container {
       inset-block: var(--app-frame-gap);
-      inset-inline: auto var(--app-frame-gap);
-      width: var(--chat-dock-width);
+      inset-inline: auto var(--app-frame-end);
+      width: var(--dock-column-width);
       max-height: none;
       padding: 0;
       transition: none;
@@ -370,28 +366,23 @@ body.has-app-frame:not(
 
     // The minimized or bottom composer keeps to the content card
     #reply-control:not(.fullscreen) {
-      inset-inline-end: calc(2 * var(--app-frame-gap) + var(--chat-dock-width));
+      inset-inline-end: calc(
+        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
+      );
     }
   }
 
   &.has-docked-notifications {
     #main-outlet-wrapper {
       padding-inline-end: calc(
-        2 * var(--app-frame-gap) + var(--notifications-dock-width)
+        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
       );
     }
 
-    // Chat's collapsed bar and the minimized composer keep to the content
-    .chat-drawer-outlet-container {
-      inset-inline-end: calc(
-        2 * var(--app-frame-gap) + var(--notifications-dock-width) +
-          var(--app-frame-padding)
-      );
-    }
-
+    // The minimized composer keeps to the content
     #reply-control:not(.fullscreen) {
       inset-inline-end: calc(
-        2 * var(--app-frame-gap) + var(--notifications-dock-width)
+        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
       );
     }
   }

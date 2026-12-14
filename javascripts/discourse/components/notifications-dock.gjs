@@ -9,6 +9,7 @@ import bodyClass from "discourse/helpers/body-class";
 import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import { slideOut } from "../lib/dock-ghost";
 
 /**
  * @component NotificationsDock
@@ -23,6 +24,10 @@ export default class NotificationsDock extends Component {
   @service composerDock;
   @service header;
   @service notificationsDock;
+
+  slideOutOnLeave = modifier(
+    (element) => () => slideOut(element.cloneNode(true), "--dock-column-width")
+  );
 
   claimDock = modifier(() => {
     next(() => {
@@ -67,6 +72,7 @@ export default class NotificationsDock extends Component {
         aria-label={{i18n "user.notifications"}}
         class="notifications-dock"
         {{this.claimDock}}
+        {{this.slideOutOnLeave}}
       >
         <div class="notifications-dock__header">
           <h2 class="notifications-dock__title">{{i18n

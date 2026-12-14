@@ -11,7 +11,8 @@ const DURATION = 250;
  * Lets the content ease to its new width as cards dock and undock, and marks
  * the page while one docks so it slides in (app-frame.scss), as core does for
  * the sidebar. Neither happens on the first render, so a card already docked
- * doesn't animate on page load.
+ * doesn't animate on page load. A card replacing another doesn't slide; it
+ * swaps in place.
  */
 export default class DockAnimation extends Component {
   @service chatDock;
@@ -23,7 +24,8 @@ export default class DockAnimation extends Component {
       // Opening the composer measures the page before a class set here would
       // land, so the content's transition is on from the start
       next(() => document.body.classList.add("dock-transitions"));
-    } else if (this.#state !== state) {
+    } else if (this.#state !== state && !this.#open(this.#state)) {
+      // Opening the column; a card taking another's place just swaps in
       cancel(this.#timer);
       document.body.classList.add("dock-animate");
       this.#timer = later(
@@ -40,6 +42,10 @@ export default class DockAnimation extends Component {
     super.willDestroy(...arguments);
     cancel(this.#timer);
     document.body.classList.remove("dock-animate", "dock-transitions");
+  }
+
+  #open(state) {
+    return state.includes("true");
   }
 
   get state() {
