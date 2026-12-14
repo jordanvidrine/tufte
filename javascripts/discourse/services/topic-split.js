@@ -8,10 +8,11 @@ import { writeListFilter } from "../lib/list-filter";
 
 /**
  * Whether a topic sits beside the topic list (topic-split.gjs) or takes the
- * content's full width, as chosen from the topic bar (topic-breadcrumb.gjs).
- * A topic opened from a link, or while a card fills the column, takes the
- * full width until switched or left, so closing the card doesn't move it.
- * Looked up at boot (basic.gjs), so it sees the first page load.
+ * content's full width, as chosen from the topic bar (topic-breadcrumb.gjs)
+ * and kept for later visits, page loads included. A topic opened while a
+ * card fills the column takes the full width until switched or left, so
+ * closing the card doesn't move it. Looked up at boot (basic.gjs), so it
+ * sees the first page load.
  */
 export default class TopicSplit extends Service {
   @service chatDock;
@@ -30,7 +31,7 @@ export default class TopicSplit extends Service {
     const fromTopic = transition.from?.name?.startsWith("topic.");
     if (!toTopic) {
       this.fullWidth = false;
-    } else if (!transition.from || (!fromTopic && this.#cardDocked)) {
+    } else if (transition.from && !fromTopic && this.#cardDocked) {
       this.fullWidth = true;
     }
   };
