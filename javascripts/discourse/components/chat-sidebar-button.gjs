@@ -13,13 +13,16 @@ import { watchElement } from "../lib/watch-element";
  * In full-page chat, the button that moves chat into the column beside the
  * content, with the panel icon for it in place of chat's own compress icon.
  * Where there's no room for the column, chat's own button stays.
+ *
+ * Added after chat's buttons, not among them: chat re-renders its header,
+ * which would take nodes from inside its own along with it (dock.scss puts
+ * it in place).
  */
 export default class ChatSidebarButton extends Component {
   @service chatDock;
   @optionalService chatStateManager;
 
   @tracked navActions = null;
-  @tracked anchor = null;
 
   watchHeader = modifier(() => {
     const container = document.getElementById("main-outlet");
@@ -33,7 +36,6 @@ export default class ChatSidebarButton extends Component {
           ".full-page-chat .c-navbar__open-drawer-button"
         ),
       (button) => {
-        this.anchor = button;
         this.navActions = button?.parentElement ?? null;
       }
     );
@@ -52,7 +54,7 @@ export default class ChatSidebarButton extends Component {
     {{#if this.show}}
       <span hidden {{this.watchHeader}}></span>
       {{#if this.navActions}}
-        {{#in-element this.navActions insertBefore=this.anchor}}
+        {{#in-element this.navActions insertBefore=null}}
           <DButton
             class="btn-transparent no-text chat-sidebar-button"
             @action={{this.openInSidebar}}

@@ -58,9 +58,20 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
 }
 
 // Full-page chat's way to the column (chat-sidebar-button.gjs), in place
-// of chat's own
-.chat-sidebar-button + .c-navbar__open-drawer-button {
-  display: none;
+// of chat's own. It comes last in the header, so the buttons after chat's
+// own move past it.
+.c-navbar__actions:has(> .chat-sidebar-button) {
+  > .c-navbar__open-drawer-button {
+    display: none;
+
+    ~ :not(.chat-sidebar-button) {
+      order: 2;
+    }
+  }
+
+  > .chat-sidebar-button {
+    order: 1;
+  }
 }
 
 // Core leaves the room under a narrow composer's buttons to a phone's safe
