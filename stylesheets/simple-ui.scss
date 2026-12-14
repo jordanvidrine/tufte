@@ -175,13 +175,24 @@
   height: var(--topic-list-header-height);
 }
 
-// Core's new topics notice floats over the list's header row
+// Core's new topics notice floats over the list's header row. Phones have
+// no header row, so there it's a pill of its own above the list.
 .show-more.has-topics {
   display: flex;
   align-items: center;
-  height: var(--topic-list-header-height);
+  justify-content: center;
 
-  .alert {
+  @include viewport.from(md) {
+    height: var(--topic-list-header-height);
+  }
+
+  @include viewport.until(md) {
+    padding-block: var(--space-2);
+  }
+
+  // `.alert-info`: over core's padding for notices on phones
+  .alert.alert-info {
+    width: auto;
     padding: var(--space-1) var(--space-3);
     color: var(--primary);
     background: var(--primary-50);
