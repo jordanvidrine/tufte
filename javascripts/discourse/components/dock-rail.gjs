@@ -109,7 +109,7 @@ export default class DockRail extends Component {
       this.notificationsDock.show("boards");
     } else if (item.name === "new_topic") {
       if (this.composerDock.docked) {
-        this.composer.shrink();
+        this.composerDock.yieldCard();
       } else if (this.hasDraft) {
         this.composer.openIfDraft();
       } else {

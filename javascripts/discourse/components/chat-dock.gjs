@@ -13,7 +13,6 @@ import { slideOut, watchCard } from "../lib/dock-ghost";
  */
 export default class ChatDock extends Component {
   @service chatDock;
-  @service composer;
   @service composerDock;
   @service notificationsDock;
   @service topicSplit;
@@ -26,9 +25,7 @@ export default class ChatDock extends Component {
       if (this.topicSplit.wasActiveBefore(this.chatDock)) {
         this.topicSplit.closeTopic();
       }
-      if (this.composerDock.docked) {
-        this.composer.shrink();
-      }
+      this.composerDock.yieldCard();
       this.notificationsDock.close();
     });
   });

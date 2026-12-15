@@ -27,7 +27,6 @@ import DraftsColumn from "./drafts-column";
 export default class NotificationsDock extends Component {
   @service appEvents;
   @service chatDock;
-  @service composer;
   @service composerDock;
   @service header;
   @service notificationsDock;
@@ -44,9 +43,7 @@ export default class NotificationsDock extends Component {
       if (this.topicSplit.wasActiveBefore(this.notificationsDock)) {
         this.topicSplit.closeTopic();
       }
-      if (this.composerDock.docked) {
-        this.composer.shrink();
-      }
+      this.composerDock.yieldCard();
       this.chatDock.putAway();
     });
   });

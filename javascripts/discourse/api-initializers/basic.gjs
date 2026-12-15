@@ -39,8 +39,11 @@ export default apiInitializer((api) => {
       class extends Superclass {
         @action
         save() {
-          api.container.lookup("service:composer-dock").takeSnapshot();
-          return super.save(...arguments);
+          const composerDock = api.container.lookup("service:composer-dock");
+          composerDock.takeSnapshot();
+          const saved = super.save(...arguments);
+          saved?.finally?.(() => composerDock.releaseSnapshot());
+          return saved;
         }
       }
   );

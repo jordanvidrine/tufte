@@ -19,7 +19,10 @@ export default class ComposerDock extends Component {
   // Core's saving bar stays in the card, read out but not shown
   showSnapshot = modifier((element, [snapshot]) => {
     document.getElementById("reply-control")?.append(snapshot);
-    return () => snapshot.remove();
+    return () => {
+      snapshot.remove();
+      next(() => this.composerDock.releaseSnapshot());
+    };
   });
 
   // Slides out as it leaves the card for the bottom of the page

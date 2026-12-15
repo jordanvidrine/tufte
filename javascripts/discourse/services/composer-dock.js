@@ -28,10 +28,12 @@ export default class ComposerDock extends Service {
     return isDockAvailable(getOwner(this));
   }
 
+  get saving() {
+    return get(this.composer, "model.composeState") === Composer.SAVING;
+  }
+
   get savingSnapshot() {
-    return get(this.composer, "model.composeState") === Composer.SAVING
-      ? this.snapshot
-      : null;
+    return this.saving ? this.snapshot : null;
   }
 
   // Saving keeps the card, so the composer doesn't jump while it posts.
@@ -42,6 +44,23 @@ export default class ComposerDock extends Service {
       this.available &&
       (state === Composer.OPEN || state === Composer.SAVING)
     );
+  }
+
+  /**
+   * Minimizes the docked composer for another card. A post being saved
+   * keeps the card: the other card docks once the composer closes.
+   */
+  yieldCard() {
+    if (this.docked && !this.saving) {
+      this.composer.shrink();
+    }
+  }
+
+  /** Drops the copy once the save is over, so it isn't kept in memory. */
+  releaseSnapshot() {
+    if (get(this.composer, "model.composeState") !== Composer.SAVING) {
+      this.snapshot = null;
+    }
   }
 
   /** Copies the card's contents, as the submit begins. */
