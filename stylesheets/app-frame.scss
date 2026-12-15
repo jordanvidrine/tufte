@@ -5,6 +5,15 @@
 // The window stays the scroller, since jump-to-post, the timeline and
 // load-more all scroll it, so the card's top and bottom edges are redrawn by
 // sticky boxes whose page-coloured shadow masks content in the gutters.
+//
+// Layout properties, by the file that sets them (any may read them):
+// - --app-frame-*: here. The rails widen --app-frame-content-left
+//   (siderail.scss) and --app-frame-end (dock-rail.scss) for their width.
+// - --dock-column-width, --dock-slide-*: dock.scss
+// - --siderail-*: siderail.scss
+// - --topic-breadcrumb-*: topic-breadcrumb.scss
+// - --list-pill-height: list-breadcrumb.scss
+// - --horizontal-timeline-*: horizontal-timeline.gjs, inline
 :root {
   --app-frame-gap: var(--space-2);
   --app-frame-border-width: 1px;
