@@ -326,8 +326,7 @@
   }
 }
 
-// Where the bar is narrow the title keeps the room: the parent categories
-// and the tags fold into menus, and the category truncates.
+// Where the bar is narrow the parent categories fold into a menu
 @container topic-breadcrumb (width < 40rem) {
   .topic-breadcrumb {
     &__ancestors {
@@ -343,7 +342,13 @@
     &__separator.--ancestor {
       display: none;
     }
+  }
+}
 
+// Sooner, the title keeps the room: the category truncates and the tags
+// fold into their menu
+@container topic-breadcrumb (width < 56rem) {
+  .topic-breadcrumb {
     &__segment.--category {
       flex-shrink: 4;
       min-width: 2.5em;
