@@ -1,12 +1,12 @@
 {
   "name": "Tufte",
   "authors": "Jordan",
-  "about_url": "TODO: Put your theme's public repo or Meta topic URL here",
-  "license_url": "TODO: Put your theme's LICENSE URL here",
-  "learn_more": "TODO",
+  "about_url": "https://github.com/jordanvidrine/tufte",
+  "license_url": "https://github.com/jordanvidrine/tufte/blob/main/LICENSE",
+  "learn_more": null,
   "theme_version": "0.0.1",
   "screenshots": ["screenshots/light.png", "screenshots/dark.png"],
-  "minimum_discourse_version": null,
+  "minimum_discourse_version": "2026.12.0-latest",
   "maximum_discourse_version": null,
   "assets": {
     "icons-sprite": "assets/icons-sprite.svg"
@@ -46,7 +46,5 @@
     "search_experience": "search_field",
     "enable_welcome_banner": false
   },
-  "components": [
-    "https://github.com/discourse/discourse-lucide-icons"
-  ]
+  "components": ["https://github.com/discourse/discourse-lucide-icons"]
 }

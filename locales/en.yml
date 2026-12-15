@@ -1,8 +1,6 @@
 en:
   theme_metadata:
     description: ""
-    settings:
-      example_setting: A description of a setting.
   horizontal_timeline:
     label: "Topic progress"
     value_text: "%{current} of %{total}, %{date}"
