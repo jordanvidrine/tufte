@@ -29,6 +29,8 @@ export default class TopicsColumn extends Service {
   #lastViewed = null;
   #lastViewedURL = null;
   #latest = tracked(null);
+  // Untracked: it's set as the column renders
+  #loadingLatest = false;
   #own = tracked(null);
 
   // The list's own URL, query included, which a filter rebuilt from the
@@ -78,7 +80,7 @@ export default class TopicsColumn extends Service {
 
   /** Loads Latest when no list has been viewed yet, as on a topic's link. */
   ensureList() {
-    if (!this.list && !this.chosen && !this.loading) {
+    if (!this.list && !this.chosen && !this.#loadingLatest) {
       this.#loadLatest();
     }
   }
@@ -99,16 +101,17 @@ export default class TopicsColumn extends Service {
   }
 
   async #loadLatest() {
-    this.loading = true;
-    this.failed = false;
+    this.#loadingLatest = true;
     try {
-      this.#latest.value = await this.store.findFiltered("topicList", {
+      const list = await this.store.findFiltered("topicList", {
         filter: "latest",
       });
+      this.failed = false;
+      this.#latest.value = list;
     } catch {
       this.failed = !this.chosen;
     } finally {
-      this.loading = false;
+      this.#loadingLatest = false;
     }
   }
 
