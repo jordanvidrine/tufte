@@ -37,7 +37,11 @@ export default class TopicsColumn extends Service {
   // list can't always say (tag intersections, sorting, periods)
   #followRoute = () => {
     if (LIST_ROUTE.test(this.router.currentRouteName ?? "")) {
-      this.#lastViewedURL = this.router.currentURL;
+      // Core adds a theme preview's parameter itself, and reloads the page
+      // for a link that already has it
+      const url = new URL(this.router.currentURL, window.location.origin);
+      url.searchParams.delete("preview_theme_id");
+      this.#lastViewedURL = url.pathname + url.search;
     }
   };
 
