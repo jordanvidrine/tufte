@@ -148,3 +148,12 @@ body.has-app-frame.has-siderail {
   border: var(--d-input-border);
   border-radius: var(--d-input-border-radius);
 }
+
+// Chat and the AI bot are places in the siderail, so their header icons go
+// while it shows. Elsewhere, as on mobile, they stay.
+body.has-siderail .d-header-icons {
+  .chat-header-icon,
+  li:has(> .ai-bot-button) {
+    display: none;
+  }
+}
