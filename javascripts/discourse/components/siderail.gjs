@@ -48,7 +48,9 @@ export default class Siderail extends Component {
         href: rail.adminUrl,
         show: rail.showAdmin,
       },
-    ].filter((item) => item.show);
+    ]
+      .filter((item) => item.show)
+      .map((item) => ({ ...item, label: this.#label(item.mode) }));
   }
 
   get activeIndex() {
@@ -79,6 +81,20 @@ export default class Siderail extends Component {
     DiscourseURL.routeTo(item.href);
   }
 
+  // Named with any count its badge shows, which would otherwise be its name
+  #label(mode) {
+    const place = i18n(themePrefix(`siderail.${mode}`));
+    const count =
+      mode === "chat"
+        ? this.siderail.chatBadge?.count
+        : mode === "messages"
+          ? this.siderail.unreadMessagesCount
+          : 0;
+    return count
+      ? i18n(themePrefix("siderail.with_count"), { place, count })
+      : place;
+  }
+
   <template>
     {{#if this.siderail.active}}
       {{bodyClass "has-siderail"}}
@@ -94,8 +110,9 @@ export default class Siderail extends Component {
               (if (eq item.mode this.siderail.mode) "is-active")
             }}
             href={{item.href}}
-            title={{i18n (themePrefix (concat "siderail." item.mode))}}
+            title={{item.label}}
             aria-current={{if (eq item.mode this.siderail.mode) "page"}}
+            aria-label={{item.label}}
             {{on "click" (fn this.go item)}}
           >
             {{dIcon item.icon}}

@@ -1,14 +1,13 @@
 import Component from "@glimmer/component";
 import { concat, fn } from "@ember/helper";
-import { on } from "@ember/modifier";
 import { action, get } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import bodyClass from "discourse/helpers/body-class";
 import Composer from "discourse/models/composer";
 import { eq, or } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
-import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import { isDockAvailable } from "../lib/dock-available";
 import NotificationsBell from "./notifications-bell";
@@ -135,24 +134,29 @@ export default class DockRail extends Component {
               class="siderail__item dock-rail__item --notifications"
             />
           {{else}}
-            <button
-              aria-pressed={{if item.open "true" "false"}}
-              class={{dConcatClass
-                "btn btn-icon no-text btn-transparent siderail__item dock-rail__item"
-                (concat "--" item.name)
-                (if item.open "is-active")
-              }}
-              title={{i18n
+            {{#let
+              (i18n
                 (themePrefix (concat "dock_rail." (or item.label item.name)))
-              }}
-              type="button"
-              {{on "click" (fn this.toggle item)}}
-            >
-              {{dIcon item.icon}}
-              {{#if item.pending}}
-                <span class="siderail__dot"></span>
-              {{/if}}
-            </button>
+              )
+              as |label|
+            }}
+              <DButton
+                class={{dConcatClass
+                  "btn-transparent siderail__item dock-rail__item"
+                  (concat "--" item.name)
+                  (if item.open "is-active")
+                }}
+                @action={{fn this.toggle item}}
+                @ariaPressed={{if item.open true false}}
+                @icon={{item.icon}}
+                @translatedAriaLabel={{label}}
+                @translatedTitle={{label}}
+              >
+                {{#if item.pending}}
+                  <span class="siderail__dot"></span>
+                {{/if}}
+              </DButton>
+            {{/let}}
           {{/if}}
         {{/each}}
       </nav>

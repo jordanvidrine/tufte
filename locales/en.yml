@@ -34,6 +34,13 @@ en:
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"
+    with_count:
+      one: "%{place}, %{count} new"
+      other: "%{place}, %{count} new"
+  notifications_bell:
+    with_count:
+      one: "Notifications, %{count} new"
+      other: "Notifications, %{count} new"
   dock_rail:
     label: "Beside the content"
     chat: "Chat"

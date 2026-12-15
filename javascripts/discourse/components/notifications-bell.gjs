@@ -1,9 +1,8 @@
 import Component from "@glimmer/component";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
+import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
-import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
 /**
@@ -15,6 +14,13 @@ import { i18n } from "discourse-i18n";
 export default class NotificationsBell extends Component {
   @service activityDock;
 
+  get label() {
+    const count = this.activityDock.count;
+    return count
+      ? i18n(themePrefix("notifications_bell.with_count"), { count })
+      : i18n("user.notifications");
+  }
+
   @action
   toggle() {
     this.activityDock.toggle();
@@ -22,22 +28,25 @@ export default class NotificationsBell extends Component {
 
   <template>
     {{#if this.activityDock.available}}
-      <button
+      <DButton
         ...attributes
-        aria-pressed={{if this.activityDock.notificationsShown "true" "false"}}
         class={{dConcatClass
-          "btn btn-icon no-text btn-transparent notifications-bell"
+          "btn-transparent notifications-bell"
           (if this.activityDock.notificationsShown "is-active")
         }}
-        title={{i18n "user.notifications"}}
-        type="button"
-        {{on "click" this.toggle}}
+        @action={{this.toggle}}
+        @ariaPressed={{if this.activityDock.notificationsShown true false}}
+        @icon="bell"
+        @translatedAriaLabel={{this.label}}
+        @translatedTitle={{this.label}}
       >
-        {{dIcon "bell"}}
         {{#if this.activityDock.count}}
-          <span class="badge-notification">{{this.activityDock.count}}</span>
+          <span
+            aria-hidden="true"
+            class="badge-notification"
+          >{{this.activityDock.count}}</span>
         {{/if}}
-      </button>
+      </DButton>
     {{/if}}
   </template>
 }
