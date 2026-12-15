@@ -86,14 +86,17 @@ export default class HorizontalTimeline extends Component {
   @action
   onKeyDown(event) {
     const { current, total } = this.state;
+    const [back, forward] = this.#rtl
+      ? ["ArrowRight", "ArrowLeft"]
+      : ["ArrowLeft", "ArrowRight"];
 
     switch (event.key) {
-      case "ArrowLeft":
+      case back:
       case "ArrowUp":
         event.preventDefault();
         this.#stepTo(Math.max(1, current - 1));
         break;
-      case "ArrowRight":
+      case forward:
       case "ArrowDown":
         event.preventDefault();
         this.#stepTo(Math.min(total, current + 1));
@@ -134,8 +137,18 @@ export default class HorizontalTimeline extends Component {
     if (rect.width <= 0) {
       return 0;
     }
-    const percentage = (event.clientX - rect.left) / rect.width;
-    return Math.max(0, Math.min(1, percentage));
+    const fromStart = this.#rtl
+      ? rect.right - event.clientX
+      : event.clientX - rect.left;
+    return Math.max(0, Math.min(1, fromStart / rect.width));
+  }
+
+  // The line runs from the start edge, the right one in RTL
+  get #rtl() {
+    return (
+      !!this.#trackElement &&
+      getComputedStyle(this.#trackElement).direction === "rtl"
+    );
   }
 
   #preview(event) {
