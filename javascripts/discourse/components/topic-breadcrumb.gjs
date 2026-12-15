@@ -8,6 +8,7 @@ import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import { modifier } from "ember-modifier";
 import TopicAdminMenu from "discourse/components/topic-admin-menu";
+import TopicMetadata from "discourse/components/topic-metadata";
 import DMenu from "discourse/float-kit/components/d-menu";
 import routeAction from "discourse/helpers/route-action";
 import discourseDebounce from "discourse/lib/debounce";
@@ -174,7 +175,8 @@ export default class TopicBreadcrumb extends Component {
   @action
   handleKeyDown(event) {
     const controller = this.topicController;
-    if (!controller) {
+    // The choosers' own keys pick and close their menus
+    if (!controller || event.target.closest(".select-kit")) {
       return;
     }
 
@@ -260,18 +262,18 @@ export default class TopicBreadcrumb extends Component {
                 class="topic-breadcrumb__input"
                 {{dAutoFocus}}
               />
-              <div class="topic-breadcrumb__edit-actions">
-                <DButton
-                  @action={{this.topicController.finishedEditingTopic}}
-                  @icon="check"
-                  @ariaLabel="composer.save_edit"
-                  class="btn-primary btn-small topic-breadcrumb__save"
-                />
-                <DButton
-                  @action={{this.topicController.cancelEditingTopic}}
-                  @icon="xmark"
-                  @ariaLabel="composer.cancel"
-                  class="btn-default btn-small topic-breadcrumb__cancel"
+              {{! Core's category and tag choosers, with their outlets }}
+              <div class="topic-breadcrumb__edit-meta">
+                <TopicMetadata
+                  @buffered={{this.topicController.buffered}}
+                  @canEditTags={{this.topicController.canEditTags}}
+                  @minimumRequiredTags={{this.topicController.minimumRequiredTags}}
+                  @model={{this.topicController.model}}
+                  @onCancel={{this.topicController.cancelEditingTopic}}
+                  @onSave={{this.topicController.finishedEditingTopic}}
+                  @showCategoryChooser={{this.topicController.showCategoryChooser}}
+                  @topicCategoryChanged={{this.topicController.topicCategoryChanged}}
+                  @topicTagsChanged={{this.topicController.topicTagsChanged}}
                 />
               </div>
             </div>

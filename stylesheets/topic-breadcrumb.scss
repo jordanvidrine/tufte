@@ -260,14 +260,30 @@
     }
   }
 
-  &__edit-actions {
+  // Core's choosers and save buttons (topic-metadata.gjs), on a row of
+  // their own under the title
+  &__edit-meta {
     display: flex;
-    gap: var(--space-1);
-  }
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
 
-  &__save,
-  &__cancel {
-    padding: var(--space-1) var(--space-2);
+    .edit-category__wrapper,
+    .edit-tags__wrapper {
+      flex: 1 1 12rem;
+      min-width: 0;
+
+      .select-kit {
+        width: 100%;
+      }
+    }
+
+    .edit-controls {
+      display: flex;
+      gap: var(--space-1);
+      margin-inline-start: auto;
+    }
   }
 }
 
@@ -302,10 +318,6 @@
     &__input {
       min-width: unset;
       width: 100%;
-    }
-
-    &__edit-actions {
-      justify-content: flex-end;
     }
 
     &__tags {
