@@ -2,7 +2,11 @@ import Component from "@glimmer/component";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import BasicTopicList from "discourse/components/basic-topic-list";
+import { eq } from "discourse/truth-helpers";
+import DEmptyState from "discourse/ui-kit/d-empty-state";
 import DLoadMore from "discourse/ui-kit/d-load-more";
+import { i18n } from "discourse-i18n";
+import DockLoadError from "./dock-load-error";
 
 /**
  * @component AssignsColumn
@@ -24,7 +28,9 @@ export default class AssignsColumn extends Component {
   <template>
     <div class="topics-column assigns-column">
       <div class="topics-column__body">
-        {{#if this.list}}
+        {{#if (eq this.notificationsDock.failedView "assigns")}}
+          <DockLoadError @onRetry={{this.notificationsDock.loadAssigns}} />
+        {{else if this.list.topics.length}}
           <DLoadMore
             @action={{this.loadMore}}
             @enabled={{this.list.canLoadMore}}
@@ -36,6 +42,11 @@ export default class AssignsColumn extends Component {
               @topics={{this.list.topics}}
             />
           </DLoadMore>
+        {{else if this.list}}
+          <DEmptyState
+            @icon="user-plus"
+            @title={{i18n "user.no_assignments_title"}}
+          />
         {{else}}
           <div class="spinner"></div>
         {{/if}}

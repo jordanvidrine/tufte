@@ -8,10 +8,12 @@ import { modifier } from "ember-modifier";
 import getURL from "discourse/lib/get-url";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import DiscourseURL from "discourse/lib/url";
+import { eq } from "discourse/truth-helpers";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 import { boardsModule } from "../lib/boards-plugin";
+import DockLoadError from "./dock-load-error";
 
 const TOPIC_TYPE = "application/x-discourse-topic";
 const DRAG_TARGET = "discourse-boards-column--drag-target";
@@ -264,6 +266,8 @@ export default class BoardsDockColumn extends Component {
                 </li>
               {{/each}}
             </ul>
+          {{else if (eq this.dock.failedView "boards")}}
+            <DockLoadError @onRetry={{this.dock.loadBoards}} />
           {{else if this.loaded}}
             <DEmptyState @title={{i18n (themePrefix "boards_column.empty")}} />
           {{else}}

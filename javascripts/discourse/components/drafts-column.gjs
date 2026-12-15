@@ -5,8 +5,10 @@ import { action, get } from "@ember/object";
 import { service } from "@ember/service";
 import UserStream from "discourse/components/user-stream";
 import Composer from "discourse/models/composer";
+import { eq } from "discourse/truth-helpers";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import { i18n } from "discourse-i18n";
+import DockLoadError from "./dock-load-error";
 
 /**
  * @component DraftsColumn
@@ -61,7 +63,9 @@ export default class DraftsColumn extends Component {
       {{on "click" this.beforeResume capture=true}}
     >
       <div class="topics-column__body">
-        {{#if this.stream.noContent}}
+        {{#if (eq this.notificationsDock.failedView "drafts")}}
+          <DockLoadError @onRetry={{this.notificationsDock.loadDrafts}} />
+        {{else if this.stream.noContent}}
           {{#unless this.stream.loading}}
             <DEmptyState
               @body={{i18n "user_activity.no_drafts_body"}}
@@ -71,9 +75,9 @@ export default class DraftsColumn extends Component {
         {{/if}}
         {{#if this.stream}}
           <UserStream @stream={{this.stream}} />
-        {{else}}
-          <div class="spinner"></div>
-        {{/if}}
+        {{else}}{{#unless (eq this.notificationsDock.failedView "drafts")}}
+            <div class="spinner"></div>
+          {{/unless}}{{/if}}
       </div>
     </div>
   </template>

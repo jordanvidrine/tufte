@@ -30,12 +30,6 @@ export default class DockRail extends Component {
   @service discovery;
   @service notificationsDock;
 
-  constructor() {
-    super(...arguments);
-    this.notificationsDock.loadAssigns();
-    this.notificationsDock.loadBookmarks();
-  }
-
   get available() {
     return isDockAvailable(getOwner(this));
   }

@@ -32,13 +32,15 @@ export default class NotificationsDock extends Service {
   @tracked boardModel = null;
   @tracked bookmarks = null;
   @tracked drafts = null;
+
+  /** The view whose list failed to load, for trying again. */
+  @tracked failedView = null;
+
   @tracked loadingMoreBookmarks = false;
   @tracked open = false;
   @tracked view = "notifications";
 
-  #assignsRequested = false;
   #bookmarksMoreUrl = null;
-  #bookmarksRequested = false;
 
   get available() {
     return !!this.currentUser && isDockAvailable(getOwner(this));
@@ -68,9 +70,8 @@ export default class NotificationsDock extends Service {
     return this.docked && this.view === "boards";
   }
 
-  // Offered only once there is something bookmarked
   get bookmarksAvailable() {
-    return this.available && this.bookmarks?.length > 0;
+    return this.available;
   }
 
   // Through `get`: core updates the count by `set` as drafts are saved
@@ -92,9 +93,8 @@ export default class NotificationsDock extends Service {
     );
   }
 
-  // Offered only once there is something assigned
   get assignsAvailable() {
-    return this.assignsEnabled && this.assignsList?.topics?.length > 0;
+    return this.assignsEnabled;
   }
 
   // The badge core shows on the header avatar, in the same order of priority.
@@ -109,19 +109,17 @@ export default class NotificationsDock extends Service {
     );
   }
 
-  /**
-   * Loads the topics assigned to the user, as their activity page does.
-   *
-   * @param {boolean} [force] - Loads again even if it already has.
-   */
-  async loadAssigns(force = false) {
-    if (!this.assignsEnabled || (this.#assignsRequested && !force)) {
+  /** Loads the topics assigned to the user, as their activity page does. */
+  @bind
+  async loadAssigns() {
+    if (!this.assignsEnabled) {
       return;
     }
-    this.#assignsRequested = true;
-    this.assignsList = await this.store.findFiltered("topicList", {
-      filter: `topics/messages-assigned/${this.currentUser.username_lower}`,
-      params: { exclude_category_ids: [-1] },
+    await this.#attempt("assigns", async () => {
+      this.assignsList = await this.store.findFiltered("topicList", {
+        filter: `topics/messages-assigned/${this.currentUser.username_lower}`,
+        params: { exclude_category_ids: [-1] },
+      });
     });
   }
 
@@ -130,8 +128,10 @@ export default class NotificationsDock extends Service {
    */
   @bind
   async loadBoards() {
-    const data = await ajax("/boards/api/boards.json");
-    this.boardList = data.boards.filter((board) => !board.archived);
+    await this.#attempt("boards", async () => {
+      const data = await ajax("/boards/api/boards.json");
+      this.boardList = data.boards.filter((board) => !board.archived);
+    });
   }
 
   /**
@@ -216,19 +216,16 @@ export default class NotificationsDock extends Service {
     this.loadBoards();
   }
 
-  /**
-   * Loads the user's bookmarks, as their activity page does.
-   *
-   * @param {boolean} [force] - Loads again even if it already has.
-   */
+  /** Loads the user's bookmarks, as their activity page does. */
   @bind
-  async loadBookmarks(force = false) {
-    if (!this.available || (this.#bookmarksRequested && !force)) {
+  async loadBookmarks() {
+    if (!this.available) {
       return;
     }
-    this.#bookmarksRequested = true;
-    const data = await ajax(`/u/${this.currentUser.username}/bookmarks.json`);
-    this.bookmarks = trackedArray(await this.#toBookmarks(data));
+    await this.#attempt("bookmarks", async () => {
+      const data = await ajax(`/u/${this.currentUser.username}/bookmarks.json`);
+      this.bookmarks = trackedArray(await this.#toBookmarks(data));
+    });
   }
 
   /**
@@ -241,8 +238,10 @@ export default class NotificationsDock extends Service {
     // Given once loaded, as the drafts page's route does: core's list
     // doesn't see the first drafts added to a stream it already shows
     this.drafts = null;
-    await stream.findItems(this.site);
-    this.drafts = stream;
+    await this.#attempt("drafts", async () => {
+      await stream.findItems(this.site);
+      this.drafts = stream;
+    });
   }
 
   @bind
@@ -275,25 +274,31 @@ export default class NotificationsDock extends Service {
     } else {
       this.view = view;
       this.open = true;
-      if (view === "assigns") {
-        this.loadAssigns(true);
-      } else if (view === "bookmarks") {
-        this.loadBookmarks(true);
-      } else if (view === "drafts") {
-        this.loadDrafts();
-      } else if (view === "boards") {
-        // Back on the board last shown, afresh
-        if (this.boardId) {
-          this.openBoard(this.boardId);
-        } else {
-          this.loadBoards();
-        }
-      }
+      this.retry();
     }
   }
 
   close() {
     this.open = false;
+  }
+
+  /** Loads the view shown afresh. */
+  @bind
+  retry() {
+    if (this.view === "assigns") {
+      this.loadAssigns();
+    } else if (this.view === "bookmarks") {
+      this.loadBookmarks();
+    } else if (this.view === "drafts") {
+      this.loadDrafts();
+    } else if (this.view === "boards") {
+      // Back on the board last shown
+      if (this.boardId) {
+        this.openBoard(this.boardId);
+      } else {
+        this.loadBoards();
+      }
+    }
   }
 
   // Sent without the message bus's client id, so the board shown hears of
@@ -319,6 +324,17 @@ export default class NotificationsDock extends Service {
       });
     } catch (error) {
       popupAjaxError(error);
+    }
+  }
+
+  async #attempt(view, load) {
+    if (this.failedView === view) {
+      this.failedView = null;
+    }
+    try {
+      await load();
+    } catch {
+      this.failedView = view;
     }
   }
 
