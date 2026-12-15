@@ -39,6 +39,7 @@ en:
     bookmarks: "Bookmarks"
     assigns: "Assigned"
     new_topic: "New topic"
+    resume_draft: "Resume your draft"
     drafts: "Drafts"
   topics_column:
     label: "Topics"

@@ -16,10 +16,11 @@ import NotificationsBell from "./notifications-bell";
 /**
  * @component DockRail
  * A rail along the app frame's end edge, of what can open in the column
- * beside the content: notifications, a new topic, chat, bookmarks,
- * assignments and saved drafts. Each opens its card, or closes it when it's
+ * beside the content: notifications, a new topic, saved drafts, chat,
+ * bookmarks and assignments. Each opens its card, or closes it when it's
  * the one open. While a draft is in progress, new topic stands in for core's
- * minimized composer, which dock-rail.scss hides.
+ * minimized composer, which dock-rail.scss hides, and is marked with a dot
+ * while the draft is put away.
  */
 export default class DockRail extends Component {
   @service chatDock;
@@ -57,7 +58,15 @@ export default class DockRail extends Component {
         name: "new_topic",
         icon: "far-pen-to-square",
         open: this.composerDock.docked,
+        pending: this.hasDraft && !this.composerDock.docked,
         show: !!this.currentUser?.can_create_topic,
+      },
+      // Under new topic, where a minimized draft is found again
+      {
+        name: "drafts",
+        icon: "pencil",
+        open: this.notificationsDock.draftsShown,
+        show: this.notificationsDock.draftsAvailable,
       },
       {
         name: "chat",
@@ -76,12 +85,6 @@ export default class DockRail extends Component {
         icon: "user-plus",
         open: this.notificationsDock.assignsShown,
         show: this.notificationsDock.assignsAvailable,
-      },
-      {
-        name: "drafts",
-        icon: "pencil",
-        open: this.notificationsDock.draftsShown,
-        show: this.notificationsDock.draftsAvailable,
       },
     ].filter((item) => item.show);
   }
@@ -130,11 +133,20 @@ export default class DockRail extends Component {
                 (concat "--" item.name)
                 (if item.open "is-active")
               }}
-              title={{i18n (themePrefix (concat "dock_rail." item.name))}}
+              title={{i18n
+                (themePrefix
+                  (concat
+                    "dock_rail." (if item.pending "resume_draft" item.name)
+                  )
+                )
+              }}
               type="button"
               {{on "click" (fn this.toggle item)}}
             >
               {{dIcon item.icon}}
+              {{#if item.pending}}
+                <span class="siderail__dot"></span>
+              {{/if}}
             </button>
           {{/if}}
         {{/each}}
