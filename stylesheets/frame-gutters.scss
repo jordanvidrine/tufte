@@ -59,3 +59,13 @@
     inset-inline-end: calc(var(--app-frame-end) + var(--dock-column-width));
   }
 }
+
+// A divider between cards, so the divider cursor rather than core's edge
+// one, on the gutter and for the whole drag (frame-gutter.gjs)
+.frame-gutter.d-resize-separator[data-resize-axis] {
+  cursor: col-resize;
+}
+
+body.is-frame-resizing.d-resizing-ew {
+  cursor: col-resize;
+}
