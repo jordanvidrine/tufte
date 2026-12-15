@@ -182,17 +182,6 @@
     display: none;
   }
 
-  // The tags' menu, or modal on mobile: one link a line
-  &__tags-list {
-    padding: var(--space-3);
-
-    .discourse-tags {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: var(--space-2);
-    }
-  }
-
   &__tags {
     display: flex;
     min-width: 0;

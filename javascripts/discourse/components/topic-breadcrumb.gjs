@@ -26,8 +26,10 @@ import dAutoFocus from "discourse/ui-kit/modifiers/d-auto-focus";
 import { i18n } from "discourse-i18n";
 import { isAppFrame } from "../lib/app-frame";
 import HorizontalTimelineState from "../lib/horizontal-timeline-state";
+import tagItems, { tagMenuRow } from "../lib/tag-items";
 import HorizontalTimeline from "./horizontal-timeline";
 import SearchButton from "./search-button";
+import TagMenu from "./tag-menu";
 import TopicTags from "./topic-tags";
 
 const DEBOUNCE_DELAY = 10;
@@ -120,6 +122,10 @@ export default class TopicBreadcrumb extends Component {
   // Core's renderer, so plugins' tag list items (addTagsHtmlCallback) show
   get tagsHtml() {
     return this.topic ? renderTags(this.topic) : "";
+  }
+
+  get tagRows() {
+    return this.topic ? tagItems(this.topic).map(tagMenuRow) : [];
   }
 
   get topicTitle() {
@@ -408,9 +414,7 @@ export default class TopicBreadcrumb extends Component {
                 @triggerClass="btn-transparent topic-breadcrumb__tags-toggle"
               >
                 <:content>
-                  <div class="topic-breadcrumb__tags-list">
-                    {{trustHTML this.tagsHtml}}
-                  </div>
+                  <TagMenu @tags={{this.tagRows}} />
                 </:content>
               </DMenu>
             {{/if}}

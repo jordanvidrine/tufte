@@ -422,6 +422,24 @@
   }
 }
 
+// Each tag a row, as core's menus' buttons are (tag-menu.gjs)
+.tag-menu .discourse-tag {
+  @include menu-item;
+  box-sizing: border-box;
+  align-items: center;
+  color: var(--primary);
+
+  .d-icon {
+    color: var(--primary-medium);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--d-hover);
+    color: var(--primary);
+  }
+}
+
 // Category cards without core's colour edge: the frame core leaves open for
 // it closes, all corners rounded
 .category-boxes,
