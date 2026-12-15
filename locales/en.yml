@@ -41,6 +41,10 @@ en:
     new_topic: "New topic"
     resume_draft: "Resume your draft"
     drafts: "Drafts"
+    boards: "Boards"
+  boards_column:
+    all: "All boards"
+    empty: "There are no boards to show"
   topics_column:
     label: "Topics"
   frame_gutter:

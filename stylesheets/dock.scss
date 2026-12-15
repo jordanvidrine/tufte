@@ -145,9 +145,17 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
   }
 
   &__title {
+    @include ellipsis;
+    flex: 1;
     margin: 0;
     font-size: var(--font-0);
     font-weight: 600;
+  }
+
+  // Leading back from a board to all boards (boards-dock-column.gjs)
+  &__header.--with-back {
+    gap: var(--space-1);
+    padding-inline-start: var(--space-2);
   }
 
   .user-menu.revamped {
@@ -220,6 +228,125 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
     --topic-list-item-background-color: var(--d-selected);
     --topic-list-item-background-color--visited: var(--d-selected);
   }
+}
+
+// Boards in the notifications card (boards-dock-column.gjs)
+.boards-dock-column {
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item + &__item {
+    border-top: 1px solid var(--content-border-color);
+  }
+
+  &__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--app-frame-padding);
+    color: var(--primary);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--primary);
+      background: var(--d-hover);
+    }
+  }
+
+  &__name {
+    overflow-wrap: anywhere;
+  }
+
+  &__excerpt {
+    color: var(--primary-medium);
+    font-size: var(--font-down-1);
+  }
+
+  &__columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+  }
+
+  // The viewer's controls sit in the card's header, before its close
+  // button, and the header names the board and leads back to all boards
+  &__board {
+    // The plugin sets these on the board page's body
+    --d-border-radius-small: calc(var(--d-border-radius) / 2);
+    --discourse-boards-column-card-gap: var(--space-2);
+    --discourse-boards-column-padding: var(--space-2);
+    --discourse-boards-card-reorder-duration: 280ms;
+    --discourse-boards-card-motion-easing: cubic-bezier(0.2, 0, 0, 1);
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: var(--space-3);
+
+    .discourse-boards-board-viewer {
+      flex: 1;
+      height: auto;
+      min-height: 0;
+    }
+
+    .discourse-boards-board-viewer__header {
+      > .back-button,
+      .discourse-boards-board-viewer__title {
+        display: none;
+      }
+    }
+
+    // Fullscreen would open under the rail; the board's page offers it
+    .discourse-boards-board-viewer__controls {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: calc(var(--space-2) + 2rem);
+      display: flex;
+      align-items: center;
+      height: var(--topic-breadcrumb-height);
+
+      > .btn:has(.d-icon-discourse-expand) {
+        display: none;
+      }
+    }
+
+    // As many of the board's columns as the card fits: one, until the card
+    // is widened from its gutter
+    .discourse-boards-board-container {
+      --boards-dock-gap: var(--space-3);
+      container-type: inline-size;
+      gap: var(--boards-dock-gap);
+      padding: 0 var(--app-frame-padding) var(--space-3);
+      scroll-padding-inline: var(--app-frame-padding);
+      scroll-snap-type: x mandatory;
+
+      > .discourse-boards-column {
+        --boards-dock-shown: 1;
+        width: calc(
+          (100cqi - (var(--boards-dock-shown) - 1) * var(--boards-dock-gap)) /
+            var(--boards-dock-shown)
+        );
+        scroll-snap-align: start;
+
+        @container (width >= 38rem) {
+          --boards-dock-shown: 2;
+        }
+
+        @container (width >= 58rem) {
+          --boards-dock-shown: 3;
+        }
+      }
+    }
+  }
+}
+
+// The board's menus (boards-dock-column.gjs) open over the card
+.has-docked-notifications .fk-d-menu[data-identifier^="boards-"] {
+  z-index: z("header") + 1;
 }
 
 // Chat's full page from its card shows the same arrows as a topic's full

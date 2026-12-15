@@ -4,15 +4,17 @@ import { getOwner } from "@ember/owner";
 import { trackedArray } from "@ember/reactive/collections";
 import Service, { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
 import { bind } from "discourse/lib/decorators";
 import Bookmark from "discourse/models/bookmark";
+import { boardsModule } from "../lib/boards-plugin";
 import { isDockAvailable } from "../lib/dock-available";
 
 /**
  * Whether the notifications column is open beside the content
- * (notifications-dock.gjs), and whether it shows notifications, or the
+ * (notifications-dock.gjs), and whether it shows notifications, the
  * user's bookmarks, drafts or assigned topics as their activity pages list
- * them.
+ * them, or boards.
  * Where there is no room for it, the bell stays in the sidebar's user panel
  * and opens a menu instead.
  */
@@ -22,6 +24,9 @@ export default class NotificationsDock extends Service {
   @service store;
 
   @tracked assignsList = null;
+  @tracked boardId = null;
+  @tracked boardList = null;
+  @tracked boardModel = null;
   @tracked bookmarks = null;
   @tracked drafts = null;
   @tracked loadingMoreBookmarks = false;
@@ -56,6 +61,10 @@ export default class NotificationsDock extends Service {
     return this.docked && this.view === "assigns";
   }
 
+  get boardsShown() {
+    return this.docked && this.view === "boards";
+  }
+
   // Offered only once there is something bookmarked
   get bookmarksAvailable() {
     return this.available && this.bookmarks?.length > 0;
@@ -69,6 +78,15 @@ export default class NotificationsDock extends Service {
   // The assign plugin adds `can_assign` to the current user
   get assignsEnabled() {
     return this.available && !!this.currentUser.can_assign;
+  }
+
+  // The boards plugin adds `can_see_any_boards` to the current user
+  get boardsAvailable() {
+    return (
+      this.available &&
+      !!this.currentUser.can_see_any_boards &&
+      !!boardsModule("models/board")
+    );
   }
 
   // Offered only once there is something assigned
@@ -102,6 +120,51 @@ export default class NotificationsDock extends Service {
       filter: `topics/messages-assigned/${this.currentUser.username_lower}`,
       params: { exclude_category_ids: [-1] },
     });
+  }
+
+  /**
+   * Loads the open boards the user can see, as the boards page does.
+   */
+  @bind
+  async loadBoards() {
+    const data = await ajax("/boards/api/boards.json");
+    this.boardList = data.boards.filter((board) => !board.archived);
+  }
+
+  /**
+   * Shows a board in the column, loaded as its page's route loads it.
+   *
+   * @param {number} id
+   */
+  @bind
+  async openBoard(id) {
+    this.boardId = id;
+    this.boardModel = null;
+    const Board = boardsModule("models/board").default;
+    const { sortCardsForColumn } = boardsModule("lib/boards-card-ordering");
+    try {
+      const data = await ajax(`/boards/api/boards/${id}.json`);
+      const model = await Board.createPayload(data);
+      model.board.columns = model.board.columns.map((column) => {
+        column.cards = sortCardsForColumn(column, column.cards || []);
+        return column;
+      });
+      if (this.boardId === id) {
+        this.boardModel = model;
+      }
+    } catch (error) {
+      if (this.boardId === id) {
+        this.showAllBoards();
+      }
+      popupAjaxError(error);
+    }
+  }
+
+  @bind
+  showAllBoards() {
+    this.boardId = null;
+    this.boardModel = null;
+    this.loadBoards();
   }
 
   /**
@@ -155,7 +218,7 @@ export default class NotificationsDock extends Service {
    * Opens the column on a view, swapping it if the column is open on another,
    * or closes it if it is already showing that view.
    *
-   * @param {"notifications"|"bookmarks"|"drafts"|"assigns"} view
+   * @param {"notifications"|"bookmarks"|"drafts"|"assigns"|"boards"} view
    */
   show(view) {
     if (this.docked && this.view === view) {
@@ -169,6 +232,13 @@ export default class NotificationsDock extends Service {
         this.loadBookmarks(true);
       } else if (view === "drafts") {
         this.loadDrafts();
+      } else if (view === "boards") {
+        // Back on the board last shown, afresh
+        if (this.boardId) {
+          this.openBoard(this.boardId);
+        } else {
+          this.loadBoards();
+        }
       }
     }
   }

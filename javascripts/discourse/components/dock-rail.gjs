@@ -17,10 +17,10 @@ import NotificationsBell from "./notifications-bell";
  * @component DockRail
  * A rail along the app frame's end edge, of what can open in the column
  * beside the content: notifications, a new topic, saved drafts, chat,
- * bookmarks and assignments. Each opens its card, or closes it when it's
- * the one open. While a draft is in progress, new topic stands in for core's
- * minimized composer, which dock-rail.scss hides, and is marked with a dot
- * while the draft is put away.
+ * bookmarks, assignments and boards. Each opens its card, or closes it when
+ * it's the one open. While a draft is in progress, new topic stands in for
+ * core's minimized composer, which dock-rail.scss hides, and is marked with a
+ * dot while the draft is put away.
  */
 export default class DockRail extends Component {
   @service chatDock;
@@ -86,6 +86,12 @@ export default class DockRail extends Component {
         open: this.notificationsDock.assignsShown,
         show: this.notificationsDock.assignsAvailable,
       },
+      {
+        name: "boards",
+        icon: "table-columns",
+        open: this.notificationsDock.boardsShown,
+        show: this.notificationsDock.boardsAvailable,
+      },
     ].filter((item) => item.show);
   }
 
@@ -99,6 +105,8 @@ export default class DockRail extends Component {
       this.notificationsDock.show("assigns");
     } else if (item.name === "drafts") {
       this.notificationsDock.show("drafts");
+    } else if (item.name === "boards") {
+      this.notificationsDock.show("boards");
     } else if (item.name === "new_topic") {
       if (this.composerDock.docked) {
         this.composer.shrink();

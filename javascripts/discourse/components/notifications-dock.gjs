@@ -8,9 +8,11 @@ import UserMenu from "discourse/components/user-menu/menu";
 import bodyClass from "discourse/helpers/body-class";
 import { bind } from "discourse/lib/decorators";
 import DButton from "discourse/ui-kit/d-button";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { i18n } from "discourse-i18n";
 import { slideOut } from "../lib/dock-ghost";
 import AssignsColumn from "./assigns-column";
+import BoardsDockColumn from "./boards-dock-column";
 import BookmarksColumn from "./bookmarks-column";
 import DraftsColumn from "./drafts-column";
 
@@ -18,9 +20,9 @@ import DraftsColumn from "./drafts-column";
  * @component NotificationsDock
  * Core's user menu in a card after the content, opened from the dock rail's
  * bell (notifications-bell.gjs) or the user menu's shortcut, or core's
- * user's bookmarks, drafts or assigned topics, opened from the rail. It stays open
- * as items are followed. Only one card docks at a time, so opening
- * it puts away the others.
+ * user's bookmarks, drafts or assigned topics, or boards, opened from the
+ * rail. It stays open as items are followed. Only one card docks at a time,
+ * so opening it puts away the others.
  */
 export default class NotificationsDock extends Component {
   @service appEvents;
@@ -76,6 +78,12 @@ export default class NotificationsDock extends Component {
     this.notificationsDock.toggle();
   }
 
+  get showsBoard() {
+    return (
+      this.notificationsDock.boardsShown && !!this.notificationsDock.boardId
+    );
+  }
+
   get title() {
     switch (this.notificationsDock.view) {
       case "bookmarks":
@@ -84,6 +92,11 @@ export default class NotificationsDock extends Component {
         return i18n("user_action_groups.15");
       case "assigns":
         return i18n(themePrefix("dock_rail.assigns"));
+      case "boards":
+        return (
+          this.notificationsDock.boardModel?.board.unicode_name ??
+          i18n(themePrefix("dock_rail.boards"))
+        );
       default:
         return i18n("user.notifications");
     }
@@ -98,7 +111,20 @@ export default class NotificationsDock extends Component {
         {{this.claimDock}}
         {{this.slideOutOnLeave}}
       >
-        <div class="notifications-dock__header">
+        <div
+          class={{dConcatClass
+            "notifications-dock__header"
+            (if this.showsBoard "--with-back")
+          }}
+        >
+          {{#if this.showsBoard}}
+            <DButton
+              @action={{this.notificationsDock.showAllBoards}}
+              @icon="chevron-left"
+              @title={{themePrefix "boards_column.all"}}
+              class="btn-transparent no-text notifications-dock__back"
+            />
+          {{/if}}
           <h2 class="notifications-dock__title">{{this.title}}</h2>
           <DButton
             @action={{this.close}}
@@ -113,6 +139,8 @@ export default class NotificationsDock extends Component {
           <DraftsColumn />
         {{else if this.notificationsDock.assignsShown}}
           <AssignsColumn />
+        {{else if this.notificationsDock.boardsShown}}
+          <BoardsDockColumn />
         {{else}}
           <UserMenu @closeUserMenu={{this.keepOpen}} />
         {{/if}}
