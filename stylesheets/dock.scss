@@ -219,9 +219,12 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
     margin: 0;
   }
 
-  // Core pins the header under the page's; here the column scrolls
+  // The header row only labels the list here. Core also puts an open
+  // topic's suggested and related tabs in every topic list's header, not
+  // only those under the topic (topic-list/header/topic-cell.gjs). Hidden
+  // until core shows them only there; the header could come back then.
   .topic-list-header {
-    top: 0;
+    display: none;
   }
 
   .topic-list-item.is-current-topic {
