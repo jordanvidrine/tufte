@@ -2,7 +2,7 @@
 //
 // Without core's timeline column the posts would hug one side of the card,
 // so they and what follows them are centred as one column. Desktop only, as
-// is the timeline transformer (basic.gjs).
+// is the timeline transformer (tufte.gjs).
 .desktop-view {
   --topic-column-width: calc(
     var(--topic-avatar-width) + var(--topic-body-width) + 2 *

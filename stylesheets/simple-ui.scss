@@ -253,7 +253,7 @@
 }
 
 // Posters overlap, each ringed in the row's background so they read apart.
-// The whole row opens its topic (basic.gjs).
+// The whole row opens its topic (tufte.gjs).
 .topic-list-item {
   --posters-ring-color: var(--topic-list-item-background-color);
   --posters-overlap: 0.375rem;

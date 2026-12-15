@@ -17,7 +17,7 @@ import { i18n } from "discourse-i18n";
  * @component Siderail
  * A rail of places along the app frame's start edge: home, chat, the AI
  * bot, messages and, for staff, admin. The sidebar follows the place
- * (basic.gjs, siderail.scss): chat's panel for chat, the forum's sections
+ * (tufte.gjs, siderail.scss): chat's panel for chat, the forum's sections
  * elsewhere. Chat carries its unread indicator, and messages their count.
  */
 export default class Siderail extends Component {

@@ -10,7 +10,7 @@ import DockPreference from "../lib/dock-preference";
  * content's full width, as chosen from the topic bar (topic-breadcrumb.gjs)
  * and kept for later visits, page loads included. A topic opened while a
  * card fills the column takes the full width until switched or left, so
- * closing the card doesn't move it. Looked up at boot (basic.gjs), so it
+ * closing the card doesn't move it. Looked up at boot (tufte.gjs), so it
  * sees the first page load.
  */
 export default class TopicSplit extends Service {

@@ -9,7 +9,7 @@ import { i18n } from "discourse-i18n";
 
 /**
  * @component TopicListMeta
- * On desktop, in place of core's columns (basic.gjs) and once a topic has
+ * On desktop, in place of core's columns (tufte.gjs) and once a topic has
  * replies: its reply count and who replied last, after its category and
  * tags. Core marks the latest of a topic's posters.
  *
