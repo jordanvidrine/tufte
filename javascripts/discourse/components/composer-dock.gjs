@@ -24,7 +24,9 @@ export default class ComposerDock extends Component {
 
   // Slides out as it leaves the card for the bottom of the page
   slideOutOnLeave = modifier(() => {
-    const card = watchCard(() => document.getElementById("reply-control"));
+    const card = watchCard(() => document.getElementById("reply-control"), {
+      quiet: "#reply-control .d-editor",
+    });
     return () => {
       card.stop();
       slideOut(card.take(), "--dock-column-width");

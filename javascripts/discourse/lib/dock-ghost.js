@@ -80,12 +80,29 @@ function ghostOf(copy, widthProperty) {
  * close it lands: by the time the card is gone, core has emptied it.
  *
  * @param {() => HTMLElement | null} find - Looks up the card.
+ * @param {object} [options]
+ * @param {string} [options.quiet] - Where in the card a click can't close
+ *   it, so it isn't copied for one: where people write and read.
+ * @param {{ scroller: string, list: string }} [options.messages] - A long
+ *   scrolled list, of which only what's in view is copied.
  * @returns {{ take: () => HTMLElement | null, stop: () => void }}
  */
-export function watchCard(find) {
+export function watchCard(find, { quiet, messages } = {}) {
+  if (reducedMotion()) {
+    return { take: () => null, stop() {} };
+  }
+
   let copy = null;
   const update = () => {
-    copy = find()?.cloneNode(true) ?? copy;
+    const card = find();
+    if (card) {
+      copy = messages ? copyInView(card, messages) : card.cloneNode(true);
+    }
+  };
+  const onPointer = (event) => {
+    if (!quiet || !event.target.closest?.(quiet)) {
+      update();
+    }
   };
   const onKey = (event) => {
     if (
@@ -97,14 +114,50 @@ export function watchCard(find) {
   };
 
   update();
-  document.addEventListener("pointerdown", update, true);
+  document.addEventListener("pointerdown", onPointer, true);
   document.addEventListener("keydown", onKey, true);
 
   return {
     take: () => copy,
     stop() {
-      document.removeEventListener("pointerdown", update, true);
+      document.removeEventListener("pointerdown", onPointer, true);
       document.removeEventListener("keydown", onKey, true);
     },
   };
+}
+
+function copyInView(card, { scroller, list }) {
+  const view = card.querySelector(scroller)?.getBoundingClientRect();
+  const items = card.querySelector(list);
+  if (!view || !items) {
+    return card.cloneNode(true);
+  }
+
+  return copyAround(card, items, (item) => {
+    const rect = item.getBoundingClientRect();
+    return rect.bottom > view.top && rect.top < view.bottom;
+  });
+}
+
+// The node copied whole, except the list's items, of which only those kept
+function copyAround(node, list, keep) {
+  if (node === list) {
+    const copy = node.cloneNode(false);
+    for (const item of node.children) {
+      if (keep(item)) {
+        copy.append(item.cloneNode(true));
+      }
+    }
+    return copy;
+  }
+
+  if (!node.contains(list)) {
+    return node.cloneNode(true);
+  }
+
+  const copy = node.cloneNode(false);
+  for (const child of node.childNodes) {
+    copy.append(copyAround(child, list, keep));
+  }
+  return copy;
 }

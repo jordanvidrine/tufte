@@ -14,8 +14,16 @@ export default class ChatDock extends Component {
   @service chatDock;
 
   slideOutOnLeave = modifier(() => {
-    const card = watchCard(() =>
-      document.querySelector(".chat-drawer-outlet-container .chat-drawer")
+    const card = watchCard(
+      () =>
+        document.querySelector(".chat-drawer-outlet-container .chat-drawer"),
+      {
+        quiet: ".chat-messages-scroller, .chat-composer__input-container",
+        messages: {
+          scroller: ".chat-messages-scroller",
+          list: ".chat-messages-container",
+        },
+      }
     );
     return () => {
       card.stop();
