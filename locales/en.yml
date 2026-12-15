@@ -13,6 +13,7 @@ en:
   list_filters:
     clear: "Remove filter"
   topic_breadcrumb:
+    jump_end: "Jump to the last post"
     messages: "Messages"
     parents: "Parent categories"
     tags: "Tags"

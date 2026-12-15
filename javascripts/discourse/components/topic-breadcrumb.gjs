@@ -194,6 +194,12 @@ export default class TopicBreadcrumb extends Component {
     this.topicController.replyToPost(null);
   }
 
+  // Until the last post is reached, as the timeline shows it
+  get canJumpEnd() {
+    const state = this.timelineState;
+    return this.showTimeline && !!state && state.current < state.total;
+  }
+
   @action
   startEditing(event) {
     event?.preventDefault();
@@ -437,6 +443,15 @@ export default class TopicBreadcrumb extends Component {
                   @toggleMultiSelect={{this.topicController.toggleMultiSelect}}
                   @toggleVisibility={{this.topicController.toggleVisibility}}
                   @topic={{this.timelineTopic}}
+                />
+              {{/if}}
+
+              {{#if this.canJumpEnd}}
+                <DButton
+                  class="btn-transparent topic-breadcrumb__action topic-breadcrumb__jump-end"
+                  @action={{this.topicController.jumpEnd}}
+                  @icon="arrow-down"
+                  @title={{themePrefix "topic_breadcrumb.jump_end"}}
                 />
               {{/if}}
 
