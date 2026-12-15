@@ -30,6 +30,23 @@ import TopicSplit from "../components/topic-split";
 import TopicTags from "../components/topic-tags";
 import UserPanel from "../components/user-panel";
 
+// What in a row is its own control, which a click on the row leaves alone
+const ROW_CONTROLS = [
+  "a",
+  "button",
+  "input",
+  "label",
+  "select",
+  "textarea",
+  "details",
+  "summary",
+  "[contenteditable]",
+  "[role=button]",
+  "[role=link]",
+  "[tabindex]:not([tabindex='-1'])",
+  ".select-kit",
+].join(", ");
+
 export default apiInitializer((api) => {
   const site = api.container.lookup("service:site");
 
@@ -171,7 +188,8 @@ export default apiInitializer((api) => {
         ?.querySelector("a.raw-topic-link");
       if (
         !title ||
-        event.target.closest("a, button, input, label, details, .select-kit") ||
+        event.defaultPrevented ||
+        event.target.closest(ROW_CONTROLS) ||
         window.getSelection()?.toString()
       ) {
         return next();
