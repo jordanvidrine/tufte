@@ -25,7 +25,6 @@ export default class TopicsColumnViews extends Component {
 
   #dMenu = null;
 
-  // Built as core builds the list's nav, without its categories page
   get views() {
     const { category, noSubcategories, tag, view } = this.args.state;
     return NavItem.buildList(category, {

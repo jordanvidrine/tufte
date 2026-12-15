@@ -44,7 +44,6 @@ export default class ListViewsMenu extends Component {
     );
   }
 
-  /** The chosen subset, shown after the view's name on the trigger. */
   get currentSubsetLabel() {
     return this.subsets.find((subset) => subset.key === this.#currentSubset)
       ?.label;

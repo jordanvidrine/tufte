@@ -16,7 +16,7 @@ import UserMenuPopover from "./user-menu-popover";
  * @component UserPanel
  * The panel at the foot of the sidebar: the profile menu behind your name
  * and, where the notifications column has no room, notifications behind
- * the bell (the siderail has it otherwise).
+ * the bell (the dock rail has it otherwise).
  * Signed-out visitors get log in and sign up.
  */
 export default class UserPanel extends Component {
@@ -78,8 +78,6 @@ export default class UserPanel extends Component {
       identifier: "sidebar-user-menu",
       component: UserMenuPopover,
       placement: "top-start",
-      // Fixed, as the panel is: absolute content starts at the top of the
-      // page, and the user menu focuses it before it is placed, scrolling there
       strategy: "fixed",
       modalForMobile: true,
     });
@@ -133,7 +131,6 @@ export default class UserPanel extends Component {
             {{/if}}
           </span>
         </button>
-        {{! The siderail has it where the column has room }}
         {{#unless this.activityDock.available}}
           <DButton
             @icon="bell"

@@ -150,7 +150,6 @@ export default class Siderail extends Service {
     return getURL("/");
   }
 
-  // Otherwise the busiest channel, or the latest conversation
   get chatUrl() {
     if (this.#canReturnTo(this.lastChatUrl)) {
       return this.lastChatUrl;

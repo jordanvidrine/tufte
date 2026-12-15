@@ -33,7 +33,6 @@ export default class WidthPreference {
     this.#keyValueStore.set({ key: this.#key, value: String(size) });
   }
 
-  /** Back to the stylesheet's width. */
   reset() {
     this.#keyValueStore.remove(this.#key);
     this.#element.style.removeProperty(this.#property);

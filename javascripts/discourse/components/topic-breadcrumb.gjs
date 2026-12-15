@@ -200,7 +200,6 @@ export default class TopicBreadcrumb extends Component {
     this.topicController.replyToPost(null);
   }
 
-  // Until the last post is reached, as the timeline shows it
   get canJumpEnd() {
     const state = this.timelineState;
     return this.showTimeline && !!state && state.current < state.total;

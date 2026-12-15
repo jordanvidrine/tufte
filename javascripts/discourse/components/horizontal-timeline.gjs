@@ -143,7 +143,6 @@ export default class HorizontalTimeline extends Component {
     return Math.max(0, Math.min(1, fromStart / rect.width));
   }
 
-  // The line runs from the start edge, the right one in RTL
   get #rtl() {
     return (
       !!this.#trackElement &&
@@ -178,7 +177,6 @@ export default class HorizontalTimeline extends Component {
     }
   }
 
-  // The preview under the pointer wins while a drag is in progress.
   @bind
   _postScrolled(event) {
     if (this.state.dragging) {

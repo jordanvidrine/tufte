@@ -25,7 +25,6 @@ export default class DockAnimation extends Component {
       // land, so the content's transition is on from the start
       next(() => document.body.classList.add("dock-transitions"));
     } else if (this.#state !== state && !this.#open(this.#state)) {
-      // Opening the column; a card taking another's place just swaps in
       cancel(this.#timer);
       document.body.classList.add("dock-animate");
       this.#timer = later(

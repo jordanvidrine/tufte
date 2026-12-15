@@ -1,6 +1,5 @@
 const PREFIX = "discourse/plugins/boards/discourse/";
 
-// What the theme uses of the plugin: a module's path, and its export
 const PARTS = {
   Board: ["models/board", "default"],
   BoardViewer: ["components/boards-board-viewer", "default"],

@@ -116,8 +116,6 @@ export default class BoardsDockColumn extends Component {
         ? event.target.closest(".discourse-boards-column[data-column-id]")
         : null;
 
-    // With a column or two in view, the board scrolls to the next as a
-    // topic nears its edge
     const scrollAtEdge = (event) => {
       const board = element.querySelector(".discourse-boards-board-container");
       const rect = board?.getBoundingClientRect();

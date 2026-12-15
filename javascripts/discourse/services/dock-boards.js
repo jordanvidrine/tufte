@@ -32,7 +32,6 @@ export default class DockBoards extends Service {
     return boardsPlugin();
   }
 
-  /** Back on the board last shown, or the list. */
   @bind
   load() {
     return this.boardId ? this.open(this.boardId) : this.loadList();

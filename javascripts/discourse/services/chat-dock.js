@@ -73,7 +73,6 @@ export default class ChatDock extends Service {
     });
   }
 
-  /** Opens chat in its card, or closes it there. */
   toggle() {
     if (this.docked) {
       this.chatStateManager.didCloseDrawer();

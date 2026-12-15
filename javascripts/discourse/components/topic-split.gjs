@@ -9,6 +9,10 @@ import { i18n } from "discourse-i18n";
 import { slideOutAfterRender } from "../lib/dock-ghost";
 import TopicsColumn from "./topics-column";
 
+function isTopic(routeInfo) {
+  return !!routeInfo?.name?.startsWith("topic.");
+}
+
 /**
  * @component TopicSplit
  * On a topic, the topic list beside it (topics-column.gjs): the topic's own
@@ -18,10 +22,6 @@ import TopicsColumn from "./topics-column";
  * and on (topic-split.js). Closed to a list, the topic slides out as the
  * cards beside the content do.
  */
-function isTopic(routeInfo) {
-  return !!routeInfo?.name?.startsWith("topic.");
-}
-
 export default class TopicSplit extends Component {
   @service router;
   @service topicSplit;

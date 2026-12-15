@@ -19,7 +19,6 @@ export default class DockDrafts extends Service {
     return get(this.currentUser, "draft_count") > 0;
   }
 
-  /** Loads the drafts afresh. */
   @bind
   async load() {
     const stream = this.currentUser.userDraftsStream;

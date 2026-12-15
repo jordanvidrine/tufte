@@ -104,7 +104,6 @@ export default class ActivityDock extends Service {
     this.open = false;
   }
 
-  /** Loads the view shown afresh. */
   @bind
   reload() {
     this.#provider?.load();

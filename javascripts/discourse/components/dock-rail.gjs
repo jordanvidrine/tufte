@@ -33,7 +33,6 @@ export default class DockRail extends Component {
     return isDockAvailable(getOwner(this));
   }
 
-  // A draft the composer would dock with, open or minimized
   get hasDraft() {
     const state = get(this.composer, "model.composeState");
     return (

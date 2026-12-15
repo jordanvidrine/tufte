@@ -94,7 +94,6 @@ export default class PageBar extends Component {
     );
   }
 
-  // The search page has its own search field
   get showSearch() {
     return this.router.currentRouteName !== "full-page-search";
   }

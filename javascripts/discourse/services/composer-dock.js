@@ -56,7 +56,6 @@ export default class ComposerDock extends Service {
     }
   }
 
-  /** Drops the copy once the save is over, so it isn't kept in memory. */
   releaseSnapshot() {
     if (get(this.composer, "model.composeState") !== Composer.SAVING) {
       this.snapshot = null;

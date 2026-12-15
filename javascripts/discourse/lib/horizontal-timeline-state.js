@@ -26,9 +26,7 @@ export default class HorizontalTimelineState {
 
   topic;
 
-  /** 1-based index of the first unread post, fixed when the topic is entered. */
   #firstUnreadIndex = null;
-
   #unreadReached = tracked(false);
 
   /**
@@ -44,7 +42,6 @@ export default class HorizontalTimelineState {
     this.setPosition(index, this.#percentFor(index));
   }
 
-  /** Date formatted the way core's timeline scroller formats it. */
   get formattedDate() {
     return this.date ? timelineDate(this.date) : null;
   }

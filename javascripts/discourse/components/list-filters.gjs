@@ -76,7 +76,6 @@ export default class ListFilters extends Component {
     return !!this.args.tag;
   }
 
-  // Back to the parent category, keeping the tag, as "all categories" does.
   @action
   clearCategory(filter) {
     if (this.args.onPickCategory) {

@@ -2,7 +2,6 @@ import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import bodyClass from "discourse/helpers/body-class";
 
-// Pages core and plugins leave unmarked, by route
 const CLASSES = {
   "userActivity.drafts": "user-drafts-page",
   "live-room": "live-room-route",

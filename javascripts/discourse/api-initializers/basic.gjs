@@ -30,7 +30,6 @@ import TopicSplit from "../components/topic-split";
 import TopicTags from "../components/topic-tags";
 import UserPanel from "../components/user-panel";
 
-// What in a row is its own control, which a click on the row leaves alone
 const ROW_CONTROLS = [
   "a",
   "button",
@@ -235,10 +234,8 @@ export default apiInitializer((api) => {
     ({ value }) => (site.desktopView ? false : value)
   );
 
-  // The sidebar follows the siderail's place: chat's panel for chat, the
-  // forum's (without chat) everywhere else. No viewport
-  // check: core reads the panel during boot, before one is allowed, and
-  // without the rail these are the panels chat picks anyway.
+  // No viewport check: core reads the panel during boot, before one is
+  // allowed, and without the rail these are the panels chat picks anyway.
   api.registerValueTransformer("sidebar-panel", ({ value }) => {
     if (!api.getCurrentUser()) {
       return value;

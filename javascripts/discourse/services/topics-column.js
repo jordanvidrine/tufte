@@ -21,9 +21,7 @@ export default class TopicsColumn extends Service {
   /** @type {import("../lib/list-filter").ListState | null} */
   @tracked chosen = null;
 
-  /** Whether the list shown failed to load, for trying again. */
   @tracked failed = false;
-
   @tracked loading = false;
 
   #lastViewed = null;
@@ -89,7 +87,6 @@ export default class TopicsColumn extends Service {
     }
   }
 
-  /** Shows the list with these of its filters changed. */
   filter(changes) {
     this.chosen = { ...this.state, ...changes };
     this.#loadOwn();

@@ -24,7 +24,11 @@ export default class ListBreadcrumb extends Component {
   @service site;
   @service siteSettings;
 
-  // bar can come back to one line.
+  /**
+   * Stacks the bar when its path wouldn't fit beside core's actions, which
+   * are laid over its end (list-breadcrumb.scss). Measured unstacked, so the
+   * bar can come back to one line.
+   */
   fitToActions = modifier((bar) => {
     const container = bar.querySelector(".topic-breadcrumb__container");
     const path = bar.querySelector(".topic-breadcrumb__path");
@@ -125,9 +129,6 @@ export default class ListBreadcrumb extends Component {
   get #additionalTags() {
     return this.#attributes?.additionalTags;
   }
-
-  // Stacks the bar when its path wouldn't fit beside core's actions, which
-  // are laid over its end (list-breadcrumb.scss). Measured unstacked, so the
 
   get #attributes() {
     return this.router.currentRoute?.attributes;

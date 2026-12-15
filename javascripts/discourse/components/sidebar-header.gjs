@@ -73,7 +73,6 @@ export default class SidebarHeader extends Component {
     this.composer.openNewTopic({ category: this.discovery.category });
   }
 
-  // As the AI bot's own button, and the question box takes focus
   async #newConversation() {
     this.appEvents.trigger("discourse-ai:new-conversation-btn-clicked");
 

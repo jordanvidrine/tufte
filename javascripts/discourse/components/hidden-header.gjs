@@ -36,8 +36,6 @@ export default class HiddenHeader extends Component {
    * Core only writes its offsets when they change, and an unset offset equals
    * a hidden header's zero, so they are seeded here. This render read them,
    * so the writes wait for it to finish.
-   *
-   * The frame inset goes with the hidden header, so teardown clears it.
    */
   seedOffsets = modifier(() => {
     scheduleOnce("afterRender", this, this.#applyOffsets);
