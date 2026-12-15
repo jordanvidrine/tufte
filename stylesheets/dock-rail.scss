@@ -91,7 +91,12 @@ body.has-app-frame.has-dock-rail {
 }
 
 @keyframes dock-slide-out {
+  from {
+    clip-path: var(--dock-slide-clip-to);
+  }
+
   to {
     translate: var(--dock-slide-from);
+    clip-path: var(--dock-slide-clip-from);
   }
 }

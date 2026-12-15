@@ -12,16 +12,31 @@
   // (frame-gutters.gjs)
   --dock-column-width: clamp(22rem, 30vw, 40rem);
   --dock-slide-from: calc(100% + var(--app-frame-gap));
+
+  // What of a sliding card shows: none of it past the column's end edge, so
+  // it never crosses the gap before the rail. Moved as far as the card is.
+  --dock-slide-clip-from: inset(
+    0 calc(100% + var(--app-frame-gap)) 0 0 round var(--app-frame-radius)
+  );
+  --dock-slide-clip-to: inset(0 round var(--app-frame-radius));
 }
 
 .rtl {
   --dock-slide-from: calc(-100% - var(--app-frame-gap));
+  --dock-slide-clip-from: inset(
+    0 0 0 calc(100% + var(--app-frame-gap)) round var(--app-frame-radius)
+  );
 }
 
 // From off the page's end edge (app-frame.scss)
 @keyframes dock-slide-in {
   from {
     translate: var(--dock-slide-from);
+    clip-path: var(--dock-slide-clip-from);
+  }
+
+  to {
+    clip-path: var(--dock-slide-clip-to);
   }
 }
 
