@@ -378,8 +378,7 @@
   }
 }
 
-// A topic's tags (topic-tags.gjs): a tag icon, the first tag's name as
-// text rather than a pill, and "+N" opening the rest
+// A topic's tags (topic-tags.gjs): a tag icon, then names rather than pills
 .topic-tags {
   display: inline-flex;
   align-items: center;
@@ -393,32 +392,6 @@
   > .discourse-tags .discourse-tag {
     padding: 0;
     background: none;
-  }
-
-  &__more.btn {
-    min-height: 0;
-    padding: 0 var(--space-1);
-    font-size: var(--font-down-1);
-    color: var(--tag-text-color);
-  }
-}
-
-.topic-tags__list {
-  max-width: 20rem;
-  padding: var(--space-3);
-
-  // As the list's row, which its tags take their size from
-  font-size: var(--font-down-2-rem);
-
-  .discourse-tags {
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .discourse-tag:hover,
-  .discourse-tag:focus-visible {
-    background-color: var(--rule);
-    color: var(--primary);
   }
 }
 
