@@ -213,6 +213,16 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    .empty-state__container {
+      padding: var(--space-8) var(--app-frame-padding);
+    }
+
+    // The previous list stays while the next loads
+    &.is-loading .topic-list {
+      opacity: 0.5;
+      transition: opacity 0.2s 0.15s;
+    }
   }
 
   .topic-list {

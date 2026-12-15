@@ -4,7 +4,9 @@ import { service } from "@ember/service";
 import BasicTopicList from "discourse/components/basic-topic-list";
 import BulkSelectHelper from "discourse/lib/bulk-select-helper";
 import DLoadMore from "discourse/ui-kit/d-load-more";
+import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import { listCategories } from "../lib/list-categories";
+import DockLoadError from "./dock-load-error";
 import ListFilters from "./list-filters";
 import TopicsColumnViews from "./topics-column-views";
 
@@ -105,8 +107,15 @@ export default class TopicsColumn extends Component {
         <span class="topic-breadcrumb__divider"></span>
         <TopicsColumnViews @onPick={{this.pickView}} @state={{this.state}} />
       </div>
-      <div class="topics-column__body">
-        {{#if this.list}}
+      <div
+        class={{dConcatClass
+          "topics-column__body"
+          (if this.topicsColumn.loading "is-loading")
+        }}
+      >
+        {{#if this.topicsColumn.failed}}
+          <DockLoadError @onRetry={{this.topicsColumn.retry}} />
+        {{else if this.list}}
           <DLoadMore
             @action={{this.loadMore}}
             @enabled={{this.list.canLoadMore}}

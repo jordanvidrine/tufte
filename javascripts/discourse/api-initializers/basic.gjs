@@ -194,6 +194,8 @@ export default apiInitializer((api) => {
   // (topic-split.gjs)
   const router = api.container.lookup("service:router");
   api.container.lookup("service:topic-split");
+  // Early, to hear the first list's URL
+  api.container.lookup("service:topics-column");
   api.registerValueTransformer(
     "topic-list-item-class",
     ({ value, context: { topic } }) => {

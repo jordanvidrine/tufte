@@ -36,7 +36,11 @@ export function readListFilter(list) {
     view,
     subset: list?.listParams?.subset ?? list?.params?.subset ?? null,
     category,
-    noSubcategories: filter.startsWith("c/") && /\/\d+\/none\//.test(filter),
+    noSubcategories: filter.startsWith("c/")
+      ? /\/\d+\/none\//.test(filter)
+      : // In a tag's path, a `none` before the tag; alone, it means untagged
+        filter.startsWith("tags/c/") &&
+        /\/\d+\/none\/(?!l\/)[^/]+\/\d+/.test(filter),
     tag,
   };
 }

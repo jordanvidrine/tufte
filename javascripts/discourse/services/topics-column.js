@@ -1,7 +1,11 @@
 import { tracked } from "@glimmer/tracking";
 import { get } from "@ember/object";
 import Service, { service } from "@ember/service";
+import { bind } from "discourse/lib/decorators";
 import { readListFilter, writeListFilter } from "../lib/list-filter";
+
+const LIST_ROUTE =
+  /^(discovery\.(?!categories)|tag\.(?!edit|legacyRedirect)|tags\.(?!index|legacyRedirect))/;
 
 /**
  * Which list the topic list beside a topic shows (topics-column.gjs). It
@@ -10,16 +14,40 @@ import { readListFilter, writeListFilter } from "../lib/list-filter";
  * own.
  */
 export default class TopicsColumn extends Service {
+  @service router;
   @service session;
   @service store;
 
   /** @type {import("../lib/list-filter").ListState | null} */
   @tracked chosen = null;
 
+  /** Whether the list shown failed to load, for trying again. */
+  @tracked failed = false;
+
+  @tracked loading = false;
+
   #lastViewed = null;
+  #lastViewedURL = null;
   #latest = tracked(null);
-  #loadingLatest = false;
   #own = tracked(null);
+
+  // The list's own URL, query included, which a filter rebuilt from the
+  // list can't always say (tag intersections, sorting, periods)
+  #followRoute = () => {
+    if (LIST_ROUTE.test(this.router.currentRouteName ?? "")) {
+      this.#lastViewedURL = this.router.currentURL;
+    }
+  };
+
+  constructor() {
+    super(...arguments);
+    this.router.on("routeDidChange", this.#followRoute);
+  }
+
+  willDestroy() {
+    super.willDestroy(...arguments);
+    this.router.off("routeDidChange", this.#followRoute);
+  }
 
   // Through `get`: core sets it with `set`. Core clears it while the next
   // list loads, as the column closes to it, so the last one stays till then.
@@ -38,9 +66,19 @@ export default class TopicsColumn extends Service {
     return this.chosen ?? readListFilter(this.list);
   }
 
+  /** Where the list beside a topic is on its own. */
+  get url() {
+    if (!this.chosen && this.#lastViewed && this.#lastViewedURL) {
+      return this.#lastViewedURL;
+    }
+    const { subset } = this.state;
+    const path = `/${writeListFilter(this.state)}`;
+    return subset ? `${path}?subset=${subset}` : path;
+  }
+
   /** Loads Latest when no list has been viewed yet, as on a topic's link. */
   ensureList() {
-    if (!this.list && !this.chosen && !this.#loadingLatest) {
+    if (!this.list && !this.chosen && !this.loading) {
       this.#loadLatest();
     }
   }
@@ -51,34 +89,57 @@ export default class TopicsColumn extends Service {
     this.#loadOwn();
   }
 
+  @bind
+  retry() {
+    if (this.chosen) {
+      this.#loadOwn();
+    } else {
+      this.ensureList();
+    }
+  }
+
   async #loadLatest() {
-    this.#loadingLatest = true;
+    this.loading = true;
+    this.failed = false;
     try {
       this.#latest.value = await this.store.findFiltered("topicList", {
         filter: "latest",
       });
+    } catch {
+      this.failed = !this.chosen;
     } finally {
-      this.#loadingLatest = false;
+      this.loading = false;
     }
   }
 
+  // The list shown stays until the next one arrives
   async #loadOwn() {
     const filter = writeListFilter(this.chosen);
-    this.#own.value = null;
     const { subset } = this.chosen;
-    const list = await this.store.findFiltered("topicList", {
-      filter,
-      params: subset ? { subset } : {},
-    });
-    list.set("listParams", subset ? { subset } : {});
-
-    // Unless filtered again meanwhile
-    if (
+    const isCurrent = () =>
       this.chosen &&
       writeListFilter(this.chosen) === filter &&
-      this.chosen.subset === subset
-    ) {
-      this.#own.value = list;
+      this.chosen.subset === subset;
+
+    this.loading = true;
+    this.failed = false;
+    try {
+      const list = await this.store.findFiltered("topicList", {
+        filter,
+        params: subset ? { subset } : {},
+      });
+      list.set("listParams", subset ? { subset } : {});
+      if (isCurrent()) {
+        this.#own.value = list;
+      }
+    } catch {
+      if (isCurrent()) {
+        this.failed = true;
+      }
+    } finally {
+      if (isCurrent()) {
+        this.loading = false;
+      }
     }
   }
 }

@@ -4,7 +4,6 @@ import Service, { service } from "@ember/service";
 import DiscourseURL from "discourse/lib/url";
 import { isDockAvailable } from "../lib/dock-available";
 import DockPreference from "../lib/dock-preference";
-import { writeListFilter } from "../lib/list-filter";
 
 /**
  * Whether a topic sits beside the topic list (topic-split.gjs) or takes the
@@ -87,11 +86,7 @@ export default class TopicSplit extends Service {
 
   /** Leaves the topic for the list beside it, across the full width. */
   closeTopic() {
-    const state = this.topicsColumn.state;
-    const path = `/${writeListFilter(state)}`;
-    DiscourseURL.routeTo(
-      state.subset ? `${path}?subset=${state.subset}` : path
-    );
+    DiscourseURL.routeTo(this.topicsColumn.url);
   }
 
   toggle() {

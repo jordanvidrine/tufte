@@ -47,6 +47,9 @@ en:
     empty: "There are no boards to show"
   topics_column:
     label: "Topics"
+  dock_load_error:
+    title: "This couldn't be loaded"
+    retry: "Try again"
   frame_gutter:
     sidebar: "Resize sidebar"
     column: "Resize the column"
