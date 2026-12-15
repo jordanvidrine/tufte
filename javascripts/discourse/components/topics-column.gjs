@@ -5,6 +5,7 @@ import BasicTopicList from "discourse/components/basic-topic-list";
 import BulkSelectHelper from "discourse/lib/bulk-select-helper";
 import DLoadMore from "discourse/ui-kit/d-load-more";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
+import { followTrackingState } from "../lib/follow-tracking-state";
 import { listCategories } from "../lib/list-categories";
 import DockLoadError from "./dock-load-error";
 import ListFilters from "./list-filters";
@@ -27,6 +28,7 @@ export default class TopicsColumn extends Component {
   constructor() {
     super(...arguments);
     this.topicsColumn.ensureList();
+    followTrackingState(this, () => this.list?.topics);
   }
 
   get list() {

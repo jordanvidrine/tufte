@@ -5,6 +5,7 @@ import BasicTopicList from "discourse/components/basic-topic-list";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import DLoadMore from "discourse/ui-kit/d-load-more";
 import { i18n } from "discourse-i18n";
+import { followTrackingState } from "../lib/follow-tracking-state";
 import DockLoadError from "./dock-load-error";
 
 /**
@@ -14,6 +15,11 @@ import DockLoadError from "./dock-load-error";
  */
 export default class AssignsColumn extends Component {
   @service dockAssigns;
+
+  constructor() {
+    super(...arguments);
+    followTrackingState(this, () => this.list?.topics);
+  }
 
   get list() {
     return this.dockAssigns.list;
