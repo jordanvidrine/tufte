@@ -14,10 +14,8 @@ import DockPreference from "../lib/dock-preference";
  * sees the first page load.
  */
 export default class TopicSplit extends Service {
-  @service chatDock;
-  @service composerDock;
+  @service dockManager;
   @service keyValueStore;
-  @service notificationsDock;
   @service router;
   @service topicsColumn;
 
@@ -45,12 +43,8 @@ export default class TopicSplit extends Service {
     this.router.off("routeDidChange", this.#followRoute);
   }
 
-  get #cards() {
-    return [this.composerDock, this.chatDock, this.notificationsDock];
-  }
-
   get #cardDocked() {
-    return this.#cards.some((card) => card.docked);
+    return this.dockManager.active !== null;
   }
 
   get #onTopic() {
@@ -72,7 +66,7 @@ export default class TopicSplit extends Service {
   /**
    * Whether the topic was beside its list until this card docked.
    *
-   * @param {object} card - The docking card's service.
+   * @param {import("./dock-manager").DockCard} card - The docking card.
    * @returns {boolean}
    */
   wasActiveBefore(card) {
@@ -80,7 +74,7 @@ export default class TopicSplit extends Service {
       this.#onTopic &&
       this.preference.enabled &&
       !this.fullWidth &&
-      !this.#cards.some((other) => other !== card && other.docked)
+      this.dockManager.docked.every((other) => other === card)
     );
   }
 

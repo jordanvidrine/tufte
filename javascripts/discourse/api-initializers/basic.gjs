@@ -8,6 +8,7 @@ import ChatSidebarButton from "../components/chat-sidebar-button";
 import ComposerDock from "../components/composer-dock";
 import ComposerDockToggle from "../components/composer-dock-toggle";
 import DockAnimation from "../components/dock-animation";
+import DockClaims from "../components/dock-claims";
 import DockRail from "../components/dock-rail";
 import FrameGutters from "../components/frame-gutters";
 import HiddenHeader from "../components/hidden-header";
@@ -251,6 +252,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("below-site-header", ChatHeaderSearch);
   api.renderInOutlet("below-site-header", ChatSidebarButton);
   api.renderInOutlet("below-site-header", DockAnimation);
+  api.renderInOutlet("below-site-header", DockClaims);
   api.renderInOutlet("below-site-header", FrameGutters);
   api.renderInOutlet("below-site-header", SearchShortcut);
   api.renderInOutlet("below-site-header", Siderail);

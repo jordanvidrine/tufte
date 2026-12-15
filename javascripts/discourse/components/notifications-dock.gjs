@@ -1,7 +1,6 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
 import { action } from "@ember/object";
-import { next } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import UserMenu from "discourse/components/user-menu/menu";
@@ -21,32 +20,16 @@ import DraftsColumn from "./drafts-column";
  * Core's user menu in a card after the content, opened from the dock rail's
  * bell (notifications-bell.gjs) or the user menu's shortcut, or core's
  * user's bookmarks, drafts or assigned topics, or boards, opened from the
- * rail. It stays open as items are followed. Only one card docks at a time,
- * so opening it puts away the others.
+ * rail. It stays open as items are followed.
  */
 export default class NotificationsDock extends Component {
   @service appEvents;
-  @service chatDock;
-  @service composerDock;
   @service header;
   @service notificationsDock;
-  @service topicSplit;
 
   slideOutOnLeave = modifier(
     (element) => () => slideOut(element.cloneNode(true), "--dock-column-width")
   );
-
-  // A topic beside its list closes rather than taking the content's width.
-  // Checked in `next`, untracked, so other cards leaving can't rerun this.
-  claimDock = modifier(() => {
-    next(() => {
-      if (this.topicSplit.wasActiveBefore(this.notificationsDock)) {
-        this.topicSplit.closeTopic();
-      }
-      this.composerDock.yieldCard();
-      this.chatDock.putAway();
-    });
-  });
 
   constructor() {
     super(...arguments);
@@ -105,7 +88,6 @@ export default class NotificationsDock extends Component {
       <aside
         aria-label={{this.title}}
         class="notifications-dock"
-        {{this.claimDock}}
         {{this.slideOutOnLeave}}
       >
         <div
