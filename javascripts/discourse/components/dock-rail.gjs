@@ -6,7 +6,7 @@ import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import bodyClass from "discourse/helpers/body-class";
 import Composer from "discourse/models/composer";
-import { eq } from "discourse/truth-helpers";
+import { eq, or } from "discourse/truth-helpers";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -58,8 +58,15 @@ export default class DockRail extends Component {
         name: "new_topic",
         icon: "far-pen-to-square",
         open: this.composerDock.docked,
+        label:
+          this.hasDraft &&
+          (!this.composerDock.docked || !this.currentUser?.can_create_topic)
+            ? "resume_draft"
+            : "new_topic",
         pending: this.hasDraft && !this.composerDock.docked,
-        show: !!this.currentUser?.can_create_topic,
+        // Also for a draft of a user who can only reply: core's minimized
+        // composer is hidden while there's a draft
+        show: this.hasDraft || !!this.currentUser?.can_create_topic,
       },
       // Under new topic, where a minimized draft is found again
       {
@@ -142,11 +149,7 @@ export default class DockRail extends Component {
                 (if item.open "is-active")
               }}
               title={{i18n
-                (themePrefix
-                  (concat
-                    "dock_rail." (if item.pending "resume_draft" item.name)
-                  )
-                )
+                (themePrefix (concat "dock_rail." (or item.label item.name)))
               }}
               type="button"
               {{on "click" (fn this.toggle item)}}
