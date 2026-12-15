@@ -65,13 +65,6 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
   }
 }
 
-// Points the panel icon at the side the cards dock to
-.dock-toggle .d-icon,
-.chat-sidebar-button .d-icon,
-.topic-breadcrumb__split.--side .d-icon {
-  transform: scaleX(-1);
-}
-
 // Full-page chat's way to the column (chat-sidebar-button.gjs), in place
 // of chat's own. It comes last in the header, so the buttons after chat's
 // own move past it.

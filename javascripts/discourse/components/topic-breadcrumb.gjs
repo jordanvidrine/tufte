@@ -473,7 +473,7 @@ export default class TopicBreadcrumb extends Component {
                   <DButton
                     class="btn-transparent topic-breadcrumb__action topic-breadcrumb__split --side"
                     @action={{this.toggleSplit}}
-                    @icon="tufte-sidebar"
+                    @icon="tufte-split-right"
                     @title={{themePrefix "topic_breadcrumb.beside_list"}}
                   />
                 {{/if}}

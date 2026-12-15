@@ -11,7 +11,7 @@ import { watchElement } from "../lib/watch-element";
 /**
  * @component ChatSidebarButton
  * In full-page chat, the button that moves chat into the column beside the
- * content, with the panel icon for it in place of chat's own compress icon.
+ * content, with the right panel icon for it in place of chat's own compress icon.
  * Where there's no room for the column, chat's own button stays.
  *
  * Added after chat's buttons, not among them: chat re-renders its header,
@@ -58,7 +58,7 @@ export default class ChatSidebarButton extends Component {
           <DButton
             class="btn-transparent no-text chat-sidebar-button"
             @action={{this.openInSidebar}}
-            @icon="tufte-sidebar"
+            @icon="tufte-panel-right"
             @translatedTitle={{i18n (themePrefix "chat_sidebar_button.title")}}
           />
         {{/in-element}}
