@@ -7,6 +7,7 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { bind } from "discourse/lib/decorators";
 import Bookmark from "discourse/models/bookmark";
+import { i18n } from "discourse-i18n";
 import { boardsModule } from "../lib/boards-plugin";
 import { isDockAvailable } from "../lib/dock-available";
 
@@ -20,8 +21,10 @@ import { isDockAvailable } from "../lib/dock-available";
  */
 export default class NotificationsDock extends Service {
   @service currentUser;
+  @service modal;
   @service site;
   @service store;
+  @service toasts;
 
   @tracked assignsList = null;
   @tracked boardId = null;
@@ -160,6 +163,52 @@ export default class NotificationsDock extends Service {
     }
   }
 
+  /**
+   * Adds a topic to a column of the board shown, as the topic's own "Add to
+   * board" menu does: asking first to fix what the board requires of its
+   * topics, where the topic falls short.
+   *
+   * @param {number} topicId
+   * @param {number} columnId
+   */
+  @bind
+  async addTopicToBoard(topicId, columnId) {
+    const board = this.boardModel?.board;
+    const column = this.boardModel?.columns.find(({ id }) => id === columnId);
+    if (!board || !column) {
+      return;
+    }
+    try {
+      const check = await ajax(
+        `/boards/api/boards/${board.id}/check-constraint-mismatches`,
+        { type: "PUT", data: { topic_id: topicId, target_column_id: columnId } }
+      );
+      if (check.constraints_need_fixing) {
+        this.modal.show(
+          boardsModule("components/modal/boards-constraint-fix").default,
+          {
+            model: {
+              topic: { id: topicId },
+              board,
+              column,
+              mismatches: {
+                needsTags: check.tags_needed.length > 0,
+                needsCategory: check.categories_needed.length > 0,
+                boardTagNames: check.tags_needed,
+                boardCategoryIds: check.categories_needed,
+              },
+              onConfirm: (fix) => this.#addCard(board, column, topicId, fix),
+            },
+          }
+        );
+      } else {
+        await this.#addCard(board, column, topicId);
+      }
+    } catch (error) {
+      popupAjaxError(error);
+    }
+  }
+
   @bind
   showAllBoards() {
     this.boardId = null;
@@ -245,6 +294,32 @@ export default class NotificationsDock extends Service {
 
   close() {
     this.open = false;
+  }
+
+  // Sent without the message bus's client id, so the board shown hears of
+  // the card and adds it
+  async #addCard(board, column, topicId, constraintFix = null) {
+    const data = { card: { column_id: column.id, topic_id: topicId } };
+    if (constraintFix) {
+      data.constraint_fix = constraintFix;
+    }
+    try {
+      await ajax(`/boards/api/boards/${board.id}/cards`, {
+        type: "POST",
+        data,
+      });
+      this.toasts.success({
+        duration: "short",
+        data: {
+          message: i18n("boards.board.added_topic_to_board", {
+            boardName: board.unicode_name,
+            columnName: column.unicode_title,
+          }),
+        },
+      });
+    } catch (error) {
+      popupAjaxError(error);
+    }
   }
 
   // As core's bookmarks route reads its response
