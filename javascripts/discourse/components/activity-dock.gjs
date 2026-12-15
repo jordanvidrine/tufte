@@ -16,16 +16,17 @@ import BookmarksColumn from "./bookmarks-column";
 import DraftsColumn from "./drafts-column";
 
 /**
- * @component NotificationsDock
+ * @component ActivityDock
  * Core's user menu in a card after the content, opened from the dock rail's
  * bell (notifications-bell.gjs) or the user menu's shortcut, or core's
  * user's bookmarks, drafts or assigned topics, or boards, opened from the
  * rail. It stays open as items are followed.
  */
-export default class NotificationsDock extends Component {
+export default class ActivityDock extends Component {
   @service appEvents;
   @service header;
-  @service notificationsDock;
+  @service activityDock;
+  @service dockBoards;
 
   slideOutOnLeave = modifier(
     (element) => () => slideOut(element.cloneNode(true), "--dock-column-width")
@@ -41,7 +42,7 @@ export default class NotificationsDock extends Component {
 
   @action
   close() {
-    this.notificationsDock.close();
+    this.activityDock.close();
   }
 
   // Core closes its menu as an item is followed; the column stays
@@ -51,21 +52,19 @@ export default class NotificationsDock extends Component {
   // Core has already opened the hidden header's user menu; open the column
   @bind
   _onKeyboardTrigger({ type }) {
-    if (type !== "user" || !this.notificationsDock.available) {
+    if (type !== "user" || !this.activityDock.available) {
       return;
     }
     this.header.userVisible = false;
-    this.notificationsDock.toggle();
+    this.activityDock.toggle();
   }
 
   get showsBoard() {
-    return (
-      this.notificationsDock.boardsShown && !!this.notificationsDock.boardId
-    );
+    return this.activityDock.boardsShown && !!this.dockBoards.boardId;
   }
 
   get title() {
-    switch (this.notificationsDock.view) {
+    switch (this.activityDock.view) {
       case "bookmarks":
         return i18n("user.bookmarks");
       case "drafts":
@@ -74,7 +73,7 @@ export default class NotificationsDock extends Component {
         return i18n(themePrefix("dock_rail.assigns"));
       case "boards":
         return (
-          this.notificationsDock.boardModel?.board.unicode_name ??
+          this.dockBoards.model?.board.unicode_name ??
           i18n(themePrefix("dock_rail.boards"))
         );
       default:
@@ -83,42 +82,42 @@ export default class NotificationsDock extends Component {
   }
 
   <template>
-    {{#if this.notificationsDock.docked}}
-      {{bodyClass "has-docked-notifications"}}
+    {{#if this.activityDock.docked}}
+      {{bodyClass "has-docked-activity"}}
       <aside
         aria-label={{this.title}}
-        class="notifications-dock"
+        class="activity-dock"
         {{this.slideOutOnLeave}}
       >
         <div
           class={{dConcatClass
-            "notifications-dock__header"
+            "activity-dock__header"
             (if this.showsBoard "--with-back")
           }}
         >
           {{#if this.showsBoard}}
             <DButton
-              @action={{this.notificationsDock.showAllBoards}}
+              @action={{this.dockBoards.showList}}
               @icon="chevron-left"
               @title={{themePrefix "boards_column.all"}}
-              class="btn-transparent no-text notifications-dock__back"
+              class="btn-transparent no-text activity-dock__back"
             />
           {{/if}}
-          <h2 class="notifications-dock__title">{{this.title}}</h2>
+          <h2 class="activity-dock__title">{{this.title}}</h2>
           <DButton
             @action={{this.close}}
             @icon="xmark"
             @title="close"
-            class="btn-transparent no-text notifications-dock__close"
+            class="btn-transparent no-text activity-dock__close"
           />
         </div>
-        {{#if this.notificationsDock.bookmarksShown}}
+        {{#if this.activityDock.bookmarksShown}}
           <BookmarksColumn />
-        {{else if this.notificationsDock.draftsShown}}
+        {{else if this.activityDock.draftsShown}}
           <DraftsColumn />
-        {{else if this.notificationsDock.assignsShown}}
+        {{else if this.activityDock.assignsShown}}
           <AssignsColumn />
-        {{else if this.notificationsDock.boardsShown}}
+        {{else if this.activityDock.boardsShown}}
           <BoardsDockColumn />
         {{else}}
           <UserMenu @closeUserMenu={{this.keepOpen}} />

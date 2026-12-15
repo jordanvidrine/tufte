@@ -32,7 +32,7 @@ module PageObjects
       end
 
       def has_no_panel?
-        has_no_css?(".notifications-dock")
+        has_no_css?(".activity-dock")
       end
 
       def has_no_bookmarks?

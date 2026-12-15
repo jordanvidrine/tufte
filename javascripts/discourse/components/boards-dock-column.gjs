@@ -8,11 +8,9 @@ import { modifier } from "ember-modifier";
 import getURL from "discourse/lib/get-url";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import DiscourseURL from "discourse/lib/url";
-import { eq } from "discourse/truth-helpers";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import { boardsModule } from "../lib/boards-plugin";
 import DockLoadError from "./dock-load-error";
 
 const TOPIC_TYPE = "application/x-discourse-topic";
@@ -20,16 +18,18 @@ const DRAG_TARGET = "discourse-boards-column--drag-target";
 // How near the board's edge a dragged topic scrolls it to the next column
 const EDGE = 48;
 
+const CARD_MODAL = ".discourse-boards-card-detail-modal";
+
 /**
  * @component BoardsDockColumn
  * The boards the user can see, in the notifications card
- * (notifications-dock.gjs), and the one picked, shown by the boards plugin's
+ * (activity-dock.gjs), and the one picked, shown by the boards plugin's
  * own viewer. The board shows as many of its columns as the card's width
  * fits (dock.scss). A topic dragged from a topic list onto one of its
  * columns is added to the end of that column.
  */
 export default class BoardsDockColumn extends Component {
-  @service notificationsDock;
+  @service dockBoards;
   @service router;
 
   // The viewer points the address bar at a card while it's open, and at the
@@ -47,7 +47,18 @@ export default class BoardsDockColumn extends Component {
           }
         })
       );
-    const observer = new MutationObserver(restore);
+    const isCardModal = (node) =>
+      node.nodeType === Node.ELEMENT_NODE &&
+      (node.matches(CARD_MODAL) || !!node.querySelector(CARD_MODAL));
+    const observer = new MutationObserver((records) => {
+      if (
+        records.some((record) =>
+          [...record.addedNodes, ...record.removedNodes].some(isCardModal)
+        )
+      ) {
+        restore();
+      }
+    });
     const modals = document.querySelector(".modal-container");
     if (modals) {
       observer.observe(modals, { childList: true, subtree: true });
@@ -161,7 +172,7 @@ export default class BoardsDockColumn extends Component {
         return;
       }
       event.preventDefault();
-      this.dock.addTopicToBoard(
+      this.dock.addTopic(
         parseInt(event.dataTransfer.getData(TOPIC_TYPE), 10),
         parseInt(target.dataset.columnId, 10)
       );
@@ -189,15 +200,15 @@ export default class BoardsDockColumn extends Component {
   });
 
   get dock() {
-    return this.notificationsDock;
+    return this.dockBoards;
   }
 
   get loaded() {
-    return this.dock.boardList !== null;
+    return this.dock.list !== null;
   }
 
   get viewer() {
-    return boardsModule("components/boards-board-viewer")?.default;
+    return this.dock.plugin?.BoardViewer;
   }
 
   @action
@@ -211,20 +222,20 @@ export default class BoardsDockColumn extends Component {
       return;
     }
     event.preventDefault();
-    this.dock.openBoard(board.id);
+    this.dock.open(board.id);
   }
 
   <template>
     <div class="topics-column boards-dock-column">
       {{#if this.dock.boardId}}
-        {{#if this.dock.boardModel}}
+        {{#if this.dock.model}}
           <div
             class="boards-dock-column__board"
             {{this.keepPageUrl}}
             {{this.acceptTopics}}
           >
             {{! Made anew for each board, as the board's page does }}
-            {{#each (array this.dock.boardModel) as |model|}}
+            {{#each (array this.dock.model) as |model|}}
               <this.viewer @model={{model}} />
             {{/each}}
           </div>
@@ -233,9 +244,9 @@ export default class BoardsDockColumn extends Component {
         {{/if}}
       {{else}}
         <div class="topics-column__body">
-          {{#if this.dock.boardList.length}}
+          {{#if this.dock.list.length}}
             <ul class="boards-dock-column__list">
-              {{#each this.dock.boardList as |board|}}
+              {{#each this.dock.list as |board|}}
                 <li class="boards-dock-column__item">
                   <a
                     class="boards-dock-column__link"
@@ -266,8 +277,8 @@ export default class BoardsDockColumn extends Component {
                 </li>
               {{/each}}
             </ul>
-          {{else if (eq this.dock.failedView "boards")}}
-            <DockLoadError @onRetry={{this.dock.loadBoards}} />
+          {{else if this.dock.failed}}
+            <DockLoadError @onRetry={{this.dock.loadList}} />
           {{else if this.loaded}}
             <DEmptyState @title={{i18n (themePrefix "boards_column.empty")}} />
           {{else}}

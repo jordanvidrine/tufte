@@ -379,7 +379,7 @@ body.has-app-frame:not(
     }
   }
 
-  &.has-docked-notifications {
+  &.has-docked-activity {
     #main-outlet-wrapper {
       padding-inline-end: calc(
         var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
@@ -414,7 +414,7 @@ body.has-app-frame:not(
     &.dock-animate {
       &.has-docked-composer #reply-control:not(.fullscreen),
       &.has-docked-chat .chat-drawer-outlet-container,
-      &.has-docked-notifications .notifications-dock {
+      &.has-docked-activity .activity-dock {
         animation: dock-slide-in var(--d-sidebar-animation-time)
           var(--d-sidebar-animation-ease);
       }

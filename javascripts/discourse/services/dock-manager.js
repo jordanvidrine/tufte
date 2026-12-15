@@ -10,7 +10,7 @@ import Service, { service } from "@ember/service";
 export default class DockManager extends Service {
   @service chatDock;
   @service composerDock;
-  @service notificationsDock;
+  @service activityDock;
   @service topicSplit;
 
   /** @returns {DockCard | null} */
@@ -21,7 +21,7 @@ export default class DockManager extends Service {
     if (this.chatDock.docked) {
       return "chat";
     }
-    if (this.notificationsDock.docked) {
+    if (this.activityDock.docked) {
       return "activity";
     }
     return null;
@@ -49,7 +49,7 @@ export default class DockManager extends Service {
     return {
       composer: this.composerDock,
       chat: this.chatDock,
-      activity: this.notificationsDock,
+      activity: this.activityDock,
     };
   }
 
@@ -76,7 +76,7 @@ export default class DockManager extends Service {
       this.chatDock.putAway();
     }
     if (card !== "activity") {
-      this.notificationsDock.close();
+      this.activityDock.close();
     }
   }
 }

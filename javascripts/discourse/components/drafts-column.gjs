@@ -5,7 +5,6 @@ import { action, get } from "@ember/object";
 import { service } from "@ember/service";
 import UserStream from "discourse/components/user-stream";
 import Composer from "discourse/models/composer";
-import { eq } from "discourse/truth-helpers";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import { i18n } from "discourse-i18n";
 import DockLoadError from "./dock-load-error";
@@ -19,19 +18,19 @@ import DockLoadError from "./dock-load-error";
 export default class DraftsColumn extends Component {
   @service appEvents;
   @service composer;
-  @service notificationsDock;
+  @service dockDrafts;
 
   constructor() {
     super(...arguments);
     // As the drafts page, which reloads once one is deleted
-    this.appEvents.on("draft:destroyed", this.notificationsDock.loadDrafts);
+    this.appEvents.on("draft:destroyed", this.dockDrafts.load);
     registerDestructor(this, () => {
-      this.appEvents.off("draft:destroyed", this.notificationsDock.loadDrafts);
+      this.appEvents.off("draft:destroyed", this.dockDrafts.load);
     });
   }
 
   get stream() {
-    return this.notificationsDock.drafts;
+    return this.dockDrafts.stream;
   }
 
   // Before core's own handler, which would ask to discard a minimized draft
@@ -63,8 +62,8 @@ export default class DraftsColumn extends Component {
       {{on "click" this.beforeResume capture=true}}
     >
       <div class="topics-column__body">
-        {{#if (eq this.notificationsDock.failedView "drafts")}}
-          <DockLoadError @onRetry={{this.notificationsDock.loadDrafts}} />
+        {{#if this.dockDrafts.failed}}
+          <DockLoadError @onRetry={{this.dockDrafts.load}} />
         {{else if this.stream.noContent}}
           {{#unless this.stream.loading}}
             <DEmptyState
@@ -75,7 +74,7 @@ export default class DraftsColumn extends Component {
         {{/if}}
         {{#if this.stream}}
           <UserStream @stream={{this.stream}} />
-        {{else}}{{#unless (eq this.notificationsDock.failedView "drafts")}}
+        {{else}}{{#unless this.dockDrafts.failed}}
             <div class="spinner"></div>
           {{/unless}}{{/if}}
       </div>

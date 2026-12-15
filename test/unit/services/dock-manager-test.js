@@ -11,12 +11,12 @@ module("Unit | Service | dock-manager", function (hooks) {
     this.dockManager = owner.lookup("service:dock-manager");
     this.composerDock = owner.lookup("service:composer-dock");
     this.chatDock = owner.lookup("service:chat-dock");
-    this.notificationsDock = owner.lookup("service:notifications-dock");
+    this.activityDock = owner.lookup("service:activity-dock");
     this.topicSplit = owner.lookup("service:topic-split");
 
     sinon.stub(this.composerDock, "yieldCard");
     sinon.stub(this.chatDock, "putAway");
-    sinon.stub(this.notificationsDock, "close");
+    sinon.stub(this.activityDock, "close");
     sinon.stub(this.topicSplit, "closeTopic");
     this.wasBeside = sinon.stub(this.topicSplit, "wasActiveBefore");
     this.wasBeside.returns(false);
@@ -27,7 +27,7 @@ module("Unit | Service | dock-manager", function (hooks) {
 
     assert.false(this.composerDock.yieldCard.called, "the composer stays");
     assert.true(this.chatDock.putAway.calledOnce, "chat is put away");
-    assert.true(this.notificationsDock.close.calledOnce, "activity closes");
+    assert.true(this.activityDock.close.calledOnce, "activity closes");
   });
 
   test("chat takes the column from the composer and the activity panel", function (assert) {
@@ -36,7 +36,7 @@ module("Unit | Service | dock-manager", function (hooks) {
 
     assert.true(this.composerDock.yieldCard.calledOnce, "the composer yields");
     assert.false(this.chatDock.putAway.called, "chat stays");
-    assert.true(this.notificationsDock.close.calledOnce, "activity closes");
+    assert.true(this.activityDock.close.calledOnce, "activity closes");
     assert.false(this.chatDock.displaced, "chat is no longer displaced");
   });
 
@@ -45,7 +45,7 @@ module("Unit | Service | dock-manager", function (hooks) {
 
     assert.true(this.composerDock.yieldCard.calledOnce, "the composer yields");
     assert.true(this.chatDock.putAway.calledOnce, "chat is put away");
-    assert.false(this.notificationsDock.close.called, "activity stays");
+    assert.false(this.activityDock.close.called, "activity stays");
   });
 
   test("a topic beside its list closes for chat or activity, not the composer", function (assert) {

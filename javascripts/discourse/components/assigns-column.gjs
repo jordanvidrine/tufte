@@ -2,7 +2,6 @@ import Component from "@glimmer/component";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import BasicTopicList from "discourse/components/basic-topic-list";
-import { eq } from "discourse/truth-helpers";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import DLoadMore from "discourse/ui-kit/d-load-more";
 import { i18n } from "discourse-i18n";
@@ -11,13 +10,13 @@ import DockLoadError from "./dock-load-error";
 /**
  * @component AssignsColumn
  * The topics assigned to the user, as on their activity page, in the
- * notifications card (notifications-dock.gjs).
+ * notifications card (activity-dock.gjs).
  */
 export default class AssignsColumn extends Component {
-  @service notificationsDock;
+  @service dockAssigns;
 
   get list() {
-    return this.notificationsDock.assignsList;
+    return this.dockAssigns.list;
   }
 
   @action
@@ -28,8 +27,8 @@ export default class AssignsColumn extends Component {
   <template>
     <div class="topics-column assigns-column">
       <div class="topics-column__body">
-        {{#if (eq this.notificationsDock.failedView "assigns")}}
-          <DockLoadError @onRetry={{this.notificationsDock.loadAssigns}} />
+        {{#if this.dockAssigns.failed}}
+          <DockLoadError @onRetry={{this.dockAssigns.load}} />
         {{else if this.list.topics.length}}
           <DLoadMore
             @action={{this.loadMore}}

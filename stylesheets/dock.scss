@@ -119,9 +119,9 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
   }
 }
 
-// Core's user menu as a card after the content (notifications-dock.gjs).
+// Core's user menu as a card after the content (activity-dock.gjs).
 // app-frame.scss makes room for it.
-.notifications-dock {
+.activity-dock {
   position: fixed;
   inset-block: var(--app-frame-gap);
   inset-inline-end: var(--app-frame-end);
@@ -358,7 +358,7 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
 }
 
 // The board's menus (boards-dock-column.gjs) open over the card
-.has-docked-notifications .fk-d-menu[data-identifier^="boards-"] {
+.has-docked-activity .fk-d-menu[data-identifier^="boards-"] {
   z-index: z("header") + 1;
 }
 

@@ -24,7 +24,7 @@ export default class UserPanel extends Component {
   @service currentUser;
   @service header;
   @service menu;
-  @service notificationsDock;
+  @service activityDock;
   @service site;
   @service siteSettings;
 
@@ -134,7 +134,7 @@ export default class UserPanel extends Component {
           </span>
         </button>
         {{! The siderail has it where the column has room }}
-        {{#unless this.notificationsDock.available}}
+        {{#unless this.activityDock.available}}
           <DButton
             @icon="bell"
             @title="user.notifications"
@@ -142,10 +142,10 @@ export default class UserPanel extends Component {
             {{on "click" this.openUserMenu}}
             {{this.registerNotificationsButton}}
           >
-            {{#if this.notificationsDock.count}}
+            {{#if this.activityDock.count}}
               <span
                 class="badge-notification"
-              >{{this.notificationsDock.count}}</span>
+              >{{this.activityDock.count}}</span>
             {{/if}}
           </DButton>
         {{/unless}}

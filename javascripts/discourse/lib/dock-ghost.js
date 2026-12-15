@@ -4,7 +4,7 @@ import { schedule } from "@ember/runloop";
 const DOCKED = [
   "has-docked-composer",
   "has-docked-chat",
-  "has-docked-notifications",
+  "has-docked-activity",
 ];
 
 /**

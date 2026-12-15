@@ -1,7 +1,6 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
 import BookmarkList from "discourse/components/bookmark-list";
-import { eq } from "discourse/truth-helpers";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import { i18n } from "discourse-i18n";
 import DockLoadError from "./dock-load-error";
@@ -9,13 +8,13 @@ import DockLoadError from "./dock-load-error";
 /**
  * @component BookmarksColumn
  * The user's bookmarks, as on their activity page, in the notifications card
- * (notifications-dock.gjs).
+ * (activity-dock.gjs).
  */
 export default class BookmarksColumn extends Component {
-  @service notificationsDock;
+  @service dockBookmarks;
 
   get dock() {
-    return this.notificationsDock;
+    return this.dockBookmarks;
   }
 
   // An empty list is falsy in templates
@@ -26,14 +25,14 @@ export default class BookmarksColumn extends Component {
   <template>
     <div class="topics-column bookmarks-column">
       <div class="topics-column__body">
-        {{#if (eq this.dock.failedView "bookmarks")}}
-          <DockLoadError @onRetry={{this.dock.loadBookmarks}} />
+        {{#if this.dock.failed}}
+          <DockLoadError @onRetry={{this.dock.load}} />
         {{else if this.dock.bookmarks.length}}
           <BookmarkList
             @content={{this.dock.bookmarks}}
-            @loadMore={{this.dock.loadMoreBookmarks}}
-            @loadingMore={{this.dock.loadingMoreBookmarks}}
-            @reload={{this.dock.loadBookmarks}}
+            @loadMore={{this.dock.loadMore}}
+            @loadingMore={{this.dock.loadingMore}}
+            @reload={{this.dock.load}}
           />
         {{else if this.loaded}}
           <DEmptyState

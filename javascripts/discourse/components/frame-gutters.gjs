@@ -21,7 +21,7 @@ export default class FrameGutters extends Component {
   @service chatDock;
   @service composerDock;
   @service keyValueStore;
-  @service notificationsDock;
+  @service activityDock;
   @service topicSplit;
 
   // On the body, as core's own value for it is set there
@@ -41,7 +41,7 @@ export default class FrameGutters extends Component {
     return (
       this.composerDock.docked ||
       this.chatDock.docked ||
-      this.notificationsDock.docked
+      this.activityDock.docked
     );
   }
 
@@ -78,7 +78,7 @@ export default class FrameGutters extends Component {
       return document.querySelector(".chat-drawer-outlet-container");
     }
     return (
-      document.querySelector(".notifications-dock") ??
+      document.querySelector(".activity-dock") ??
       document.getElementById("main-outlet")
     );
   }

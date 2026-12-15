@@ -17,7 +17,7 @@ const DURATION = 250;
 export default class DockAnimation extends Component {
   @service chatDock;
   @service composerDock;
-  @service notificationsDock;
+  @service activityDock;
 
   animate = modifier((element, [state]) => {
     if (this.#state === null) {
@@ -52,7 +52,7 @@ export default class DockAnimation extends Component {
     return [
       this.composerDock.docked,
       this.chatDock.docked,
-      this.notificationsDock.docked,
+      this.activityDock.docked,
     ].join(":");
   }
 

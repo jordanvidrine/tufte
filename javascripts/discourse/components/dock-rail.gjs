@@ -28,7 +28,7 @@ export default class DockRail extends Component {
   @service composerDock;
   @service currentUser;
   @service discovery;
-  @service notificationsDock;
+  @service activityDock;
 
   get available() {
     return isDockAvailable(getOwner(this));
@@ -66,8 +66,8 @@ export default class DockRail extends Component {
       {
         name: "drafts",
         icon: "pencil",
-        open: this.notificationsDock.draftsShown,
-        show: this.notificationsDock.draftsAvailable,
+        open: this.activityDock.draftsShown,
+        show: this.activityDock.draftsAvailable,
       },
       {
         name: "chat",
@@ -78,20 +78,20 @@ export default class DockRail extends Component {
       {
         name: "bookmarks",
         icon: "bookmark",
-        open: this.notificationsDock.bookmarksShown,
-        show: this.notificationsDock.bookmarksAvailable,
+        open: this.activityDock.bookmarksShown,
+        show: this.activityDock.bookmarksAvailable,
       },
       {
         name: "assigns",
         icon: "user-plus",
-        open: this.notificationsDock.assignsShown,
-        show: this.notificationsDock.assignsAvailable,
+        open: this.activityDock.assignsShown,
+        show: this.activityDock.assignsAvailable,
       },
       {
         name: "boards",
         icon: "table-columns",
-        open: this.notificationsDock.boardsShown,
-        show: this.notificationsDock.boardsAvailable,
+        open: this.activityDock.boardsShown,
+        show: this.activityDock.boardsAvailable,
       },
     ].filter((item) => item.show);
   }
@@ -101,13 +101,13 @@ export default class DockRail extends Component {
     if (item.name === "chat") {
       this.chatDock.toggle();
     } else if (item.name === "bookmarks") {
-      this.notificationsDock.show("bookmarks");
+      this.activityDock.show("bookmarks");
     } else if (item.name === "assigns") {
-      this.notificationsDock.show("assigns");
+      this.activityDock.show("assigns");
     } else if (item.name === "drafts") {
-      this.notificationsDock.show("drafts");
+      this.activityDock.show("drafts");
     } else if (item.name === "boards") {
-      this.notificationsDock.show("boards");
+      this.activityDock.show("boards");
     } else if (item.name === "new_topic") {
       if (this.composerDock.docked) {
         this.composerDock.yieldCard();
