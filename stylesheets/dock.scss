@@ -221,3 +221,18 @@ body.has-docked-composer #reply-control.show-preview:not(.fullscreen) {
     --topic-list-item-background-color--visited: var(--d-selected);
   }
 }
+
+// Chat's full page from its card shows the same arrows as a topic's full
+// width (topic-breadcrumb.gjs). Chat picks the icon itself, so the theme's
+// is drawn in its place: tufte-maximize in assets/icons-sprite.svg.
+body.has-docked-chat .chat-drawer-outlet-container .c-navbar__full-page-button {
+  .d-icon-discourse-expand {
+    background-color: currentcolor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+
+    > use {
+      display: none;
+    }
+  }
+}
