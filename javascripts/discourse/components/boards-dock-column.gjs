@@ -2,7 +2,7 @@ import Component from "@glimmer/component";
 import { array, fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
-import { next } from "@ember/runloop";
+import { next, schedule } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import getURL from "discourse/lib/get-url";
@@ -15,6 +15,8 @@ import DockLoadError from "./dock-load-error";
 
 const TOPIC_TYPE = "application/x-discourse-topic";
 const DRAG_TARGET = "discourse-boards-column--drag-target";
+// The board's own placeholder for a card on its way
+const PLACEHOLDER = "discourse-boards-column__drop-indicator";
 // How near the board's edge a dragged topic scrolls it to the next column
 const EDGE = 48;
 
@@ -26,7 +28,8 @@ const CARD_MODAL = ".discourse-boards-card-detail-modal";
  * (activity-dock.gjs), and the one picked, shown by the boards plugin's
  * own viewer. The board shows as many of its columns as the card's width
  * fits (dock.scss). A topic dragged from a topic list onto one of its
- * columns is added to the end of that column.
+ * columns is added where it's dropped, or first in a column sorted by
+ * recency.
  */
 export default class BoardsDockColumn extends Component {
   @service dockBoards;
@@ -74,12 +77,72 @@ export default class BoardsDockColumn extends Component {
   acceptTopics = modifier((element) => {
     let column = null;
     let scrolledAt = 0;
+    const placeholder = document.createElement("div");
+    placeholder.className = PLACEHOLDER;
 
-    const highlight = (target) => {
+    // As the board's own drag does: the cards slide from where they were
+    const slide = (cards, change) => {
+      const { animateCardReorder, captureCardRects } = this.dock.plugin;
+      const rects = captureCardRects?.(cards);
+      change();
+      if (rects) {
+        animateCardReorder?.(cards, rects);
+      }
+    };
+
+    const removePlaceholder = ({ animate = false } = {}) => {
+      const cards = placeholder.parentElement;
+      if (!cards) {
+        return;
+      }
+      const remove = () => {
+        cards
+          .querySelector(".discourse-boards-column__empty")
+          ?.removeAttribute("hidden");
+        placeholder.remove();
+      };
+      if (animate) {
+        slide(cards, remove);
+      } else {
+        remove();
+      }
+    };
+
+    // Where the pointer is, or the top of a column sorted by recency, where
+    // new cards always go
+    const showPlaceholder = (target, event) => {
+      const cards = target.querySelector(".discourse-boards-column__cards");
+      if (!cards) {
+        removePlaceholder();
+        return;
+      }
+      if (placeholder.parentElement !== cards) {
+        removePlaceholder({ animate: true });
+        cards
+          .querySelector(".discourse-boards-column__empty")
+          ?.setAttribute("hidden", "");
+        const card = cards.querySelector(".discourse-boards-card");
+        placeholder.style.height = card ? `${card.offsetHeight}px` : "";
+      }
+      const before = this.#landingBefore(target, cards, event.clientY);
+      if (
+        placeholder.parentElement !== cards ||
+        placeholder.nextElementSibling !== before
+      ) {
+        slide(cards, () => cards.insertBefore(placeholder, before));
+      }
+    };
+
+    const highlight = (target, event) => {
       if (target !== column) {
         column?.classList.remove(DRAG_TARGET);
         target?.classList.add(DRAG_TARGET);
         column = target;
+      }
+      if (target) {
+        showPlaceholder(target, event);
+      } else {
+        removePlaceholder({ animate: true });
       }
     };
 
@@ -95,7 +158,9 @@ export default class BoardsDockColumn extends Component {
       document
         .querySelectorAll(".topic-list-item[draggable]")
         .forEach((row) => row.removeAttribute("draggable"));
-      highlight(null);
+      if (column) {
+        highlight(null);
+      }
     };
 
     const start = (event) => {
@@ -146,7 +211,7 @@ export default class BoardsDockColumn extends Component {
       scrollAtEdge(event);
       const target = columnAt(event);
       event.dataTransfer.dropEffect = target ? "copy" : "none";
-      highlight(target);
+      highlight(target, event);
     };
 
     // Chrome often leaves `relatedTarget` out, so the pointer is checked
@@ -165,15 +230,32 @@ export default class BoardsDockColumn extends Component {
 
     const drop = (event) => {
       const target = columnAt(event);
-      highlight(null);
       if (!target) {
+        highlight(null);
         return;
       }
       event.preventDefault();
-      this.dock.addTopic(
-        parseInt(event.dataTransfer.getData(TOPIC_TYPE), 10),
-        parseInt(target.dataset.columnId, 10)
-      );
+      target.classList.remove(DRAG_TARGET);
+      column = null;
+      // The placeholder stays until the card takes its place
+      this.dock
+        .addTopic(
+          parseInt(event.dataTransfer.getData(TOPIC_TYPE), 10),
+          parseInt(target.dataset.columnId, 10),
+          {
+            ...this.#placement(target, placeholder),
+            onAdded: (card) => {
+              // As the board's own viewer moves a card it's told of
+              element
+                .querySelector(".discourse-boards-board-viewer")
+                ?.dispatchEvent(
+                  new CustomEvent("boards:card-moved", { detail: card })
+                );
+              schedule("afterRender", removePlaceholder);
+            },
+          }
+        )
+        .then((added) => added || removePlaceholder({ animate: true }));
     };
 
     document.addEventListener("pointerdown", grab, true);
@@ -194,6 +276,7 @@ export default class BoardsDockColumn extends Component {
       element.removeEventListener("dragleave", leave);
       element.removeEventListener("drop", drop);
       release();
+      removePlaceholder();
     };
   });
 
@@ -221,6 +304,58 @@ export default class BoardsDockColumn extends Component {
     }
     event.preventDefault();
     this.dock.open(board.id);
+  }
+
+  #columnOf(columnEl) {
+    const id = parseInt(columnEl.dataset.columnId, 10);
+    return this.dock.model?.columns.find((each) => each.id === id);
+  }
+
+  // Whether the column sorts its cards by recency, where a new card always
+  // goes first: told by the plugin's own sort
+  #ordersByRecency(columnEl) {
+    const column = this.#columnOf(columnEl);
+    if (!column) {
+      return false;
+    }
+    const [first] = this.dock.plugin.sortCardsForColumn(column, [
+      { id: 1, position: 1, recency_at: new Date(0).toISOString() },
+      { id: 2, position: 2, recency_at: new Date().toISOString() },
+    ]);
+    return first.id === 2;
+  }
+
+  // The card a new one lands before, or null for the end of the column
+  #landingBefore(columnEl, cards, clientY) {
+    if (this.#ordersByRecency(columnEl)) {
+      return cards.querySelector(
+        ".discourse-boards-card, .discourse-boards-column__show-all"
+      );
+    }
+    return (
+      [...cards.querySelectorAll(".discourse-boards-card")].find((card) => {
+        const rect = card.getBoundingClientRect();
+        return clientY < rect.top + rect.height / 2;
+      }) ?? null
+    );
+  }
+
+  // Where the placeholder sits, as the API places a card
+  #placement(columnEl, placeholder) {
+    if (this.#ordersByRecency(columnEl)) {
+      return {};
+    }
+    let previous = placeholder.previousElementSibling;
+    while (previous && !previous.matches(".discourse-boards-card")) {
+      previous = previous.previousElementSibling;
+    }
+    if (previous) {
+      return { afterCardId: parseInt(previous.dataset.cardId, 10) };
+    }
+    const hasCards = !!placeholder.parentElement?.querySelector(
+      ".discourse-boards-card"
+    );
+    return { first: hasCards };
   }
 
   <template>

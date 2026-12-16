@@ -12,6 +12,7 @@ import { boardsPlugin } from "../lib/boards-plugin";
  */
 export default class DockBoards extends Service {
   @service currentUser;
+  @service messageBus;
   @service modal;
   @service toasts;
 
@@ -90,13 +91,20 @@ export default class DockBoards extends Service {
    *
    * @param {number} topicId
    * @param {number} columnId
+   * @param {object} [placement] - Where in the column the card goes.
+   * @param {number} [placement.afterCardId] - The card it follows.
+   * @param {boolean} [placement.first] - At the top instead, before the
+   *   column's first card.
+   * @param {(card: object) => void} [placement.onAdded] - Given the card once
+   *   it's in place, to show: the board shown isn't told of it otherwise.
+   * @returns {Promise<boolean>} False when no card is on its way.
    */
   @bind
-  async addTopic(topicId, columnId) {
+  async addTopic(topicId, columnId, placement = {}) {
     const board = this.model?.board;
     const column = this.model?.columns.find(({ id }) => id === columnId);
     if (!board || !column) {
-      return;
+      return false;
     }
     try {
       const check = await ajax(
@@ -115,29 +123,63 @@ export default class DockBoards extends Service {
               boardTagNames: check.tags_needed,
               boardCategoryIds: check.categories_needed,
             },
-            onConfirm: (fix) => this.#addCard(board, column, topicId, fix),
+            onConfirm: (fix) =>
+              this.#addCard(board, column, topicId, placement, fix),
           },
         });
-      } else {
-        await this.#addCard(board, column, topicId);
+        // Added only once the fix is confirmed, if it is
+        return false;
       }
+      return await this.#addCard(board, column, topicId, placement);
     } catch (error) {
       popupAjaxError(error);
+      return false;
     }
   }
 
-  // Sent without the message bus's client id, so the board shown hears of
-  // the card and adds it
-  async #addCard(board, column, topicId, constraintFix = null) {
-    const data = { card: { column_id: column.id, topic_id: topicId } };
+  // A new topic card always goes at the end; it's then moved where it was
+  // asked for. With `onAdded`, the board shown is handed the card in its
+  // place instead of hearing of it, which would show it at the end first.
+  async #addCard(
+    board,
+    column,
+    topicId,
+    { afterCardId, first, onAdded } = {},
+    constraintFix = null
+  ) {
+    const clientId = onAdded ? { client_id: this.messageBus.clientId } : {};
+    const data = {
+      ...clientId,
+      card: { column_id: column.id, topic_id: topicId },
+    };
     if (constraintFix) {
       data.constraint_fix = constraintFix;
     }
     try {
-      await ajax(`/boards/api/boards/${board.id}/cards`, {
-        type: "POST",
-        data,
-      });
+      const url = `/boards/api/boards/${board.id}/cards`;
+      let { card } = await ajax(url, { type: "POST", data });
+      if ((afterCardId || first) && card) {
+        // A blank `after_card_id` is the API's top of the column. Failing,
+        // the card stays at the end, and still shows there.
+        try {
+          ({ card } = await ajax(`${url}/${card.id}`, {
+            type: "PUT",
+            data: {
+              ...clientId,
+              card: {
+                column_id: column.id,
+                after_card_id: afterCardId ?? null,
+              },
+            },
+          }));
+        } catch (error) {
+          popupAjaxError(error);
+        }
+      }
+      if (!card) {
+        return false;
+      }
+      onAdded?.(card);
       this.toasts.success({
         duration: "short",
         data: {
@@ -147,8 +189,10 @@ export default class DockBoards extends Service {
           }),
         },
       });
+      return true;
     } catch (error) {
       popupAjaxError(error);
+      return false;
     }
   }
 }

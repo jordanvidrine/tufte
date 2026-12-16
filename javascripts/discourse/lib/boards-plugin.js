@@ -7,12 +7,21 @@ const PARTS = {
   sortCardsForColumn: ["lib/boards-card-ordering", "sortCardsForColumn"],
 };
 
+// Used when there, without which the theme still works
+const EXTRAS = {
+  animateCardReorder: ["lib/boards-motion", "animateCardReorder"],
+  captureCardRects: ["lib/boards-motion", "captureCardRects"],
+};
+
 /**
  * @typedef {object} BoardsPlugin
  * @property {any} Board
  * @property {any} BoardViewer
  * @property {any} ConstraintFixModal
  * @property {(column: object, cards: object[]) => object[]} sortCardsForColumn
+ * @property {Function} [animateCardReorder] - Slides cards from where
+ *   captureCardRects saw them.
+ * @property {(container: HTMLElement) => Map} [captureCardRects]
  */
 
 /**
@@ -23,16 +32,22 @@ const PARTS = {
  * @returns {BoardsPlugin | null}
  */
 export function boardsPlugin() {
-  const entries = globalThis.requirejs?.entries;
   const parts = {};
   for (const [name, [path, exported]] of Object.entries(PARTS)) {
-    const module = entries?.[PREFIX + path]
-      ? globalThis.requirejs(PREFIX + path)
-      : null;
-    if (!module?.[exported]) {
+    parts[name] = pluginExport(path, exported);
+    if (!parts[name]) {
       return null;
     }
-    parts[name] = module[exported];
+  }
+  for (const [name, [path, exported]] of Object.entries(EXTRAS)) {
+    parts[name] = pluginExport(path, exported);
   }
   return parts;
+}
+
+function pluginExport(path, exported) {
+  const module = globalThis.requirejs?.entries?.[PREFIX + path]
+    ? globalThis.requirejs(PREFIX + path)
+    : null;
+  return module?.[exported] ?? null;
 }
