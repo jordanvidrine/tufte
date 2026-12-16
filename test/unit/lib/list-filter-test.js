@@ -59,4 +59,49 @@ module("Unit | Lib | list-filter", function (hooks) {
 
     assert.strictEqual(state.subset, "replies", "reads the subset");
   });
+
+  test("reads a list it can't filter, such as a tag intersection, as Latest", function (assert) {
+    const state = readListFilter({ filter: "tags/intersection/design/css" });
+
+    assert.true(state.unsupported, "it can't filter it");
+    assert.strictEqual(state.view, "latest", "reads Latest");
+
+    const category = getOwner(this).lookup("service:site").categories[0];
+    assert.strictEqual(
+      writeListFilter({ ...state, category }),
+      `${this.base}/l/latest`,
+      "filtering it starts from Latest"
+    );
+    assert.true(
+      readListFilter({ filter: "topics/created-by/eviltrout" }).unsupported,
+      "nor a user's topics"
+    );
+  });
+
+  test("keeps top's period and the order sorted by", function (assert) {
+    const top = readListFilter({
+      filter: `${this.base}/l/top`,
+      listParams: { filter: "top", period: "weekly" },
+    });
+    assert.deepEqual(top.params, { period: "weekly" }, "reads the period");
+    assert.strictEqual(top.view, "top", "and the view");
+
+    const sorted = readListFilter({
+      filter: "latest",
+      params: { order: "views", ascending: "true" },
+    });
+    assert.deepEqual(
+      sorted.params,
+      { order: "views", ascending: "true" },
+      "reads the order"
+    );
+  });
+
+  test("keeps a category with a tag", function (assert) {
+    const filter = `tags/${this.base}/design/7/l/latest`;
+    const state = readListFilter({ filter, topic_list: { tags: [design] } });
+
+    assert.false(state.noSubcategories, "with its subcategories");
+    assert.strictEqual(writeListFilter(state), filter, "writes it back");
+  });
 });

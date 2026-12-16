@@ -7,6 +7,11 @@ import { readListFilter, writeListFilter } from "../lib/list-filter";
 const LIST_ROUTE =
   /^(discovery\.(?!categories)|tag\.(?!edit|legacyRedirect)|tags\.(?!index|legacyRedirect))/;
 
+// The query a list loads with, as its page's URL has it
+function listParams({ params, subset }) {
+  return { ...params, ...(subset ? { subset } : {}) };
+}
+
 /**
  * Which list the topic list beside a topic shows (topics-column.gjs). It
  * follows the last list viewed, which core keeps for going back to it, or
@@ -32,11 +37,18 @@ export default class TopicsColumn extends Service {
   // Untracked: it's set as the column renders
   #loadingLatest = false;
   #own = tracked(null);
+  // Off once a page other than a list or a topic, such as a user's activity
+  // or messages, records its own topic list
+  #viewingLists = tracked(true);
 
   // The list's own URL, query included, which a filter rebuilt from the
   // list can't always say (tag intersections, sorting, periods)
   #followRoute = () => {
-    if (LIST_ROUTE.test(this.router.currentRouteName ?? "")) {
+    const route = this.router.currentRouteName ?? "";
+    if (!route.startsWith("topic.")) {
+      this.#viewingLists.value = LIST_ROUTE.test(route);
+    }
+    if (LIST_ROUTE.test(route)) {
       // Core adds a theme preview's parameter itself, and reloads the page
       // for a link that already has it
       const url = new URL(this.router.currentURL, window.location.origin);
@@ -63,7 +75,7 @@ export default class TopicsColumn extends Service {
       return this.#own.value;
     }
     const viewed = get(this.session, "topicList");
-    if (viewed) {
+    if (viewed && this.#viewingLists.value) {
       this.#lastViewed = viewed;
     }
     return this.#lastViewed ?? this.#latest.value;
@@ -78,9 +90,9 @@ export default class TopicsColumn extends Service {
     if (!this.chosen && this.#lastViewed && this.#lastViewedURL) {
       return this.#lastViewedURL;
     }
-    const { subset } = this.state;
     const path = `/${writeListFilter(this.state)}`;
-    return subset ? `${path}?subset=${subset}` : path;
+    const query = new URLSearchParams(listParams(this.state)).toString();
+    return query ? `${path}?${query}` : path;
   }
 
   /** Loads Latest when no list has been viewed yet, as on a topic's link. */
@@ -90,8 +102,19 @@ export default class TopicsColumn extends Service {
     }
   }
 
+  /**
+   * Filters the list in the column. Top's period and the sort stay with the
+   * view they were chosen for.
+   *
+   * @param {Partial<import("../lib/list-filter").ListState>} changes
+   */
   filter(changes) {
-    this.chosen = { ...this.state, ...changes };
+    const state = { ...this.state };
+    delete state.unsupported;
+    if (changes.view && changes.view !== state.view) {
+      state.params = {};
+    }
+    this.chosen = { ...state, ...changes };
     this.#loadOwn();
   }
 
@@ -140,16 +163,16 @@ export default class TopicsColumn extends Service {
     const generation = ++this.#generation;
     const isCurrent = () => generation === this.#generation;
     const filter = writeListFilter(this.chosen);
-    const { subset } = this.chosen;
+    const params = listParams(this.chosen);
 
     this.loading = true;
     this.failed = false;
     try {
       const list = await this.store.findFiltered("topicList", {
         filter,
-        params: subset ? { subset } : {},
+        params,
       });
-      list.set("listParams", subset ? { subset } : {});
+      list.set("listParams", params);
       if (isCurrent()) {
         this.#own.value = list;
       }

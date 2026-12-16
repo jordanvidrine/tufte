@@ -91,6 +91,8 @@ module("Unit | Service | topics-column", function (hooks) {
     router.trigger("routeDidChange", {
       from: { name: "topic.fromParams" },
       to: { name: "discovery.latest" },
+      // Core's DOM cleanup skips it: a unit test has no app to clean
+      isAborted: true,
     });
 
     assert.strictEqual(topicsColumn.chosen, null, "the filter is dropped");
@@ -100,5 +102,49 @@ module("Unit | Service | topics-column", function (hooks) {
       "it follows the list"
     );
     assert.strictEqual(topicsColumn.url, "/latest?order=views", "with its URL");
+  });
+
+  test("a filtered list keeps top's period, and loads and links with it", async function (assert) {
+    let period;
+    pretender.get("/top.json", (request) => {
+      period = request.queryParams.period;
+      return response({ topic_list: { topics: [] }, users: [] });
+    });
+    const topicsColumn = getOwner(this).lookup("service:topics-column");
+
+    topicsColumn.filter({ view: "top", params: { period: "weekly" } });
+    await settled();
+
+    assert.strictEqual(period, "weekly", "it loads with the period");
+    assert.strictEqual(
+      topicsColumn.url,
+      "/top?period=weekly",
+      "and links with it"
+    );
+  });
+
+  test("a user's activity list isn't followed beside topics", function (assert) {
+    const owner = getOwner(this);
+    const router = owner.lookup("service:router");
+    const session = owner.lookup("service:session");
+    const topicsColumn = owner.lookup("service:topics-column");
+    let route = "discovery.latest";
+    sinon.stub(router, "currentRouteName").get(() => route);
+    sinon.stub(router, "currentURL").get(() => "/latest");
+    const visit = (name, list) => {
+      route = name;
+      session.set("topicList", list);
+      // isAborted: core's DOM cleanup skips it, with no app to clean
+      router.trigger("routeDidChange", { to: { name }, isAborted: true });
+    };
+
+    visit("discovery.latest", { filter: "latest" });
+    assert.strictEqual(topicsColumn.list.filter, "latest", "follows Latest");
+
+    visit("userActivity.topics", { filter: "topics/created-by/eviltrout" });
+    visit("topic.fromParams", session.topicList);
+
+    assert.strictEqual(topicsColumn.list.filter, "latest", "keeps Latest");
+    assert.strictEqual(topicsColumn.url, "/latest", "and its link");
   });
 });

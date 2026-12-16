@@ -1,4 +1,10 @@
 import Category from "discourse/models/category";
+import Site from "discourse/models/site";
+
+// The filters the column can read and write again: a view, under a
+// category, a tag, or both
+const LIST_FILTER = /^(?:(?:tags\/)?c\/.+\/l\/|tag\/[^/]+\/l\/)?([^/]+)$/;
+const KEPT_PARAMS = ["period", "order", "ascending"];
 
 /**
  * @typedef {object} ListState
@@ -7,6 +13,9 @@ import Category from "discourse/models/category";
  * @property {boolean} [noSubcategories]
  * @property {object|"none"} [tag] - A tag, or "none" for untagged topics.
  * @property {string} [subset] - New's "topics" or "replies".
+ * @property {object} [params] - Top's period, and the order sorted by.
+ * @property {boolean} [unsupported] - A list the column can't filter, such
+ *   as a tag intersection: read as Latest.
  */
 
 /**
@@ -18,9 +27,10 @@ import Category from "discourse/models/category";
  */
 export function readListFilter(list) {
   const filter = list?.filter ?? "latest";
-  const view = filter.includes("/l/")
-    ? filter.split("/l/").at(-1).split("/")[0]
-    : filter.split("/")[0];
+  const view = filter.match(LIST_FILTER)?.[1];
+  if (!view || !Site.current().filters?.includes(view)) {
+    return { view: "latest", unsupported: true };
+  }
 
   const categoryId = filter.match(
     /^(?:tags\/)?c\/(?:[^/]+\/)*?(\d+)(?:\/|$)/
@@ -32,9 +42,18 @@ export function readListFilter(list) {
     tag = list?.topic_list?.tags?.[0] ?? "none";
   }
 
+  const listParams = list?.listParams ?? list?.params ?? {};
+  const params = Object.fromEntries(
+    KEPT_PARAMS.filter((name) => listParams[name]).map((name) => [
+      name,
+      listParams[name],
+    ])
+  );
+
   return {
     view,
-    subset: list?.listParams?.subset ?? list?.params?.subset ?? null,
+    subset: listParams.subset ?? null,
+    params,
     category,
     noSubcategories: filter.startsWith("c/")
       ? /\/\d+\/none\//.test(filter)
