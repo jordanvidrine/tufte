@@ -1,5 +1,5 @@
 import Component from "@glimmer/component";
-import { next } from "@ember/runloop";
+import { cancel, next } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 
@@ -12,9 +12,15 @@ import { modifier } from "ember-modifier";
 export default class DockClaims extends Component {
   @service dockManager;
 
-  // After the render that docked the card, as claiming changes other cards
+  // After the render that docked the card, as claiming changes other cards,
+  // and only if it still wants the column by then
   claimOnArrival = modifier((element, [card]) => {
-    next(() => this.dockManager.claim(card));
+    const timer = next(() => {
+      if (this.dockManager.requested.includes(card)) {
+        this.dockManager.claim(card);
+      }
+    });
+    return () => cancel(timer);
   });
 
   <template>
