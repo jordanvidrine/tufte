@@ -22,6 +22,8 @@ export default class DockBookmarks extends Service {
   @tracked failed = false;
   @tracked loadingMore = false;
 
+  // A refresh drops pages still on their way for the list it replaces
+  #generation = 0;
   #moreUrl = null;
   #pending = null;
 
@@ -38,46 +40,70 @@ export default class DockBookmarks extends Service {
   /** Loads the first page, sharing a load already on its way. */
   @bind
   load() {
-    this.#pending ??= this.#load().finally(() => (this.#pending = null));
+    if (!this.#pending) {
+      const pending = this.#load().finally(() => {
+        if (this.#pending === pending) {
+          this.#pending = null;
+        }
+      });
+      this.#pending = pending;
+    }
     return this.#pending;
   }
 
+  /** Loads the next page. One that fails leaves the list, to try again. */
   @bind
   async loadMore() {
     if (this.loadingMore || !this.#moreUrl) {
       return;
     }
+    const generation = this.#generation;
     this.loadingMore = true;
     try {
-      const data = await ajax({ url: this.#moreUrl });
-      this.bookmarks.push(...(await this.#toBookmarks(data)));
+      const page = await this.#toPage(await ajax({ url: this.#moreUrl }));
+      if (generation === this.#generation) {
+        this.bookmarks.push(...page.bookmarks);
+        this.#moreUrl = page.moreUrl;
+      }
+    } catch {
+      // The next scroll to the end asks again
     } finally {
       this.loadingMore = false;
     }
   }
 
+  // A load already on its way may predate the change: this one replaces it
   #onChanged() {
     if (this.bookmarks) {
+      this.#pending = null;
       this.load();
     }
   }
 
   async #load() {
+    const generation = ++this.#generation;
     try {
-      const data = await ajax(`/u/${this.currentUser.username}/bookmarks.json`);
-      this.bookmarks = trackedArray(await this.#toBookmarks(data));
-      this.failed = false;
+      const page = await this.#toPage(
+        await ajax(`/u/${this.currentUser.username}/bookmarks.json`)
+      );
+      if (generation === this.#generation) {
+        this.bookmarks = trackedArray(page.bookmarks);
+        this.#moreUrl = page.moreUrl;
+        this.failed = false;
+      }
     } catch {
-      this.failed = true;
+      if (generation === this.#generation) {
+        this.failed = true;
+      }
     }
   }
 
   // As core's bookmarks route reads its response
-  async #toBookmarks(data) {
+  async #toPage(data) {
     const list = data?.user_bookmark_list;
-    this.#moreUrl = list?.more_bookmarks_url ?? null;
+    const moreUrl = list?.more_bookmarks_url ?? null;
     if (!list?.bookmarks) {
-      return [];
+      return { bookmarks: [], moreUrl };
     }
     list.categories?.forEach((category) => this.site.updateCategory(category));
     const bookmarks = list.bookmarks.map((bookmark) => {
@@ -93,6 +119,6 @@ export default class DockBookmarks extends Service {
       return model;
     });
     await Bookmark.applyTransformations(bookmarks);
-    return bookmarks;
+    return { bookmarks, moreUrl };
   }
 }
