@@ -1,89 +1,69 @@
 // Palette
 //
-// Paper and ink, one accent, and two signal colours, each with a light and a
-// dark value: core sets color-scheme from the active scheme, and
-// light-dark() picks between them. Every colour core derives (its primary,
-// tertiary, highlight, success and danger scales, the header's, the
-// sidebar's, the token layer's) is pointed at one of these, so the whole
-// interface is drawn from this list. Text steps all reach at least 4.5:1 on
-// paper in both modes.
-//
-// The theme's two colour schemes (about.json) carry the same values, for
-// what core computes from a scheme rather than reads from these, such as
-// the --*-rgb triplets.
+// Paper and ink, one accent, and two signal colours, all drawn from the
+// colour palette in use: the theme's own (about.json) or any other. The
+// steps between paper and ink are mixed from the palette's two, so they
+// follow it. Most of core's derived colours (its primary, tertiary,
+// highlight, success and danger scales, the header's, the sidebar's, the
+// token layer's) are then pointed at these, so the interface keeps to a few
+// steps whatever the palette.
 //
 // Hues only come from content: category colours, avatars, emoji, code.
 :root {
-  // Paper: surfaces and fills. Each step is a step towards ink: darker in
-  // light mode, lighter in dark.
-  --paper: light-dark(
-    oklch(97.4% 0.009 75deg),
-    oklch(21.5% 0.008 70deg)
-  ); // cards, inputs, menus
-
-  --paper-deep: light-dark(
-    oklch(94.8% 0.011 75deg),
-    oklch(25% 0.009 70deg)
-  ); // hover, quiet fills
-
-  --wash: light-dark(
-    oklch(91.8% 0.012 75deg),
-    oklch(28.5% 0.01 70deg)
-  ); // selected, pressed, tags
+  // Paper: surfaces and fills. Each step is a step towards ink.
+  --paper: var(--secondary); // cards, inputs, menus
+  --paper-deep: var(--d-hover); // hover, quiet fills
+  --wash: var(--d-selected); // selected, pressed, tags
 
   // The page behind the cards: below paper in both modes, so the cards
   // always sit above it
-  --paper-under: light-dark(oklch(94.8% 0.011 75deg), oklch(17% 0.007 70deg));
+  --paper-under: light-dark(
+    var(--d-hover),
+    color-mix(in oklab, var(--secondary) 80%, black)
+  );
 
   // Rules: lines between things
-  --rule: light-dark(
-    oklch(89.2% 0.012 75deg),
-    oklch(31% 0.01 70deg)
+  --rule: color-mix(
+    in oklab,
+    var(--primary) 12%,
+    var(--secondary)
   ); // borders, dividers
 
-  --rule-strong: light-dark(
-    oklch(80% 0.013 75deg),
-    oklch(40% 0.011 70deg)
+  --rule-strong: color-mix(
+    in oklab,
+    var(--primary) 25%,
+    var(--secondary)
   ); // input borders, disabled
 
-  // Ink: text and icons, faintest first
+  // Ink: text and icons, faintest first. Dark text needs more ink to read
+  // as well on its paper.
   --ink-faint: light-dark(
-    oklch(55% 0.012 70deg),
-    oklch(66% 0.012 70deg)
+    color-mix(in oklab, var(--primary) 58%, var(--secondary)),
+    color-mix(in oklab, var(--primary) 63%, var(--secondary))
   ); // icons, placeholders, meta
 
   --ink-muted: light-dark(
-    oklch(45% 0.012 70deg),
-    oklch(77% 0.012 72deg)
+    color-mix(in oklab, var(--primary) 72%, var(--secondary)),
+    color-mix(in oklab, var(--primary) 79%, var(--secondary))
   ); // secondary text
 
-  --ink: light-dark(
-    oklch(24% 0.01 65deg),
-    oklch(92% 0.01 75deg)
-  ); // body text, headings
+  --ink: var(--primary); // body text, headings
 
   // Accent: links, focus, unread, the one thing to look at
-  --accent: light-dark(oklch(42% 0.135 259deg), oklch(74% 0.11 259deg));
-  --accent-strong: light-dark(oklch(34% 0.12 259deg), oklch(82% 0.09 259deg));
-  --accent-wash: light-dark(oklch(95.2% 0.018 259deg), oklch(29% 0.045 259deg));
-  --accent-rule: light-dark(oklch(84% 0.05 259deg), oklch(45% 0.09 259deg));
+  --accent: var(--tertiary);
+  --accent-strong: light-dark(
+    color-mix(in oklab, var(--tertiary) 78%, black),
+    color-mix(in oklab, var(--tertiary) 70%, white)
+  );
+  --accent-wash: light-dark(
+    color-mix(in oklab, var(--highlight) 35%, white),
+    color-mix(in oklab, var(--highlight) 68%, black)
+  );
+  --accent-rule: var(--highlight);
 
   // Signals: only where something went wrong or right
-  --signal-danger: light-dark(oklch(52% 0.16 28deg), oklch(70% 0.15 28deg));
-  --signal-success: light-dark(oklch(52% 0.09 150deg), oklch(72% 0.11 150deg));
-
-  /* Core's base colours */
-  --primary: var(--ink);
-  --secondary: var(--paper);
-  --tertiary: var(--accent);
-  --quaternary: var(--accent);
-  --highlight: var(--accent-rule);
-  --danger: var(--signal-danger);
-  --success: var(--signal-success);
-  --love: var(--signal-danger);
-  --wiki: var(--accent);
-  --header_background: var(--paper);
-  --header_primary: var(--ink);
+  --signal-danger: var(--danger);
+  --signal-success: var(--success);
 
   /* Ink scale */
   --primary-50: var(--paper-deep);
@@ -165,8 +145,6 @@
   --love-low: var(--danger-low);
 
   /* States */
-  --d-hover: var(--paper-deep);
-  --d-selected: var(--wash);
   --d-selected-hover: var(--wash);
   --d-selected-text-color: var(--ink);
   --link-color: var(--accent);
