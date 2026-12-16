@@ -10,8 +10,8 @@ const LIST_ROUTE =
 /**
  * Which list the topic list beside a topic shows (topics-column.gjs). It
  * follows the last list viewed, which core keeps for going back to it, or
- * Latest before any, until it's filtered in the column; then it keeps its
- * own.
+ * Latest before any. Filtered in the column, it keeps its own list from one
+ * topic to the next, until another list is visited.
  */
 export default class TopicsColumn extends Service {
   @service router;
@@ -42,6 +42,7 @@ export default class TopicsColumn extends Service {
       const url = new URL(this.router.currentURL, window.location.origin);
       url.searchParams.delete("preview_theme_id");
       this.#lastViewedURL = url.pathname + url.search;
+      this.#followViewed();
     }
   };
 
@@ -100,6 +101,16 @@ export default class TopicsColumn extends Service {
       this.#loadOwn();
     } else {
       this.ensureList();
+    }
+  }
+
+  // Drops the column's own list, and any request for it, for the list viewed
+  #followViewed() {
+    if (this.chosen) {
+      this.#generation++;
+      this.chosen = null;
+      this.loading = false;
+      this.failed = false;
     }
   }
 
