@@ -17,9 +17,14 @@
 :root {
   --app-frame-gap: var(--space-2);
   --app-frame-border-width: 1px;
-  --app-frame-border-color: var(--content-border-color);
   --app-frame-radius: var(--d-border-radius-large);
   --app-frame-background: var(--paper-under);
+
+  // A shade of the backdrop, so the cards' outlines take its tint
+  --app-frame-border-color: light-dark(
+    color-mix(in oklab, var(--app-frame-background) 90%, var(--primary)),
+    color-mix(in oklab, var(--app-frame-background) 83%, var(--primary))
+  );
   --app-frame-card-background: var(--secondary);
   --app-frame-padding: 1rem;
 }
