@@ -5,13 +5,16 @@ import DiscourseURL from "discourse/lib/url";
 import { isDockAvailable } from "../lib/dock-available";
 import DockPreference from "../lib/dock-preference";
 
+const SWAPPED_KEY = "tufte_topic_split_swapped";
+
 /**
  * Whether a topic sits beside the topic list (topic-split.gjs) or takes the
  * content's full width, as chosen from the topic bar (topic-breadcrumb.gjs)
  * and kept for later visits, page loads included. A topic opened while a
  * card fills the column takes the full width until switched or left, so
- * closing the card doesn't move it. Looked up at boot (tufte.gjs), so it
- * sees the first page load.
+ * closing the card doesn't move it. Swapped, the topic takes the content's
+ * place and the list the card's, also kept for later visits. Looked up at
+ * boot (tufte.gjs), so it sees the first page load.
  */
 export default class TopicSplit extends Service {
   @service dockManager;
@@ -20,6 +23,7 @@ export default class TopicSplit extends Service {
   @service topicsColumn;
 
   @tracked fullWidth = false;
+  @tracked swapped = this.keyValueStore.get(SWAPPED_KEY) === "true";
 
   preference = new DockPreference(this.keyValueStore, "tufte_topic_split");
 
@@ -81,6 +85,11 @@ export default class TopicSplit extends Service {
   /** Leaves the topic for the list beside it, across the full width. */
   closeTopic() {
     DiscourseURL.routeTo(this.topicsColumn.url);
+  }
+
+  swap() {
+    this.swapped = !this.swapped;
+    this.keyValueStore.set({ key: SWAPPED_KEY, value: String(this.swapped) });
   }
 
   toggle() {

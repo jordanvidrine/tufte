@@ -77,6 +77,9 @@ export default class FrameGutters extends Component {
     if (this.chatDock.docked) {
       return document.querySelector(".chat-drawer-outlet-container");
     }
+    if (this.topicSplit.active && this.topicSplit.swapped) {
+      return document.querySelector(".topic-split__list");
+    }
     return (
       document.querySelector(".activity-dock") ??
       document.getElementById("main-outlet")

@@ -34,6 +34,20 @@ body.has-app-frame.has-topic-split {
   background: var(--app-frame-card-background);
 }
 
+// Swapped, the topic fills the space and the list is the card at the end
+body.has-app-frame.has-topic-split.has-topic-split-swapped {
+  #main-outlet,
+  #main-outlet-wrapper::before,
+  #main-outlet-wrapper::after,
+  #main-outlet-wrapper > .powered-by-discourse {
+    margin-inline: 0 calc(var(--topic-split-width) + var(--app-frame-gap));
+  }
+
+  .topic-split__list {
+    margin-inline: calc(100% - var(--topic-split-width)) 0;
+  }
+}
+
 // The filters lead the list without its title, as the main list's bar
 // (list-breadcrumb.scss): its height and inset
 .topic-split__list .topics-column__filters {

@@ -248,6 +248,11 @@ export default class TopicBreadcrumb extends Component {
   }
 
   @action
+  swapSplit() {
+    this.topicSplit.swap();
+  }
+
+  @action
   closeSplit() {
     this.topicSplit.closeTopic();
   }
@@ -477,6 +482,12 @@ export default class TopicBreadcrumb extends Component {
 
               {{#if this.topicSplit.available}}
                 {{#if this.topicSplit.active}}
+                  <DButton
+                    class="btn-transparent topic-breadcrumb__action topic-breadcrumb__swap-split"
+                    @action={{this.swapSplit}}
+                    @icon="tufte-swap"
+                    @title={{themePrefix "topic_breadcrumb.swap_split"}}
+                  />
                   <DButton
                     class="btn-transparent topic-breadcrumb__action topic-breadcrumb__split --full"
                     @action={{this.toggleSplit}}

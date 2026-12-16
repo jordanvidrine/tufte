@@ -19,8 +19,9 @@ function isTopic(routeInfo) {
  * page narrows to a card at the end, as wide as the cards beside the content,
  * and the list takes the rest (topic-split.scss). The list goes in the
  * content's grid, so it follows the sidebar. The topic bar switches it off
- * and on (topic-split.js). Closed to a list, the topic slides out as the
- * cards beside the content do.
+ * and on (topic-split.js), and swaps the two. Closed to a list, the topic
+ * slides out as the cards beside the content do, unless swapped: it then
+ * sits where the list takes over.
  */
 export default class TopicSplit extends Component {
   @service router;
@@ -40,7 +41,9 @@ export default class TopicSplit extends Component {
   // Taken before the list replaces the topic, to slide out once it has
   #onRouteWillChange = (transition) => {
     this.#leaving =
-      this.topicSplit.active && !isTopic(transition.to)
+      this.topicSplit.active &&
+      !this.topicSplit.swapped &&
+      !isTopic(transition.to)
         ? this.#copyTopic()
         : null;
   };
@@ -94,6 +97,9 @@ export default class TopicSplit extends Component {
     <span hidden {{this.findWrapper}}></span>
     {{#if this.topicSplit.active}}
       {{bodyClass "has-topic-split"}}
+      {{#if this.topicSplit.swapped}}
+        {{bodyClass "has-topic-split-swapped"}}
+      {{/if}}
       {{#if this.wrapper}}
         {{#in-element this.wrapper insertBefore=null}}
           <aside
