@@ -24,6 +24,8 @@ export default class TopicsColumn extends Service {
   @tracked failed = false;
   @tracked loading = false;
 
+  // Only the latest request sets `loading` and `failed`
+  #generation = 0;
   #lastViewed = null;
   #lastViewedURL = null;
   #latest = tracked(null);
@@ -102,15 +104,21 @@ export default class TopicsColumn extends Service {
   }
 
   async #loadLatest() {
+    const generation = ++this.#generation;
+    const isCurrent = () => generation === this.#generation;
     this.#loadingLatest = true;
     try {
       const list = await this.store.findFiltered("topicList", {
         filter: "latest",
       });
-      this.failed = false;
       this.#latest.value = list;
+      if (isCurrent()) {
+        this.failed = false;
+      }
     } catch {
-      this.failed = !this.chosen;
+      if (isCurrent()) {
+        this.failed = true;
+      }
     } finally {
       this.#loadingLatest = false;
     }
@@ -118,12 +126,10 @@ export default class TopicsColumn extends Service {
 
   // The list shown stays until the next one arrives
   async #loadOwn() {
+    const generation = ++this.#generation;
+    const isCurrent = () => generation === this.#generation;
     const filter = writeListFilter(this.chosen);
     const { subset } = this.chosen;
-    const isCurrent = () =>
-      this.chosen &&
-      writeListFilter(this.chosen) === filter &&
-      this.chosen.subset === subset;
 
     this.loading = true;
     this.failed = false;
