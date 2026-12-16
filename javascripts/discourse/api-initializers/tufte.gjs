@@ -54,12 +54,35 @@ export default apiInitializer((api) => {
     "service:composer",
     (Superclass) =>
       class extends Superclass {
+        // Whichever way the save ends: a returned promise, an early return
+        // or a throw
         @action
         save() {
           const composerDock = api.container.lookup("service:composer-dock");
+          const dockManager = api.container.lookup("service:dock-manager");
+          const settle = () => {
+            composerDock.releaseSnapshot();
+            // Core reopens the composer when a save fails: then what was asked
+            // for meanwhile doesn't open later
+            if (composerDock.docked) {
+              dockManager.cancelPending();
+            }
+          };
+
           composerDock.takeSnapshot();
-          const saved = super.save(...arguments);
-          saved?.finally?.(() => composerDock.releaseSnapshot());
+          let saved;
+          try {
+            saved = super.save(...arguments);
+          } catch (error) {
+            settle();
+            throw error;
+          }
+
+          if (typeof saved?.then === "function") {
+            saved.then(settle, settle);
+          } else {
+            settle();
+          }
           return saved;
         }
       }

@@ -18,6 +18,7 @@ export default class ActivityDock extends Service {
   @service dockBoards;
   @service dockBookmarks;
   @service dockDrafts;
+  @service dockManager;
 
   @tracked open = false;
 
@@ -28,8 +29,14 @@ export default class ActivityDock extends Service {
     return !!this.currentUser && isDockAvailable(getOwner(this));
   }
 
-  get docked() {
+  /** Whether it wants the column, shown or waiting for it. */
+  get requested() {
     return this.open && this.available;
+  }
+
+  /** Whether it shows: the dock manager decides between the cards. */
+  get docked() {
+    return this.dockManager.active === "activity";
   }
 
   get notificationsShown() {

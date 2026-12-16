@@ -18,7 +18,7 @@ export default class DockClaims extends Component {
   });
 
   <template>
-    {{#each this.dockManager.claimants as |card|}}
+    {{#each this.dockManager.requested as |card|}}
       <span hidden {{this.claimOnArrival card}}></span>
     {{/each}}
   </template>

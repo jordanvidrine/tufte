@@ -74,7 +74,7 @@ export default class TopicSplit extends Service {
       this.#onTopic &&
       this.preference.enabled &&
       !this.fullWidth &&
-      this.dockManager.docked.every((other) => other === card)
+      this.dockManager.requested.every((other) => other === card)
     );
   }
 

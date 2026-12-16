@@ -13,44 +13,56 @@ export default class DockManager extends Service {
   @service activityDock;
   @service topicSplit;
 
-  /** @returns {DockCard | null} */
+  /**
+   * The one card shown in the column: the cards render from this alone. A
+   * composer saving its post keeps it; another card waits until the next
+   * claim, or the save, settles which.
+   *
+   * @returns {DockCard | null}
+   */
   get active() {
     if (this.composerDock.docked) {
       return "composer";
     }
-    if (this.chatDock.docked) {
+    if (this.chatDock.wanted) {
       return "chat";
     }
-    if (this.activityDock.docked) {
+    if (this.activityDock.requested) {
       return "activity";
     }
     return null;
   }
 
-  /** @returns {DockCard[]} */
-  get docked() {
-    return Object.entries(this.#services)
-      .filter(([, card]) => card.docked)
-      .map(([name]) => name);
-  }
-
   /**
-   * The cards that want the column. Chat asks for it before it docks: its
-   * card waits hidden while another holds the column.
+   * The cards that want the column, shown or waiting.
    *
    * @returns {DockCard[]}
    */
-  get claimants() {
-    const claimants = this.docked.filter((card) => card !== "chat");
-    return this.chatDock.wanted ? [...claimants, "chat"] : claimants;
+  get requested() {
+    return [
+      this.composerDock.docked && "composer",
+      this.chatDock.wanted && "chat",
+      this.activityDock.requested && "activity",
+    ].filter(Boolean);
   }
 
-  get #services() {
-    return {
-      composer: this.composerDock,
-      chat: this.chatDock,
-      activity: this.activityDock,
-    };
+  /** @returns {DockCard[]} */
+  get pending() {
+    return this.requested.filter((card) => card !== this.active);
+  }
+
+  /**
+   * Closes the cards still waiting for the column, as after a save that
+   * kept the composer: the card asked for during it doesn't open later.
+   */
+  cancelPending() {
+    const pending = this.pending;
+    if (pending.includes("chat")) {
+      this.chatDock.close();
+    }
+    if (pending.includes("activity")) {
+      this.activityDock.close();
+    }
   }
 
   /**

@@ -58,20 +58,40 @@ module("Unit | Service | dock-manager", function (hooks) {
     assert.true(this.topicSplit.closeTopic.calledOnce, "activity closes it");
   });
 
-  test("switching cards quickly leaves the last one", function (assert) {
-    this.dockManager.claim("activity");
-    this.dockManager.claim("chat");
-    this.dockManager.claim("composer");
+  test("a card asked for while the composer saves waits, and only one shows", function (assert) {
+    sinon.stub(this.composerDock, "docked").get(() => true);
+    sinon.stub(this.activityDock, "requested").get(() => true);
 
     assert.strictEqual(
-      this.chatDock.putAway.callCount,
-      2,
-      "chat was put away for each other card"
+      this.dockManager.active,
+      "composer",
+      "the composer shows"
     );
-    assert.strictEqual(
-      this.composerDock.yieldCard.callCount,
-      2,
-      "the composer yielded to each other card"
-    );
+    assert.false(this.activityDock.docked, "activity doesn't show");
+    assert.deepEqual(this.dockManager.pending, ["activity"], "activity waits");
+  });
+
+  test("cancelPending closes the waiting cards, not the one shown", function (assert) {
+    sinon.stub(this.composerDock, "docked").get(() => true);
+    sinon.stub(this.activityDock, "requested").get(() => true);
+    sinon.stub(this.chatDock, "close");
+
+    this.dockManager.cancelPending();
+
+    assert.true(this.activityDock.close.calledOnce, "activity closes");
+    assert.false(this.chatDock.close.called, "chat, not asked for, stays");
+    assert.false(this.composerDock.yieldCard.called, "the composer stays");
+  });
+
+  test("the waiting card shows once the composer closes", function (assert) {
+    let composerDocked = true;
+    sinon.stub(this.composerDock, "docked").get(() => composerDocked);
+    sinon.stub(this.activityDock, "requested").get(() => true);
+
+    composerDocked = false;
+
+    assert.strictEqual(this.dockManager.active, "activity", "activity shows");
+    assert.true(this.activityDock.docked, "the activity panel docks");
+    assert.deepEqual(this.dockManager.pending, [], "nothing waits");
   });
 });

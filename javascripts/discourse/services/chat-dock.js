@@ -13,7 +13,7 @@ import { isDockAvailable } from "../lib/dock-available";
  * does the dock rail's (dock-rail.gjs).
  */
 export default class ChatDock extends Service {
-  @service composerDock;
+  @service dockManager;
   @service keyValueStore;
   @optionalService chat;
   @optionalService chatStateManager;
@@ -39,8 +39,9 @@ export default class ChatDock extends Service {
     );
   }
 
+  /** Whether it shows: the dock manager decides between the cards. */
   get docked() {
-    return this.wanted && !this.composerDock.docked;
+    return this.dockManager.active === "chat";
   }
 
   /** Closes chat for another card, remembering to bring it back. */
@@ -73,10 +74,15 @@ export default class ChatDock extends Service {
     });
   }
 
+  /** Closes chat, not to come back on its own. */
+  close() {
+    this.chatStateManager.didCloseDrawer();
+    this.chat.activeChannel = null;
+  }
+
   toggle() {
     if (this.docked) {
-      this.chatStateManager.didCloseDrawer();
-      this.chat.activeChannel = null;
+      this.close();
     } else {
       this.openInColumn();
     }
