@@ -13,6 +13,7 @@ import DockPreference from "../lib/dock-preference";
  */
 export default class ComposerDock extends Service {
   @service composer;
+  @service dockBoards;
   @service keyValueStore;
 
   /**
@@ -23,6 +24,8 @@ export default class ComposerDock extends Service {
   @tracked snapshot = null;
 
   preference = new DockPreference(this.keyValueStore, "tufte_composer_docked");
+
+  #floating = new WeakMap();
 
   get available() {
     return isDockAvailable(getOwner(this));
@@ -42,7 +45,8 @@ export default class ComposerDock extends Service {
     return (
       this.preference.enabled &&
       this.available &&
-      (state === Composer.OPEN || state === Composer.SAVING)
+      (state === Composer.OPEN || state === Composer.SAVING) &&
+      !this.#floats(this.composer.model)
     );
   }
 
@@ -67,6 +71,16 @@ export default class ComposerDock extends Service {
     const area =
       this.docked && document.querySelector("#reply-control > .reply-area");
     this.snapshot = area ? this.#copy(area) : null;
+  }
+
+  // A composer opened from the board in the dock floats: docked, it would
+  // take the board's place, and the board links a card to the topic it makes.
+  // Decided once, as the composer opens.
+  #floats(model) {
+    if (!this.#floating.has(model)) {
+      this.#floating.set(model, this.dockBoards.inBoard);
+    }
+    return this.#floating.get(model);
   }
 
   #copy(area) {

@@ -8,9 +8,8 @@
 // the content, as tall as the frame. app-frame.scss places the cards; core
 // still owns what is in them.
 :root {
-  // Every card beside the content is this wide, resized from its gutter
-  // (frame-gutters.gjs)
-  --dock-column-width: clamp(22rem, 30vw, 40rem);
+  // The width asked for, from the card's gutter (frame-gutters.gjs)
+  --dock-column-preferred: clamp(22rem, 30vw, 40rem);
   --dock-slide-from: calc(100% + var(--app-frame-gap));
 
   // What of a sliding card shows: none of it past the column's end edge, so
@@ -19,6 +18,21 @@
     0 calc(100% + var(--app-frame-gap)) 0 0 round var(--app-frame-radius)
   );
   --dock-slide-clip-to: inset(0 round var(--app-frame-radius));
+}
+
+// Every card beside the content is this wide: as asked for, while the content
+// keeps 16rem. On the body, where the frame's offsets are (app-frame.scss).
+body {
+  --dock-column-width: max(
+    20rem,
+    min(
+      var(--dock-column-preferred),
+      100vw - var(--app-frame-content-left) - var(--app-frame-end) - var(
+          --app-frame-gap
+        ) -
+        16rem
+    )
+  );
 }
 
 .rtl {

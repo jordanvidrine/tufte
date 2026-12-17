@@ -12,17 +12,25 @@ import dIcon from "discourse/ui-kit/helpers/d-icon";
  *
  * @param {object} outletArgs - `topic`, or a bookmarked one's `bookmark`, and
  *   in lists core's `tagsForUser`.
+ * @param {boolean} [inTopic] - On the topic's own page, where all its tags
+ *   show: lists leave out those its title already names.
  */
 export default class TopicTags extends Component {
   // Not for plugins' items alone, which bring their own icons
   get hasTags() {
     const { topic, bookmark } = this.args.outletArgs;
-    return !!(topic ? topic.visibleListTags : bookmark?.tags)?.length;
+    if (topic) {
+      return !!(this.args.inTopic ? topic.tags : topic.visibleListTags)?.length;
+    }
+    return !!bookmark?.tags?.length;
   }
 
   get html() {
     const { topic, bookmark, tagsForUser } = this.args.outletArgs;
-    return renderTags(topic ?? bookmark, { mode: "list", tagsForUser });
+    return renderTags(topic ?? bookmark, {
+      mode: this.args.inTopic ? null : "list",
+      tagsForUser,
+    });
   }
 
   <template>

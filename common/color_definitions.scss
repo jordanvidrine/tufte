@@ -2,4 +2,5 @@
 
 :root {
   @include ink-mixes($primary, $secondary, schemeType());
+  @include accent-ink($tertiary, $primary, ($secondary, $hover));
 }

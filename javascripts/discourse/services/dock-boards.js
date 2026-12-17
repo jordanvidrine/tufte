@@ -24,6 +24,13 @@ export default class DockBoards extends Service {
 
   @tracked model = null;
 
+  /**
+   * Whether the user last pressed or typed in the board shown
+   * (boards-dock-column.gjs). A composer opened from it floats
+   * (composer-dock.js).
+   */
+  inBoard = false;
+
   // The boards plugin adds `can_see_any_boards` to the current user
   get available() {
     return !!this.currentUser?.can_see_any_boards && !!boardsPlugin();
@@ -95,6 +102,11 @@ export default class DockBoards extends Service {
    * @param {number} [placement.afterCardId] - The card it follows.
    * @param {boolean} [placement.first] - At the top instead, before the
    *   column's first card.
+   * @param {number} [placement.cardId] - The topic's card already in the
+   *   column, moved instead: adding it again would redo the column's changes
+   *   to the topic.
+   * @param {boolean} [placement.unchanged] - Whether that card is already
+   *   where it's dropped.
    * @param {(card: object) => void} [placement.onAdded] - Given the card once
    *   it's in place, to show: the board shown isn't told of it otherwise.
    * @returns {Promise<boolean>} False when no card is on its way.
@@ -109,6 +121,14 @@ export default class DockBoards extends Service {
       const column = await this.#column(board, columnId);
       if (!column) {
         return false;
+      }
+      const cardId =
+        placement.cardId ??
+        column.cards?.find((card) => card.topic_id === topicId)?.id;
+      if (cardId) {
+        return placement.unchanged || !placement.cardId
+          ? false
+          : await this.#moveCard(board, column, cardId, placement);
       }
       const check = await ajax(
         `/boards/api/boards/${board.id}/check-constraint-mismatches`,
@@ -151,6 +171,32 @@ export default class DockBoards extends Service {
       }
     }
     return find();
+  }
+
+  async #moveCard(board, column, cardId, { afterCardId, first, onAdded }) {
+    if (!afterCardId && !first) {
+      return false;
+    }
+    try {
+      const { card } = await ajax(
+        `/boards/api/boards/${board.id}/cards/${cardId}`,
+        {
+          type: "PUT",
+          data: {
+            client_id: this.messageBus.clientId,
+            card: { column_id: column.id, after_card_id: afterCardId ?? null },
+          },
+        }
+      );
+      if (!card) {
+        return false;
+      }
+      onAdded?.(card);
+      return true;
+    } catch (error) {
+      popupAjaxError(error);
+      return false;
+    }
   }
 
   // A new topic card always goes at the end; it's then moved where it was

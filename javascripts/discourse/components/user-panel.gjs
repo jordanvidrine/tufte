@@ -6,9 +6,14 @@ import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import Notifications from "discourse/components/header/user-dropdown/notifications";
+import InterfaceColorSelector from "discourse/components/interface-color-selector";
+import LanguageSwitcher from "discourse/components/language-switcher";
+import { languageSwitcherEnabled } from "discourse/lib/content-localization";
 import { bind } from "discourse/lib/decorators";
+import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
+import { isAppFrame } from "../lib/app-frame";
 import ProfileMenuPopover from "./profile-menu-popover";
 import UserMenuPopover from "./user-menu-popover";
 
@@ -17,12 +22,15 @@ import UserMenuPopover from "./user-menu-popover";
  * The panel at the foot of the sidebar: the profile menu behind your name
  * and, where the notifications column has no room, notifications behind
  * the bell (the dock rail has it otherwise).
- * Signed-out visitors get log in and sign up.
+ * Signed-out visitors get log in and sign up, where the site takes them.
+ * Core's color and language selectors are here while their own places, the
+ * sidebar's footer and the header, are hidden.
  */
 export default class UserPanel extends Component {
   @service appEvents;
   @service currentUser;
   @service header;
+  @service interfaceColor;
   @service menu;
   @service activityDock;
   @service site;
@@ -57,6 +65,30 @@ export default class UserPanel extends Component {
       return status.description;
     }
     return this.name.toLowerCase() === username.toLowerCase() ? "" : username;
+  }
+
+  get canSignUp() {
+    return getOwner(this).lookup("controller:application").canSignUp;
+  }
+
+  get showColorSelector() {
+    return (
+      this.interfaceColor.selectorAvailableInSidebar ||
+      (this.interfaceColor.selectorAvailableInHeader &&
+        isAppFrame(getOwner(this)))
+    );
+  }
+
+  // As core's header decides (header/icons.gjs)
+  get showLanguageSwitcher() {
+    if (
+      !isAppFrame(getOwner(this)) ||
+      !languageSwitcherEnabled(this.siteSettings)
+    ) {
+      return false;
+    }
+    const shownTo = this.siteSettings.content_localization_language_switcher;
+    return shownTo === "all" || (shownTo === "anonymous" && !this.currentUser);
   }
 
   @action
@@ -152,11 +184,23 @@ export default class UserPanel extends Component {
           @label="log_in"
           class="btn-primary sidebar-user-panel__login"
         />
-        <DButton
-          @action={{this.showSignup}}
-          @label="sign_up"
-          class="btn-default sidebar-user-panel__signup"
-        />
+        {{#if this.canSignUp}}
+          <DButton
+            @action={{this.showSignup}}
+            @label="sign_up"
+            class="btn-default sidebar-user-panel__signup"
+          />
+        {{/if}}
+      {{/if}}
+      {{#if (or this.showColorSelector this.showLanguageSwitcher)}}
+        <div class="sidebar-user-panel__controls">
+          {{#if this.showLanguageSwitcher}}
+            <LanguageSwitcher />
+          {{/if}}
+          {{#if this.showColorSelector}}
+            <InterfaceColorSelector />
+          {{/if}}
+        </div>
       {{/if}}
     </div>
   </template>

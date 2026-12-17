@@ -20,7 +20,9 @@ const PLACEHOLDER = "discourse-boards-column__drop-indicator";
 // How near the board's edge a dragged topic scrolls it to the next column
 const EDGE = 48;
 
-const CARD_MODAL = ".discourse-boards-card-detail-modal";
+// The viewer's modals that point the address bar at the board
+const URL_MODALS =
+  ".discourse-boards-card-detail-modal, .discourse-boards-board-settings-modal";
 
 /**
  * @component BoardsDockColumn
@@ -35,8 +37,8 @@ export default class BoardsDockColumn extends Component {
   @service dockBoards;
   @service router;
 
-  // The viewer points the address bar at a card while it's open, and at the
-  // board after, as on the board's page. Here the page stays where it was.
+  // The viewer points the address bar at a card or the board's settings
+  // while open, and at the board after, as on the board's page. Here the page stays where it was.
   keepPageUrl = modifier(() => {
     let home = this.router.currentURL;
     const remember = () => (home = this.router.currentURL);
@@ -50,13 +52,13 @@ export default class BoardsDockColumn extends Component {
           }
         })
       );
-    const isCardModal = (node) =>
+    const isUrlModal = (node) =>
       node.nodeType === Node.ELEMENT_NODE &&
-      (node.matches(CARD_MODAL) || !!node.querySelector(CARD_MODAL));
+      (node.matches(URL_MODALS) || !!node.querySelector(URL_MODALS));
     const observer = new MutationObserver((records) => {
       if (
         records.some((record) =>
-          [...record.addedNodes, ...record.removedNodes].some(isCardModal)
+          [...record.addedNodes, ...record.removedNodes].some(isUrlModal)
         )
       ) {
         restore();
@@ -70,6 +72,23 @@ export default class BoardsDockColumn extends Component {
     return () => {
       observer.disconnect();
       this.router.off("routeDidChange", remember);
+    };
+  });
+
+  // Whether the user last pressed or typed in the board, or in one of its
+  // menus (float-kit's, outside the column): a composer it opens then floats
+  noteInteractions = modifier((element) => {
+    const note = (event) => {
+      this.dockBoards.inBoard =
+        element.contains(event.target) ||
+        !!event.target.closest?.('[data-identifier^="boards-"]');
+    };
+    document.addEventListener("pointerdown", note, true);
+    document.addEventListener("keydown", note, true);
+    return () => {
+      document.removeEventListener("pointerdown", note, true);
+      document.removeEventListener("keydown", note, true);
+      this.dockBoards.inBoard = false;
     };
   });
 
@@ -338,25 +357,35 @@ export default class BoardsDockColumn extends Component {
   }
 
   // Where the placeholder sits, as the API places a card. A topic already
-  // in the column keeps its card, which can't follow itself.
+  // in the column keeps its card, which can't follow itself: it's moved, or
+  // left where it is.
   #placement(columnEl, placeholder, topicId) {
+    const own = columnEl.querySelector(
+      `.discourse-boards-card[data-topic-id="${topicId}"]`
+    );
+    const cardId = own ? parseInt(own.dataset.cardId, 10) : null;
     if (this.#ordersByRecency(columnEl)) {
-      return {};
+      return { cardId, unchanged: !!own };
     }
     const isOther = (el) =>
       el.matches(".discourse-boards-card") &&
       parseInt(el.dataset.topicId, 10) !== topicId;
-    let previous = placeholder.previousElementSibling;
-    while (previous && !isOther(previous)) {
-      previous = previous.previousElementSibling;
-    }
-    if (previous) {
-      return { afterCardId: parseInt(previous.dataset.cardId, 10) };
+    const otherBefore = (el) => {
+      let previous = el.previousElementSibling;
+      while (previous && !isOther(previous)) {
+        previous = previous.previousElementSibling;
+      }
+      return previous ? parseInt(previous.dataset.cardId, 10) : null;
+    };
+    const afterCardId = otherBefore(placeholder);
+    const unchanged = !!own && otherBefore(own) === afterCardId;
+    if (afterCardId) {
+      return { cardId, unchanged, afterCardId };
     }
     const hasOthers = [...(placeholder.parentElement?.children ?? [])].some(
       isOther
     );
-    return { first: hasOthers };
+    return { cardId, unchanged, first: hasOthers };
   }
 
   <template>
@@ -367,6 +396,7 @@ export default class BoardsDockColumn extends Component {
             class="boards-dock-column__board"
             {{this.keepPageUrl}}
             {{this.acceptTopics}}
+            {{this.noteInteractions}}
           >
             {{! Made anew for each board, as the board's page does }}
             {{#each (array this.dock.model) as |model|}}

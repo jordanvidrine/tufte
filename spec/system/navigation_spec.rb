@@ -5,6 +5,7 @@ require_relative "page_objects/components/tufte_timeline"
 
 RSpec.describe "Navigation in the app frame" do
   fab!(:user) { Fabricate(:user, refresh_auto_groups: true) }
+  fab!(:admin)
   fab!(:topic, :topic_with_op)
 
   let(:sidebar) { PageObjects::Components::TufteSidebar.new }
@@ -18,6 +19,8 @@ RSpec.describe "Navigation in the app frame" do
     sidebar.click_login
 
     expect(login_page).to be_open
+    expect(page).to have_no_css(".dock-rail")
+    expect(page).to have_no_css(".topic-breadcrumb.--page")
   end
 
   it "opens search from the keyboard while the sidebar is collapsed" do
@@ -42,5 +45,25 @@ RSpec.describe "Navigation in the app frame" do
 
     timeline.press(:home)
     expect(timeline).to have_position(1)
+  end
+
+  it "saves a title from its field, and Enter elsewhere in the form does its own thing" do
+    original_title = topic.title
+    sign_in(admin)
+    visit(topic.relative_url)
+
+    find(".topic-breadcrumb__segment.--title .topic-breadcrumb__link").click
+    find(".topic-breadcrumb__title-field input").fill_in(with: "A title changed and then cancelled")
+    find(".topic-breadcrumb__edit-form .cancel-edit").send_keys(:enter)
+
+    expect(page).to have_no_css(".topic-breadcrumb__edit-form")
+    expect(topic.reload.title).to eq(original_title)
+
+    find(".topic-breadcrumb__segment.--title .topic-breadcrumb__link").click
+    find(".topic-breadcrumb__title-field input").fill_in(with: "A title saved from the keyboard")
+    find(".topic-breadcrumb__title-field input").send_keys(:enter)
+
+    expect(page).to have_css(".topic-breadcrumb__title", text: "A title saved from the keyboard")
+    expect(topic.reload.title).to eq("A title saved from the keyboard")
   end
 end

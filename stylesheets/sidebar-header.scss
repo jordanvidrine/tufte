@@ -1,7 +1,8 @@
 @use "lib/viewport";
 
-// Messages are reached from the sidebar header's icon
-.sidebar-section-link-wrapper:has(
+// Messages are reached from the rail's icon, where the rail shows
+body.has-siderail
+  .sidebar-section-link-wrapper:has(
     > .sidebar-section-link[data-link-name="my-messages"]
   ) {
   display: none;

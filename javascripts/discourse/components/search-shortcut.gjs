@@ -1,6 +1,7 @@
 import Component from "@glimmer/component";
 import { registerDestructor } from "@ember/destroyable";
 import { getOwner } from "@ember/owner";
+import { schedule } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import { bind } from "discourse/lib/decorators";
@@ -42,11 +43,19 @@ export default class SearchShortcut extends Component {
 
   @bind
   _onKeyboardTrigger({ type, event }) {
-    if (type !== "search" || !this.#anchor) {
+    // As core's header: the welcome banner's own field takes the shortcut
+    if (
+      type !== "search" ||
+      !this.#anchor ||
+      this.search.welcomeBannerSearchInViewport
+    ) {
       return;
     }
 
     event?.preventDefault();
+    // The hidden header opens its menu on the shortcut too. Its results would
+    // come first in the document, where arrow keys look for them.
+    schedule("actions", () => (this.search.visible = false));
 
     if (document.getElementById(SEARCH_INPUT_ID)) {
       this.search.focusSearchInput();

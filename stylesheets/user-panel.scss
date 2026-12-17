@@ -86,6 +86,13 @@
     }
   }
 
+  &__controls {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
   &__subtitle {
     overflow: hidden;
     color: var(--primary-medium);
@@ -101,13 +108,25 @@
 }
 
 // Below md core opens the sidebar as a slide-in panel from its header, whose
-// avatar already opens the user menu there; the panel then only signs in.
+// avatar already opens the user menu there; the panel then only signs in,
+// and keeps the footer's color selector.
 @include viewport.until(md) {
   .sidebar-hamburger-dropdown {
     .sidebar-footer-wrapper,
-    .sidebar-user-panel:has(.sidebar-user-panel__me) {
+    .sidebar-user-panel__me,
+    .sidebar-user-panel__notifications,
+    .sidebar-user-panel:has(.sidebar-user-panel__me):not(
+        :has(.sidebar-user-panel__controls)
+      ) {
       display: none;
     }
+  }
+}
+
+// Wider, the dropdown keeps core's footer, with the selector
+@include viewport.from(md) {
+  .sidebar-hamburger-dropdown .sidebar-user-panel__controls {
+    display: none;
   }
 }
 

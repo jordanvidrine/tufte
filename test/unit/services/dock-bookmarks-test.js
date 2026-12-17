@@ -78,6 +78,51 @@ module("Unit | Service | dock-bookmarks", function (hooks) {
     );
   });
 
+  test("a page for the refreshed list isn't held up by the old list's", async function (assert) {
+    let releaseOld;
+    const oldHeld = new Promise((resolve) => (releaseOld = resolve));
+    let releaseNew;
+    const newHeld = new Promise((resolve) => (releaseNew = resolve));
+    let refreshed = false;
+    let oldAnswered = false;
+    pretender.get("/u/eviltrout/bookmarks.json", async (request) => {
+      if (request.queryParams.page === "1") {
+        await oldHeld;
+        oldAnswered = true;
+        return response(page([9], null));
+      }
+      if (request.queryParams.page === "2") {
+        await newHeld;
+        return response(page([3], null));
+      }
+      return refreshed
+        ? response(page([1, 2], "/u/eviltrout/bookmarks.json?page=2"))
+        : response(page([1], "/u/eviltrout/bookmarks.json?page=1"));
+    });
+
+    await this.dockBookmarks.load();
+    this.dockBookmarks.loadMore();
+    refreshed = true;
+    getOwner(this).lookup("service:app-events").trigger("bookmarks:changed");
+    await waitUntil(() => this.ids().length === 2);
+    const nextPage = this.dockBookmarks.loadMore();
+    releaseOld();
+    await waitUntil(() => oldAnswered);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    assert.true(
+      this.dockBookmarks.loadingMore,
+      "the old page landing doesn't end the new one's loading"
+    );
+
+    releaseNew();
+    await nextPage;
+    await settled();
+
+    assert.deepEqual(this.ids(), [1, 2, 3], "the new list's page follows it");
+    assert.false(this.dockBookmarks.loadingMore, "it stops loading");
+  });
+
   test("a page that fails to load keeps the list", async function (assert) {
     pretender.get("/u/eviltrout/bookmarks.json", (request) =>
       request.queryParams.page

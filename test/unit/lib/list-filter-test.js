@@ -46,7 +46,11 @@ module("Unit | Lib | list-filter", function (hooks) {
     const filter = `tags/${this.base}/none/l/new`;
     const state = readListFilter({ filter });
 
-    assert.false(state.noSubcategories, "not no subcategories");
+    assert.strictEqual(
+      state.noSubcategories,
+      undefined,
+      "the category's default"
+    );
     assert.strictEqual(state.tag, "none", "reads untagged");
     assert.strictEqual(state.view, "new", "reads the view");
     assert.strictEqual(writeListFilter(state), filter, "writes it back");
@@ -102,8 +106,34 @@ module("Unit | Lib | list-filter", function (hooks) {
     const filter = `tags/${this.base}/design/7/l/latest`;
     const state = readListFilter({ filter, topic_list: { tags: [design] } });
 
-    assert.false(state.noSubcategories, "with its subcategories");
+    assert.strictEqual(
+      state.noSubcategories,
+      undefined,
+      "the category's default"
+    );
     assert.strictEqual(writeListFilter(state), filter, "writes it back");
+  });
+
+  test("keeps a category's subcategories asked for explicitly", function (assert) {
+    const category = getOwner(this).lookup("service:site").categories[0];
+    const filter = `${this.base}/all/l/latest`;
+    const state = readListFilter({ filter });
+
+    assert.false(state.noSubcategories, "reads with its subcategories");
+
+    category.default_list_filter = "none";
+    assert.strictEqual(
+      writeListFilter(state),
+      filter,
+      "writes `all` where the category leaves them out by default"
+    );
+
+    category.default_list_filter = "all";
+    assert.strictEqual(
+      writeListFilter(state),
+      `${this.base}/l/latest`,
+      "and nothing where it shows them anyway"
+    );
   });
 
   test("names a lone tag by id to load it, and by slug in its path", function (assert) {

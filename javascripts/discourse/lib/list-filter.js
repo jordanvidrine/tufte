@@ -10,7 +10,9 @@ const KEPT_PARAMS = ["period", "order", "ascending"];
  * @typedef {object} ListState
  * @property {string} view - "latest", "new"...
  * @property {Category} [category]
- * @property {boolean} [noSubcategories]
+ * @property {boolean} [noSubcategories] - True for the category's topics
+ *   alone, false for its subcategories' too, unset for the category's
+ *   default.
  * @property {object|"none"} [tag] - A tag, or "none" for untagged topics.
  * @property {string} [subset] - New's "topics" or "replies".
  * @property {object} [params] - Top's period, and the order sorted by.
@@ -55,13 +57,37 @@ export function readListFilter(list) {
     subset: listParams.subset ?? null,
     params,
     category,
-    noSubcategories: filter.startsWith("c/")
-      ? /\/\d+\/none\//.test(filter)
-      : // In a tag's path, a `none` before the tag; alone, it means untagged
-        filter.startsWith("tags/c/") &&
-        /\/\d+\/none\/(?!l\/)[^/]+\/\d+/.test(filter),
+    noSubcategories: readScope(filter),
     tag,
   };
+}
+
+// Whether a category's list leaves out its subcategories: `none` or `all`
+// after the category, or neither for the category's default
+function readScope(filter) {
+  const inCategory = filter.startsWith("c/");
+  if (!inCategory && !filter.startsWith("tags/c/")) {
+    return undefined;
+  }
+  if (/\/\d+\/all\//.test(filter)) {
+    return false;
+  }
+  const none = inCategory
+    ? /\/\d+\/none\//.test(filter)
+    : // In a tag's path, a `none` before the tag; alone, it means untagged
+      /\/\d+\/none\/(?!l\/)[^/]+\/\d+/.test(filter);
+  return none || undefined;
+}
+
+// As core's category links (getCategoryAndTagUrl): `all` only where the
+// category leaves its subcategories out by default
+function scopePart(category, noSubcategories) {
+  if (noSubcategories) {
+    return "/none";
+  }
+  return noSubcategories === false && category.default_list_filter === "none"
+    ? "/all"
+    : "";
 }
 
 /**
@@ -93,7 +119,7 @@ function tagPath(tag) {
 function writeList({ view, category, noSubcategories, tag }, { tagSlug }) {
   const end = `/l/${view}`;
   const categoryPart = category
-    ? `c/${Category.slugFor(category)}/${category.id}${noSubcategories ? "/none" : ""}`
+    ? `c/${Category.slugFor(category)}/${category.id}${scopePart(category, noSubcategories)}`
     : null;
 
   if (tag) {

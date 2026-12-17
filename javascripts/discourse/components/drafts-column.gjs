@@ -4,6 +4,7 @@ import { on } from "@ember/modifier";
 import { action, get } from "@ember/object";
 import { service } from "@ember/service";
 import UserStream from "discourse/components/user-stream";
+import discourseLater from "discourse/lib/later";
 import Composer from "discourse/models/composer";
 import DEmptyState from "discourse/ui-kit/d-empty-state";
 import { i18n } from "discourse-i18n";
@@ -19,6 +20,9 @@ export default class DraftsColumn extends Component {
   @service appEvents;
   @service composer;
   @service dockDrafts;
+
+  #handingOver = false;
+  #switching = false;
 
   constructor() {
     super(...arguments);
@@ -38,7 +42,16 @@ export default class DraftsColumn extends Component {
   beforeResume(event) {
     const button = event.target.closest(".resume-draft, .draft-title");
     const model = this.composer.model;
-    if (!button || get(model ?? {}, "composeState") !== Composer.DRAFT) {
+    if (
+      !button ||
+      this.#handingOver ||
+      get(model ?? {}, "composeState") !== Composer.DRAFT
+    ) {
+      return;
+    }
+    if (this.#switching) {
+      event.preventDefault();
+      event.stopPropagation();
       return;
     }
 
@@ -51,7 +64,61 @@ export default class DraftsColumn extends Component {
       this.composer.unshrink();
       return;
     }
-    this.composer.saveAndCloseComposer();
+    // Core closes a clean draft itself, and asks about one that can't be saved
+    if (!model.anyDirty || model.disableDrafts) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    this.#switchFrom(model, button);
+  }
+
+  // The draft is put away only once its latest text is saved. One that
+  // fails to save stays, showing why; one that can't be saved is core's.
+  async #switchFrom(model, button) {
+    this.#switching = true;
+    let saved;
+    try {
+      saved = await this.#saveLatest(model);
+    } finally {
+      this.#switching = false;
+    }
+    if (this.composer.model !== model || this.isDestroying) {
+      return;
+    }
+    if (saved === false) {
+      this.composer.unshrink();
+      return;
+    }
+    if (saved) {
+      // As core's save and close, less the save already made
+      this.composer.skipAutoSave = true;
+      model.clearState();
+      this.composer.close();
+      this.appEvents.trigger("composer:cancelled");
+      this.composer.skipAutoSave = false;
+    }
+    if (button.isConnected) {
+      this.#handingOver = true;
+      try {
+        button.click();
+      } finally {
+        this.#handingOver = false;
+      }
+    }
+  }
+
+  // A save on its way holds an earlier revision. Core keeps a failed save's
+  // reason on the draft rather than rejecting.
+  async #saveLatest(model) {
+    while (model.draftSaving) {
+      await new Promise((resolve) => discourseLater(resolve, 100));
+    }
+    if (!model.canSaveDraft) {
+      return null;
+    }
+    await model.saveDraft();
+    return !model.draftStatus && !model.draftConflictUser;
   }
 
   <template>

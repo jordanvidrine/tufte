@@ -27,6 +27,8 @@ export default class DockBookmarks extends Service {
   // A page asked for while the first page loads, asked for once it has
   #moreWanted = false;
   #moreUrl = null;
+  // The list a page on its way is for, by generation
+  #paging = null;
   #pending = null;
 
   constructor() {
@@ -68,10 +70,12 @@ export default class DockBookmarks extends Service {
       this.#moreWanted = true;
       return;
     }
-    if (this.loadingMore || !this.#moreUrl) {
+    // A page for a list since replaced doesn't hold up this one's
+    const generation = this.#generation;
+    if (this.#paging === generation || !this.#moreUrl) {
       return;
     }
-    const generation = this.#generation;
+    this.#paging = generation;
     this.loadingMore = true;
     try {
       const page = await this.#toPage(await ajax({ url: this.#moreUrl }));
@@ -82,13 +86,17 @@ export default class DockBookmarks extends Service {
     } catch {
       // The next scroll to the end asks again
     } finally {
-      this.loadingMore = false;
+      if (this.#paging === generation) {
+        this.#paging = null;
+        this.loadingMore = false;
+      }
     }
   }
 
-  // A load already on its way may predate the change: this one replaces it
+  // A load already on its way, the first one included, may predate the
+  // change: this one replaces it
   #onChanged() {
-    if (this.bookmarks) {
+    if (this.bookmarks || this.#pending) {
       this.#pending = null;
       this.load();
     }
@@ -103,6 +111,8 @@ export default class DockBookmarks extends Service {
       if (generation === this.#generation) {
         this.bookmarks = trackedArray(page.bookmarks);
         this.#moreUrl = page.moreUrl;
+        this.#paging = null;
+        this.loadingMore = false;
         this.failed = false;
       }
     } catch {

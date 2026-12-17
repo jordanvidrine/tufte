@@ -31,10 +31,11 @@ export default class FrameGutters extends Component {
     element: document.body,
   });
 
-  // One width for whichever card is beside the content
+  // One width for whichever card is beside the content, as far as the
+  // window has room for it (dock.scss)
   columnWidth = new WidthPreference(this.keyValueStore, {
     key: "tufte_dock_column_width",
-    property: "--dock-column-width",
+    property: "--dock-column-preferred",
   });
 
   // Each card's measure: a new one when the card changes, as the handle

@@ -68,6 +68,14 @@
 
   // Accent: links, focus, unread, the one thing to look at
   --accent: var(--tertiary);
+
+  // As text: links. Pale accents take some of the text colour to read on
+  // the page and its hover fills (ink-contrast.scss).
+  --accent-ink: color-mix(
+    in oklab,
+    var(--primary) var(--accent-ink-mix, 0%),
+    var(--tertiary)
+  );
   --accent-strong: light-dark(
     color-mix(in oklab, var(--tertiary) 78%, black),
     color-mix(in oklab, var(--tertiary) 70%, white)
@@ -179,7 +187,7 @@
   /* States */
   --d-selected-hover: var(--wash);
   --d-selected-text-color: var(--ink);
-  --link-color: var(--accent);
+  --link-color: var(--accent-ink);
   --content-border-color: var(--rule);
   --d-input-focused-color: var(--accent);
   --d-unread-notification-background: var(--accent-wash);

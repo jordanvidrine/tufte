@@ -8,6 +8,7 @@ import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
 import { modifier } from "ember-modifier";
 import TopicAdminMenu from "discourse/components/topic-admin-menu";
+import TopicContentLanguagePreferences from "discourse/components/topic-content-language-preferences";
 import TopicMetadata from "discourse/components/topic-metadata";
 import DMenu from "discourse/float-kit/components/d-menu";
 import routeAction from "discourse/helpers/route-action";
@@ -43,8 +44,10 @@ const DEBOUNCE_DELAY = 10;
 export default class TopicBreadcrumb extends Component {
   @service currentUser;
   @service header;
+  @service languageNameLookup;
   @service router;
   @service site;
+  @service siteSettings;
   @service topicSplit;
 
   trackOffset = modifier((element) => {
@@ -91,8 +94,18 @@ export default class TopicBreadcrumb extends Component {
     return getOwner(this).lookup("controller:topic");
   }
 
+  // Editors of the title, and of its translation alone (topic.js editTopic)
   get canEdit() {
-    return get(this.topic, "details.can_edit");
+    return (
+      !!get(this.topic, "details.can_edit") ||
+      !!get(this.topic, "can_localize_topic")
+    );
+  }
+
+  get translationLanguage() {
+    return this.languageNameLookup.getLanguageName(
+      this.topicController?.translationLocale
+    );
   }
 
   /** The category's parents, outermost first. */
@@ -178,18 +191,28 @@ export default class TopicBreadcrumb extends Component {
     return isAppFrame(getOwner(this));
   }
 
+  // On the edit form only: elsewhere in the bar Enter follows links and
+  // presses buttons
   @action
   handleKeyDown(event) {
     const controller = this.topicController;
     // The choosers' own keys pick and close their menus
-    if (!controller || event.target.closest(".select-kit")) {
+    if (
+      !controller ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.target.closest(".select-kit")
+    ) {
       return;
     }
 
     if (event.key === "Escape") {
       event.preventDefault();
       controller.cancelEditingTopic();
-    } else if (event.key === "Enter") {
+    } else if (
+      event.key === "Enter" &&
+      event.target.closest(".topic-breadcrumb__title-field")
+    ) {
       event.preventDefault();
       controller.finishedEditingTopic();
     }
@@ -213,7 +236,8 @@ export default class TopicBreadcrumb extends Component {
       return;
     }
 
-    this.topicController?.set("editingTopic", true);
+    // Core's, which asks whether to edit the original or the translation
+    this.topicController?.editTopic();
   }
 
   // The header service folds the height into the header offset. That is
@@ -259,25 +283,46 @@ export default class TopicBreadcrumb extends Component {
 
   <template>
     {{#if (and this.topic this.isTopicRoute)}}
-      {{! template-lint-disable no-invalid-interactive }}
       <div
         class={{dConcatClass
           "topic-breadcrumb"
           (if this.topicController.editingTopic "is-editing")
           (if this.showTimeline "--with-timeline")
         }}
-        {{on "keydown" this.handleKeyDown}}
         {{this.trackOffset}}
       >
         <div class="topic-breadcrumb__container">
           {{#if this.topicController.editingTopic}}
-            <div class="topic-breadcrumb__edit-form">
-              <DTextField
-                @id="breadcrumb-edit-title"
-                @value={{this.topicController.buffered.title}}
-                class="topic-breadcrumb__input"
-                {{dAutoFocus}}
-              />
+            {{! template-lint-disable no-invalid-interactive }}
+            <div
+              class="topic-breadcrumb__edit-form"
+              {{on "keydown" this.handleKeyDown}}
+            >
+              <div class="topic-breadcrumb__title-field">
+                {{! As core's title editor, which the page renders too: its id is taken }}
+                {{#if this.topicController.editingTopicLocalization}}
+                  <div class="editing-localization-indicator">
+                    {{dIcon "language"}}
+                    {{i18n
+                      "topic.localizations.editing_translation"
+                      language=this.translationLanguage
+                    }}
+                  </div>
+                  <DTextField
+                    @id="breadcrumb-edit-title"
+                    @maxlength={{this.siteSettings.max_topic_title_length}}
+                    @value={{this.topicController.translationTitle}}
+                    {{dAutoFocus}}
+                  />
+                {{else}}
+                  <DTextField
+                    @id="breadcrumb-edit-title"
+                    @maxlength={{this.siteSettings.max_topic_title_length}}
+                    @value={{this.topicController.buffered.title}}
+                    {{dAutoFocus}}
+                  />
+                {{/if}}
+              </div>
               {{! Core's category and tag choosers, with their outlets }}
               <div class="topic-breadcrumb__edit-meta">
                 <TopicMetadata
@@ -405,7 +450,10 @@ export default class TopicBreadcrumb extends Component {
 
             {{#if this.tagsHtml}}
               <div class="topic-breadcrumb__tags">
-                <TopicTags @outletArgs={{hash topic=this.topic}} />
+                <TopicTags
+                  @inTopic={{true}}
+                  @outletArgs={{hash topic=this.topic}}
+                />
               </div>
 
               {{! Stands in for the tags where the bar is narrow }}
@@ -451,6 +499,12 @@ export default class TopicBreadcrumb extends Component {
                   @toggleMultiSelect={{this.topicController.toggleMultiSelect}}
                   @toggleVisibility={{this.topicController.toggleVisibility}}
                   @topic={{this.timelineTopic}}
+                />
+              {{/if}}
+
+              {{#if this.timelineTopic.has_localized_content}}
+                <TopicContentLanguagePreferences
+                  class="btn-transparent topic-breadcrumb__action"
                 />
               {{/if}}
 

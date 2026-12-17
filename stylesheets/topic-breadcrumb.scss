@@ -230,9 +230,25 @@
     flex: 1;
   }
 
-  &__input {
+  // The title, with a note when a translation is edited
+  &__title-field {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: var(--space-1);
     min-width: 18.75rem;
+
+    .editing-localization-indicator {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      color: var(--primary-medium);
+      font-size: var(--font-down-1);
+    }
+  }
+
+  &__title-field input[type="text"] {
+    width: 100%;
     font-size: var(--font-up-1);
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--primary-low);
@@ -304,7 +320,7 @@
       align-items: stretch;
     }
 
-    &__input {
+    &__title-field {
       min-width: unset;
       width: 100%;
     }

@@ -65,3 +65,32 @@ $ink-targets: (
   --ink-faint-mix: #{$faint * 1%};
   --ink-muted-mix: #{max($faint, $muted) * 1%};
 }
+
+// The least share of $ink, mixed into $accent in OKLab, for text in it to
+// reach $target on each surface; all of it if none does.
+@function accent-reach($accent, $ink, $surfaces, $target) {
+  @for $share from 0 through 99 {
+    $mix: color.mix($ink, $accent, $share * 1%, $method: oklab);
+    $mix-y: ink-luminance($mix);
+    $passes: true;
+
+    @each $surface in $surfaces {
+      @if ink-contrast($mix-y, ink-luminance($surface)) < $target {
+        $passes: false;
+      }
+    }
+
+    @if $passes {
+      @return $share;
+    }
+  }
+
+  @return 100;
+}
+
+// Links read on the page and on its hover fill (selected items take the
+// text colour, --d-selected-text-color): a pale
+// accent takes some of the text colour (simple-palette.scss --accent-ink).
+@mixin accent-ink($accent, $ink, $surfaces) {
+  --accent-ink-mix: #{accent-reach($accent, $ink, $surfaces, 4.5) * 1%};
+}
