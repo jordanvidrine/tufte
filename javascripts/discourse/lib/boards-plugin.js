@@ -1,17 +1,11 @@
-const PREFIX = "discourse/plugins/boards/discourse/";
-
-const PARTS = {
-  Board: ["models/board", "default"],
-  BoardViewer: ["components/boards-board-viewer", "default"],
-  ConstraintFixModal: ["components/modal/boards-constraint-fix", "default"],
-  sortCardsForColumn: ["lib/boards-card-ordering", "sortCardsForColumn"],
-};
-
-// Used when there, without which the theme still works
-const EXTRAS = {
-  animateCardReorder: ["lib/boards-motion", "animateCardReorder"],
-  captureCardRects: ["lib/boards-motion", "captureCardRects"],
-};
+import BoardViewer from "discourse/plugins/boards/discourse/components/boards-board-viewer" with { discourseImport: "optional" };
+import ConstraintFixModal from "discourse/plugins/boards/discourse/components/modal/boards-constraint-fix" with { discourseImport: "optional" };
+import { sortCardsForColumn } from "discourse/plugins/boards/discourse/lib/boards-card-ordering" with { discourseImport: "optional" };
+import {
+  animateCardReorder,
+  captureCardRects,
+} from "discourse/plugins/boards/discourse/lib/boards-motion" with { discourseImport: "optional" };
+import Board from "discourse/plugins/boards/discourse/models/board" with { discourseImport: "optional" };
 
 /**
  * @typedef {object} BoardsPlugin
@@ -25,29 +19,35 @@ const EXTRAS = {
  */
 
 /**
- * The boards plugin's parts the theme uses, or null unless every one is
- * there. Read at runtime, as a theme can't import a plugin's modules; an
- * update that moves one turns the boards column off rather than breaking it.
+ * The boards plugin's parts the theme uses, or null unless every required
+ * one is there. Without the plugin each import is null; an update that
+ * moves a module throws where it's read. Either way the boards column turns
+ * off rather than breaking.
  *
  * @returns {BoardsPlugin | null}
  */
 export function boardsPlugin() {
-  const parts = {};
-  for (const [name, [path, exported]] of Object.entries(PARTS)) {
-    parts[name] = pluginExport(path, exported);
-    if (!parts[name]) {
-      return null;
-    }
+  const parts = {
+    Board: read(() => Board),
+    BoardViewer: read(() => BoardViewer),
+    ConstraintFixModal: read(() => ConstraintFixModal),
+    sortCardsForColumn: read(() => sortCardsForColumn),
+  };
+  if (Object.values(parts).some((part) => !part)) {
+    return null;
   }
-  for (const [name, [path, exported]] of Object.entries(EXTRAS)) {
-    parts[name] = pluginExport(path, exported);
-  }
-  return parts;
+  return {
+    ...parts,
+    // Card motion is a nicety: without it cards move without sliding.
+    animateCardReorder: read(() => animateCardReorder),
+    captureCardRects: read(() => captureCardRects),
+  };
 }
 
-function pluginExport(path, exported) {
-  const module = globalThis.requirejs?.entries?.[PREFIX + path]
-    ? globalThis.requirejs(PREFIX + path)
-    : null;
-  return module?.[exported] ?? null;
+function read(part) {
+  try {
+    return part() ?? null;
+  } catch {
+    return null;
+  }
 }
