@@ -53,7 +53,19 @@ module("Unit | Service | dock-boards", function (hooks) {
     assert.deepEqual(this.moves, [], "it is not moved");
   });
 
+  test("a column added since the board loaded takes topics", async function (assert) {
+    pretender.get("/boards/api/boards/7.json", () =>
+      response({ board: { id: 7 }, columns: [{ id: 2 }, { id: 3 }] })
+    );
+
+    assert.true(await this.dockBoards.addTopic(80, 3), "a card is on its way");
+  });
+
   test("a column the board lacks adds nothing", async function (assert) {
+    pretender.get("/boards/api/boards/7.json", () =>
+      response({ board: { id: 7 }, columns: [{ id: 2 }] })
+    );
+
     assert.false(
       await this.dockBoards.addTopic(80, 3),
       "no card is on its way"

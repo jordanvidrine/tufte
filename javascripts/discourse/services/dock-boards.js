@@ -102,11 +102,14 @@ export default class DockBoards extends Service {
   @bind
   async addTopic(topicId, columnId, placement = {}) {
     const board = this.model?.board;
-    const column = this.model?.columns.find(({ id }) => id === columnId);
-    if (!board || !column) {
+    if (!board) {
       return false;
     }
     try {
+      const column = await this.#column(board, columnId);
+      if (!column) {
+        return false;
+      }
       const check = await ajax(
         `/boards/api/boards/${board.id}/check-constraint-mismatches`,
         { type: "PUT", data: { topic_id: topicId, target_column_id: columnId } }
@@ -135,6 +138,19 @@ export default class DockBoards extends Service {
       popupAjaxError(error);
       return false;
     }
+  }
+
+  // A column added in the board's viewer since the board loaded is read
+  // again: the viewer keeps its columns to itself
+  async #column(board, columnId) {
+    const find = () => this.model?.columns.find(({ id }) => id === columnId);
+    if (!find()) {
+      const data = await ajax(`/boards/api/boards/${board.id}.json`);
+      if (this.model?.board === board) {
+        this.model.columns = data.columns ?? [];
+      }
+    }
+    return find();
   }
 
   // A new topic card always goes at the end; it's then moved where it was

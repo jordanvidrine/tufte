@@ -23,6 +23,10 @@ export default class TopicSplit extends Service {
   @service topicsColumn;
 
   @tracked fullWidth = false;
+
+  /** The list beside the topic, once rendered (topic-split.gjs). */
+  @tracked listElement = null;
+
   @tracked swapped = this.keyValueStore.get(SWAPPED_KEY) === "true";
 
   preference = new DockPreference(this.keyValueStore, "tufte_topic_split");

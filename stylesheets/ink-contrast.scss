@@ -1,0 +1,67 @@
+// Ink contrast
+// Imported by common/color_definitions.scss, which core compiles once per
+// palette, so each palette's sheet carries its own ink mixes.
+@use "sass:color";
+@use "sass:map";
+
+// The share of the text colour the faint and muted inks take by default
+// (simple-palette.scss), and the contrast each must reach on the background.
+$ink-mixes: (
+  light: (
+    faint: 58,
+    muted: 72,
+  ),
+  dark: (
+    faint: 63,
+    muted: 79,
+  ),
+);
+$ink-targets: (
+  faint: 4.5,
+  muted: 5.5,
+);
+
+@function ink-luminance($color) {
+  $shown: color.to-gamut($color, $space: rgb, $method: clip);
+
+  @return color.channel($shown, "y", $space: xyz);
+}
+
+@function ink-contrast($a, $b) {
+  @return calc((max($a, $b) + 0.05) / (min($a, $b) + 0.05));
+}
+
+// The least share of $ink, from $from up, that mixes in OKLab with $paper,
+// as the browser does, to reach $target; all of it if none does.
+@function ink-reach($ink, $paper, $from, $target) {
+  $paper-y: ink-luminance($paper);
+
+  @for $share from $from through 99 {
+    $mix: color.mix($ink, $paper, $share * 1%, $method: oklab);
+
+    @if ink-contrast(ink-luminance($mix), $paper-y) >= $target {
+      @return $share;
+    }
+  }
+
+  @return 100;
+}
+
+@mixin ink-mixes($ink, $paper, $scheme) {
+  $defaults: map.get($ink-mixes, $scheme);
+  $faint: ink-reach(
+    $ink,
+    $paper,
+    map.get($defaults, faint),
+    map.get($ink-targets, faint)
+  );
+  $muted: ink-reach(
+    $ink,
+    $paper,
+    map.get($defaults, muted),
+    map.get($ink-targets, muted)
+  );
+
+  --ink-faint-mix: #{$faint * 1%};
+  --ink-muted-mix: #{max($faint, $muted) * 1%};
+}

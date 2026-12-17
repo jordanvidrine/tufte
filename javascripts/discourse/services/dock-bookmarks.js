@@ -24,6 +24,8 @@ export default class DockBookmarks extends Service {
 
   // A refresh drops pages still on their way for the list it replaces
   #generation = 0;
+  // A page asked for while the first page loads, asked for once it has
+  #moreWanted = false;
   #moreUrl = null;
   #pending = null;
 
@@ -44,6 +46,10 @@ export default class DockBookmarks extends Service {
       const pending = this.#load().finally(() => {
         if (this.#pending === pending) {
           this.#pending = null;
+          if (this.#moreWanted) {
+            this.#moreWanted = false;
+            this.loadMore();
+          }
         }
       });
       this.#pending = pending;
@@ -51,9 +57,17 @@ export default class DockBookmarks extends Service {
     return this.#pending;
   }
 
-  /** Loads the next page. One that fails leaves the list, to try again. */
+  /**
+   * Loads the next page. One that fails leaves the list, to try again. While
+   * the first page loads, the page after it waits: the URL it has may be the
+   * list's being replaced.
+   */
   @bind
   async loadMore() {
+    if (this.#pending) {
+      this.#moreWanted = true;
+      return;
+    }
     if (this.loadingMore || !this.#moreUrl) {
       return;
     }

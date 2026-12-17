@@ -48,6 +48,36 @@ module("Unit | Service | dock-bookmarks", function (hooks) {
     assert.false(this.dockBookmarks.loadingMore, "it stops loading");
   });
 
+  test("a page asked for during a refresh waits for it", async function (assert) {
+    let releaseRefresh;
+    const refreshHeld = new Promise((resolve) => (releaseRefresh = resolve));
+    let refreshing = false;
+    pretender.get("/u/eviltrout/bookmarks.json", async (request) => {
+      if (request.queryParams.page === "1") {
+        return response(page(refreshing ? [3, 4] : [9], null));
+      }
+      if (refreshing) {
+        await refreshHeld;
+        return response(page([1, 2], "/u/eviltrout/bookmarks.json?page=1"));
+      }
+      return response(page([1, 2, 3], "/u/eviltrout/bookmarks.json?page=1"));
+    });
+
+    await this.dockBookmarks.load();
+    refreshing = true;
+    getOwner(this).lookup("service:app-events").trigger("bookmarks:changed");
+    this.dockBookmarks.loadMore();
+    releaseRefresh();
+    await waitUntil(() => this.ids().length === 4);
+    await settled();
+
+    assert.deepEqual(
+      this.ids(),
+      [1, 2, 3, 4],
+      "the page after the refreshed one follows it"
+    );
+  });
+
   test("a page that fails to load keeps the list", async function (assert) {
     pretender.get("/u/eviltrout/bookmarks.json", (request) =>
       request.queryParams.page

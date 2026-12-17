@@ -71,7 +71,7 @@ export default class DockRail extends Component {
         name: "chat",
         icon: "d-chat",
         open: this.chatDock.docked,
-        show: this.chatDock.available,
+        show: this.chatDock.offered,
       },
       {
         name: "bookmarks",

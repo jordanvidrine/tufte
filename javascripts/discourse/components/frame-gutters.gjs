@@ -37,12 +37,37 @@ export default class FrameGutters extends Component {
     property: "--dock-column-width",
   });
 
+  // Each card's measure: a new one when the card changes, as the handle
+  // finds its box only then
+  #activity = () => document.querySelector(".activity-dock");
+  #chat = () => document.querySelector(".chat-drawer-outlet-container");
+  #composer = () => document.getElementById("reply-control");
+  #topic = () => document.getElementById("main-outlet");
+
   get cardDocked() {
     return (
       this.composerDock.docked ||
       this.chatDock.docked ||
       this.activityDock.docked
     );
+  }
+
+  // The list beside a topic renders after the handle, so it's passed itself
+  // once it's there
+  get column() {
+    if (this.composerDock.docked) {
+      return this.#composer;
+    }
+    if (this.chatDock.docked) {
+      return this.#chat;
+    }
+    if (this.activityDock.docked) {
+      return this.#activity;
+    }
+    if (this.topicSplit.active && this.topicSplit.swapped) {
+      return this.topicSplit.listElement;
+    }
+    return this.#topic;
   }
 
   // A topic beside its list is as wide as the cards (topic-split.gjs)
@@ -67,23 +92,6 @@ export default class FrameGutters extends Component {
   @bind
   sidebar() {
     return document.querySelector(".sidebar-wrapper");
-  }
-
-  @bind
-  column() {
-    if (this.composerDock.docked) {
-      return document.getElementById("reply-control");
-    }
-    if (this.chatDock.docked) {
-      return document.querySelector(".chat-drawer-outlet-container");
-    }
-    if (this.topicSplit.active && this.topicSplit.swapped) {
-      return document.querySelector(".topic-split__list");
-    }
-    return (
-      document.querySelector(".activity-dock") ??
-      document.getElementById("main-outlet")
-    );
   }
 
   <template>

@@ -1,0 +1,5 @@
+@import "ink-contrast";
+
+:root {
+  @include ink-mixes($primary, $secondary, schemeType());
+}

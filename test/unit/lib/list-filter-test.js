@@ -5,6 +5,7 @@ import Category from "discourse/models/category";
 import {
   readListFilter,
   writeListFilter,
+  writeListPath,
 } from "../../../discourse/lib/list-filter";
 
 const design = { id: 7, name: "design", slug: "design" };
@@ -103,5 +104,21 @@ module("Unit | Lib | list-filter", function (hooks) {
 
     assert.false(state.noSubcategories, "with its subcategories");
     assert.strictEqual(writeListFilter(state), filter, "writes it back");
+  });
+
+  test("names a lone tag by id to load it, and by slug in its path", function (assert) {
+    const state = { view: "latest", tag: design };
+
+    assert.strictEqual(writeListFilter(state), "tag/7/l/latest", "the filter");
+    assert.strictEqual(
+      writeListPath(state),
+      "tag/design/7/l/latest",
+      "the path"
+    );
+    assert.strictEqual(
+      writeListPath({ view: "latest", tag: { id: 9, name: "日本" } }),
+      "tag/9-tag/9/l/latest",
+      "a tag without a slug, as core names it"
+    );
   });
 });

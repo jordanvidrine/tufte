@@ -36,6 +36,16 @@ export default class TopicSplit extends Component {
     });
   });
 
+  // For its resize handle (frame-gutters.gjs), which comes before it
+  registerList = modifier((element) => {
+    this.topicSplit.listElement = element;
+    return () => {
+      if (this.topicSplit.listElement === element) {
+        this.topicSplit.listElement = null;
+      }
+    };
+  });
+
   #leaving = null;
 
   // Taken before the list replaces the topic, to slide out once it has
@@ -105,6 +115,7 @@ export default class TopicSplit extends Component {
           <aside
             aria-label={{i18n (themePrefix "topics_column.label")}}
             class="topic-split__list"
+            {{this.registerList}}
           >
             <TopicsColumn />
           </aside>

@@ -2,7 +2,11 @@ import { tracked } from "@glimmer/tracking";
 import { get } from "@ember/object";
 import Service, { service } from "@ember/service";
 import { bind } from "discourse/lib/decorators";
-import { readListFilter, writeListFilter } from "../lib/list-filter";
+import {
+  readListFilter,
+  writeListFilter,
+  writeListPath,
+} from "../lib/list-filter";
 
 const LIST_ROUTE =
   /^(discovery\.(?!categories)|tag\.(?!edit|legacyRedirect)|tags\.(?!index|legacyRedirect))/;
@@ -90,7 +94,7 @@ export default class TopicsColumn extends Service {
     if (!this.chosen && this.#lastViewed && this.#lastViewedURL) {
       return this.#lastViewedURL;
     }
-    const path = `/${writeListFilter(this.state)}`;
+    const path = `/${writeListPath(this.state)}`;
     const query = new URLSearchParams(listParams(this.state)).toString();
     return query ? `${path}?${query}` : path;
   }
@@ -114,6 +118,10 @@ export default class TopicsColumn extends Service {
     if (changes.view && changes.view !== state.view) {
       state.params = {};
     }
+    // The list shown stays while the filtered one loads
+    if (!this.chosen) {
+      this.#own.value = this.list;
+    }
     this.chosen = { ...state, ...changes };
     this.#loadOwn();
   }
@@ -127,14 +135,14 @@ export default class TopicsColumn extends Service {
     }
   }
 
-  // Drops the column's own list, and any request for it, for the list viewed
+  // Drops the column's own list, and any request or error, for the list
+  // viewed
   #followViewed() {
-    if (this.chosen) {
-      this.#generation++;
-      this.chosen = null;
-      this.loading = false;
-      this.failed = false;
-    }
+    this.#generation++;
+    this.chosen = null;
+    this.#own.value = null;
+    this.loading = false;
+    this.failed = false;
   }
 
   async #loadLatest() {

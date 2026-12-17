@@ -104,6 +104,49 @@ module("Unit | Service | topics-column", function (hooks) {
     assert.strictEqual(topicsColumn.url, "/latest?order=views", "with its URL");
   });
 
+  test("visiting a list clears Latest's failure", async function (assert) {
+    pretender.get("/latest.json", () => response(500, {}));
+    const owner = getOwner(this);
+    const router = owner.lookup("service:router");
+    const session = owner.lookup("service:session");
+    const topicsColumn = owner.lookup("service:topics-column");
+
+    topicsColumn.ensureList();
+    await settled();
+    assert.true(topicsColumn.failed, "Latest's failure shows");
+
+    sinon.stub(router, "currentRouteName").get(() => "discovery.top");
+    sinon.stub(router, "currentURL").get(() => "/top");
+    session.set("topicList", { filter: "top" });
+    // isAborted: core's DOM cleanup skips it, with no app to clean
+    router.trigger("routeDidChange", {
+      to: { name: "discovery.top" },
+      isAborted: true,
+    });
+
+    assert.false(topicsColumn.failed, "the failure clears");
+    assert.strictEqual(topicsColumn.list.filter, "top", "the list shows");
+  });
+
+  test("a list filtered by a tag closes to the tag's own page", async function (assert) {
+    let loaded;
+    pretender.get("/tag/7/l/latest.json", () => {
+      loaded = true;
+      return response({ topic_list: { topics: [] }, users: [] });
+    });
+    const topicsColumn = getOwner(this).lookup("service:topics-column");
+
+    topicsColumn.filter({ tag: { id: 7, name: "design", slug: "design" } });
+    await settled();
+
+    assert.true(loaded, "it loads by the tag's id");
+    assert.strictEqual(
+      topicsColumn.url,
+      "/tag/design/7/l/latest",
+      "and links with the tag's slug"
+    );
+  });
+
   test("a filtered list keeps top's period, and loads and links with it", async function (assert) {
     let period;
     pretender.get("/top.json", (request) => {

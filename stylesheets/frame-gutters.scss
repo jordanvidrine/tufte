@@ -57,6 +57,11 @@
 
   &.--column {
     inset-inline-end: calc(var(--app-frame-end) + var(--dock-column-width));
+
+    // Narrowed to leave the topic or its list room (topic-split.scss)
+    body.has-topic-split & {
+      inset-inline-end: calc(var(--app-frame-end) + var(--topic-split-width));
+    }
   }
 }
 

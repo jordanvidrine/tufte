@@ -65,12 +65,32 @@ export function readListFilter(list) {
 }
 
 /**
- * A topic list filter, as core's list routes write it.
+ * A topic list filter, as core's list routes write it, for loading the list.
  *
  * @param {ListState} state
  * @returns {string}
  */
-export function writeListFilter({ view, category, noSubcategories, tag }) {
+export function writeListFilter(state) {
+  return writeList(state, { tagSlug: false });
+}
+
+/**
+ * Where a list is in the browser. Unlike its filter, a lone tag's path has
+ * the tag's slug before its id.
+ *
+ * @param {ListState} state
+ * @returns {string}
+ */
+export function writeListPath(state) {
+  return writeList(state, { tagSlug: true });
+}
+
+// As core's tag links name a tag in a path
+function tagPath(tag) {
+  return `${encodeURIComponent(tag.slug || `${tag.id}-tag`)}/${tag.id}`;
+}
+
+function writeList({ view, category, noSubcategories, tag }, { tagSlug }) {
   const end = `/l/${view}`;
   const categoryPart = category
     ? `c/${Category.slugFor(category)}/${category.id}${noSubcategories ? "/none" : ""}`
@@ -79,10 +99,12 @@ export function writeListFilter({ view, category, noSubcategories, tag }) {
   if (tag) {
     const untagged = tag === "none";
     if (categoryPart) {
-      const tagPart = untagged ? "none" : `${tag.slug ?? tag.name}/${tag.id}`;
-      return `tags/${categoryPart}/${tagPart}${end}`;
+      return `tags/${categoryPart}/${untagged ? "none" : tagPath(tag)}${end}`;
     }
-    return `tag/${untagged ? "none" : tag.id}${end}`;
+    if (untagged) {
+      return `tag/none${end}`;
+    }
+    return `tag/${tagSlug ? tagPath(tag) : tag.id}${end}`;
   }
 
   return categoryPart ? `${categoryPart}${end}` : view;

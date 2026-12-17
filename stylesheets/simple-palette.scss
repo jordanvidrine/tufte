@@ -36,15 +36,32 @@
   ); // input borders, disabled
 
   // Ink: text and icons, faintest first. Dark text needs more ink to read
-  // as well on its paper.
+  // as well on its paper. Where a palette's text and background are close,
+  // each palette's sheet sets a larger share (ink-contrast.scss).
   --ink-faint: light-dark(
-    color-mix(in oklab, var(--primary) 58%, var(--secondary)),
-    color-mix(in oklab, var(--primary) 63%, var(--secondary))
+    color-mix(
+      in oklab,
+      var(--primary) var(--ink-faint-mix, 58%),
+      var(--secondary)
+    ),
+    color-mix(
+      in oklab,
+      var(--primary) var(--ink-faint-mix, 63%),
+      var(--secondary)
+    )
   ); // icons, placeholders, meta
 
   --ink-muted: light-dark(
-    color-mix(in oklab, var(--primary) 72%, var(--secondary)),
-    color-mix(in oklab, var(--primary) 79%, var(--secondary))
+    color-mix(
+      in oklab,
+      var(--primary) var(--ink-muted-mix, 72%),
+      var(--secondary)
+    ),
+    color-mix(
+      in oklab,
+      var(--primary) var(--ink-muted-mix, 79%),
+      var(--secondary)
+    )
   ); // secondary text
 
   --ink: var(--primary); // body text, headings
@@ -89,11 +106,26 @@
   --primary-low-mid-or-secondary-high: var(--rule-strong);
   --primary-low-mid-or-secondary-low: var(--rule-strong);
   --primary-or-primary-low-mid: var(--ink);
-  --header_primary-low: var(--rule);
-  --header_primary-low-mid: var(--rule-strong);
-  --header_primary-medium: var(--ink-muted);
-  --header_primary-high: var(--ink-muted);
-  --header_primary-very-high: var(--ink);
+
+  // The header's own text and background, which a palette may set apart
+  // from the page's (a dark header over light pages)
+  --header_primary-low: color-mix(
+    in oklab,
+    var(--header_primary) 12%,
+    var(--header_background)
+  );
+  --header_primary-low-mid: color-mix(
+    in oklab,
+    var(--header_primary) 25%,
+    var(--header_background)
+  );
+  --header_primary-medium: color-mix(
+    in oklab,
+    var(--header_primary) 72%,
+    var(--header_background)
+  );
+  --header_primary-high: var(--header_primary-medium);
+  --header_primary-very-high: var(--header_primary);
 
   /* Accent scale */
   --tertiary-25: var(--accent-wash);

@@ -149,6 +149,9 @@ export default class BoardsDockColumn extends Component {
     // A row drags as a whole, but only while there's a board to drop it on,
     // as a draggable row's text can't be selected
     const grab = (event) => {
+      if (!this.#writable) {
+        return;
+      }
       const row = event.target.closest?.(".topic-list-item[data-topic-id]");
       if (row && !event.target.closest("button, input, label, .select-kit")) {
         row.draggable = true;
@@ -204,7 +207,7 @@ export default class BoardsDockColumn extends Component {
     };
 
     const over = (event) => {
-      if (!event.dataTransfer.types.includes(TOPIC_TYPE)) {
+      if (!this.#writable || !event.dataTransfer.types.includes(TOPIC_TYPE)) {
         return;
       }
       event.preventDefault();
@@ -229,7 +232,7 @@ export default class BoardsDockColumn extends Component {
     };
 
     const drop = (event) => {
-      const target = columnAt(event);
+      const target = this.#writable ? columnAt(event) : null;
       if (!target) {
         highlight(null);
         return;
@@ -237,24 +240,21 @@ export default class BoardsDockColumn extends Component {
       event.preventDefault();
       target.classList.remove(DRAG_TARGET);
       column = null;
+      const topicId = parseInt(event.dataTransfer.getData(TOPIC_TYPE), 10);
       // The placeholder stays until the card takes its place
       this.dock
-        .addTopic(
-          parseInt(event.dataTransfer.getData(TOPIC_TYPE), 10),
-          parseInt(target.dataset.columnId, 10),
-          {
-            ...this.#placement(target, placeholder),
-            onAdded: (card) => {
-              // As the board's own viewer moves a card it's told of
-              element
-                .querySelector(".discourse-boards-board-viewer")
-                ?.dispatchEvent(
-                  new CustomEvent("boards:card-moved", { detail: card })
-                );
-              schedule("afterRender", removePlaceholder);
-            },
-          }
-        )
+        .addTopic(topicId, parseInt(target.dataset.columnId, 10), {
+          ...this.#placement(target, placeholder, topicId),
+          onAdded: (card) => {
+            // As the board's own viewer moves a card it's told of
+            element
+              .querySelector(".discourse-boards-board-viewer")
+              ?.dispatchEvent(
+                new CustomEvent("boards:card-moved", { detail: card })
+              );
+            schedule("afterRender", removePlaceholder);
+          },
+        })
         .then((added) => added || removePlaceholder({ animate: true }));
     };
 
@@ -306,18 +306,15 @@ export default class BoardsDockColumn extends Component {
     this.dock.open(board.id);
   }
 
-  #columnOf(columnEl) {
-    const id = parseInt(columnEl.dataset.columnId, 10);
-    return this.dock.model?.columns.find((each) => each.id === id);
+  get #writable() {
+    return !!this.dock.model?.board?.canWrite;
   }
 
   // Whether the column sorts its cards by recency, where a new card always
-  // goes first: told by the plugin's own sort
+  // goes first: told by the plugin's own sort, from the column as shown,
+  // which follows edits to it
   #ordersByRecency(columnEl) {
-    const column = this.#columnOf(columnEl);
-    if (!column) {
-      return false;
-    }
+    const column = { default_sort: columnEl.dataset.defaultSort };
     const [first] = this.dock.plugin.sortCardsForColumn(column, [
       { id: 1, position: 1, recency_at: new Date(0).toISOString() },
       { id: 2, position: 2, recency_at: new Date().toISOString() },
@@ -340,22 +337,26 @@ export default class BoardsDockColumn extends Component {
     );
   }
 
-  // Where the placeholder sits, as the API places a card
-  #placement(columnEl, placeholder) {
+  // Where the placeholder sits, as the API places a card. A topic already
+  // in the column keeps its card, which can't follow itself.
+  #placement(columnEl, placeholder, topicId) {
     if (this.#ordersByRecency(columnEl)) {
       return {};
     }
+    const isOther = (el) =>
+      el.matches(".discourse-boards-card") &&
+      parseInt(el.dataset.topicId, 10) !== topicId;
     let previous = placeholder.previousElementSibling;
-    while (previous && !previous.matches(".discourse-boards-card")) {
+    while (previous && !isOther(previous)) {
       previous = previous.previousElementSibling;
     }
     if (previous) {
       return { afterCardId: parseInt(previous.dataset.cardId, 10) };
     }
-    const hasCards = !!placeholder.parentElement?.querySelector(
-      ".discourse-boards-card"
+    const hasOthers = [...(placeholder.parentElement?.children ?? [])].some(
+      isOther
     );
-    return { first: hasCards };
+    return { first: hasOthers };
   }
 
   <template>

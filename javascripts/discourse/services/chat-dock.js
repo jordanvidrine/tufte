@@ -21,13 +21,22 @@ export default class ChatDock extends Service {
   /** Whether another card closed chat, which it can go back to. */
   @tracked displaced = false;
 
-  // As the siderail's chat place: chat on for the site and the user
+  /**
+   * Whether an open drawer docks: for anyone who can read chat, visitors
+   * reading public channels included, as a frame with the dock rail shows
+   * the drawer only docked (app-frame.scss).
+   */
   get available() {
     return (
       !!this.chatStateManager &&
-      !!this.chat?.userCanChat &&
+      !!this.chat?.canSubscribeToChat &&
       isDockAvailable(getOwner(this))
     );
+  }
+
+  /** Whether the rail offers chat: as the siderail's place, for chatters. */
+  get offered() {
+    return this.available && !!this.chat.userCanChat;
   }
 
   /** Whether the drawer would dock if the composer's card weren't there. */

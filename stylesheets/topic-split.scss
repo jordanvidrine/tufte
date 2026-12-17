@@ -5,9 +5,17 @@
 // cards beside the content and resized with them, and the topic list fills
 // the space before it. Both sit in the content's grid area; percentages in a
 // grid item's margins are of that area, so the topic keeps its width as the
-// sidebar changes the area's.
+// sidebar changes the area's. The card leaves the other at least 16rem: its
+// width is worked out from the viewport, as the fixed resize handle beside
+// it (frame-gutters.scss) can't read the grid area.
 body.has-app-frame.has-topic-split {
-  --topic-split-width: min(var(--dock-column-width), 100% - 16rem);
+  --topic-split-width: min(
+    var(--dock-column-width),
+    100vw - var(--app-frame-content-left) - var(--app-frame-end) - var(
+        --app-frame-gap
+      ) -
+      16rem
+  );
 
   // Powered by Discourse is centred over the card's foot (app-frame.scss),
   // so it moves with the card rather than sitting in the gap
