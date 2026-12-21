@@ -187,6 +187,23 @@ export default apiInitializer((api) => {
       }
   );
 
+  // The list bar (list-breadcrumb.gjs) shows a list's path and views, so core
+  // leaves its own out under it. Tag intersections have no list bar, and the
+  // mobile tab bar carries the views itself.
+  const mobileTabBar = api.container.lookup("service:mobile-tab-bar");
+  api.registerValueTransformer("navigation-items", ({ value, context }) =>
+    context.forListBar || mobileTabBar.enabled ? value : []
+  );
+  api.modifyClass(
+    "component:d-navigation",
+    (Superclass) =>
+      class extends Superclass {
+        get showBreadCrumbs() {
+          return !!this.additionalTags && super.showBreadCrumbs;
+        }
+      }
+  );
+
   // On desktop a topic's original poster leads its title (topic-list-op.gjs)
   // and its reply count follows its tags (topic-list-meta.gjs); the posters,
   // views and activity go

@@ -156,8 +156,8 @@
 }
 
 // The bar takes the list controls' row, under a category's heading, and
-// core's navigation is laid over its end with only its actions showing.
-// Hiding the rest, rather than removing it, keeps core's and plugins' wiring.
+// core's navigation is laid over its end with only its actions showing
+// (api-initializers/tufte.gjs leaves out its breadcrumbs and views).
 #main-outlet > .list-controls:has(.topic-breadcrumb.--list) {
   display: grid;
   grid-template-areas:
@@ -199,8 +199,10 @@
       pointer-events: auto;
     }
 
-    > .category-breadcrumb,
-    > #navigation-bar {
+    // Core still renders the views' list, empty. Newer core wraps it in a
+    // scrolling nav.
+    > #navigation-bar,
+    > .horizontal-overflow-nav {
       display: none;
     }
   }

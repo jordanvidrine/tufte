@@ -121,6 +121,8 @@ export default class ListBreadcrumb extends Component {
       category: this.category,
       tag: this.tag,
       filterType: this.#filterType,
+      // Core's own are left out (api-initializers/tufte.gjs)
+      forListBar: true,
     });
   }
 

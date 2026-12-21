@@ -16,15 +16,10 @@ import { watchElement } from "../lib/watch-element";
 import SearchButton from "./search-button";
 
 // Routes with a bar of their own (topic, list and chat bars, and live rooms'
-// header, which is chat's) or a header (admin) already.
-const OWN_BAR_ROUTES = [
-  "topic",
-  "discovery",
-  "tag",
-  "tags.intersection",
-  "live-room",
-  "live-room-invite",
-];
+// header, which is chat's) or a header (admin) already. A tag's lists in a
+// category are named per list (`tags.showCategoryLatest`...).
+const OWN_BAR_ROUTES =
+  /^(?:topic|discovery|tag|tags\.(?:intersection|showCategory\w*|untaggedCategory\w*)|live-room|live-room-invite)(?:\.|$)/;
 
 const NAMES_KEY = "tufte_page_bar_names";
 
@@ -87,9 +82,7 @@ export default class PageBar extends Component {
     return (
       isAppFrame(getOwner(this)) &&
       !routeName.startsWith("admin") &&
-      !OWN_BAR_ROUTES.some(
-        (name) => routeName === name || routeName.startsWith(`${name}.`)
-      ) &&
+      !OWN_BAR_ROUTES.test(routeName) &&
       !this.chatStateManager?.isFullPageActive
     );
   }

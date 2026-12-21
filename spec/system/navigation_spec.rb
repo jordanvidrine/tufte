@@ -66,4 +66,21 @@ RSpec.describe "Navigation in the app frame" do
     expect(page).to have_css(".topic-breadcrumb__title", text: "A title saved from the keyboard")
     expect(topic.reload.title).to eq("A title saved from the keyboard")
   end
+
+  it "shows a list's path and views in the list bar alone" do
+    category = Fabricate(:category)
+    tag = Fabricate(:tag)
+    Fabricate(:topic, category: category, tags: [tag])
+    sign_in(user)
+
+    visit("/latest")
+    expect(page).to have_css(".topic-breadcrumb.--list")
+    expect(page).to have_no_css(".category-breadcrumb")
+    expect(page).to have_no_css("#navigation-bar li")
+
+    visit("/tags/c/#{category.slug}/#{category.id}/#{tag.name}/#{tag.id}")
+    expect(page).to have_css(".topic-breadcrumb.--list")
+    expect(page).to have_no_css(".topic-breadcrumb.--page")
+    expect(page).to have_no_css("#navigation-bar li")
+  end
 end
