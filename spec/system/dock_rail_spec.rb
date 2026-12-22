@@ -15,6 +15,22 @@ RSpec.describe "Dock rail" do
     sign_in(user)
   end
 
+  it "starts with notifications, and keeps the tools added to it" do
+    visit("/latest")
+
+    expect(rail).to have_item(:notifications)
+    expect(rail).to have_no_item(:bookmarks)
+
+    rail.toggle_tool(:bookmarks)
+    expect(rail).to have_item(:bookmarks)
+
+    visit("/latest")
+    expect(rail).to have_item(:bookmarks)
+
+    rail.toggle_tool(:bookmarks)
+    expect(rail).to have_no_item(:bookmarks)
+  end
+
   it "lets a user who can only reply resume a minimized reply" do
     SiteSetting.create_topic_allowed_groups = Group::AUTO_GROUPS[:staff]
 
@@ -33,6 +49,7 @@ RSpec.describe "Dock rail" do
 
   it "offers bookmarks before the first one, and shows it once made" do
     visit("/latest")
+    rail.toggle_tool(:bookmarks)
     rail.open(:bookmarks)
 
     expect(rail).to have_no_bookmarks
@@ -52,17 +69,18 @@ RSpec.describe "Dock rail" do
       expect(rail).to have_no_rail
     end
 
-    expect(rail).to have_item(:bookmarks)
+    expect(rail).to have_item(:notifications)
   end
 
-  it "has no chat item for a user who turned chat off" do
+  it "doesn't offer chat to a user who turned it off" do
     skip("needs the chat plugin") if !defined?(::Chat)
 
     SiteSetting.chat_enabled = true
     user.user_option.update!(chat_enabled: false)
     visit("/latest")
+    rail.open_menu
 
-    expect(rail).to have_item(:bookmarks)
-    expect(rail).to have_no_item(:chat)
+    expect(rail).to have_tool_offered(:bookmarks)
+    expect(rail).to have_no_tool_offered(:chat)
   end
 end

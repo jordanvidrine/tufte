@@ -43,6 +43,7 @@ en:
       other: "Notifications, %{count} new"
   dock_rail:
     label: "Beside the content"
+    customize: "Add or remove tools"
     chat: "Chat"
     bookmarks: "Bookmarks"
     assigns: "Assigned"

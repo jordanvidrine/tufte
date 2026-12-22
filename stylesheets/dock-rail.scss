@@ -35,6 +35,30 @@
   }
 }
 
+// Where the next tool goes: an empty place, which opens the menu of tools
+.dock-rail .dock-rail__add.btn {
+  border: 1px dashed var(--rule);
+
+  &:hover,
+  &:focus-visible,
+  &.-expanded {
+    border-color: var(--primary-medium);
+  }
+}
+
+.fk-d-menu[data-identifier="dock-rail-tools"] {
+  // Over the cards beside the rail
+  z-index: calc(z("header") + 1);
+}
+
+.dock-rail-tools {
+  &__check.d-icon {
+    margin-inline: auto 0;
+    padding-inline-start: var(--space-3);
+    color: var(--primary-medium);
+  }
+}
+
 // The rail's new topic item stands in for the minimized composer
 body.has-app-frame.has-rail-draft {
   --composer-height: 0px;

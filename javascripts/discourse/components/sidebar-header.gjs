@@ -16,8 +16,8 @@ const AI_CONVERSATIONS_ROUTE = "discourse-ai-bot-conversations";
 /**
  * @component SidebarHeader
  * The top of the full-height sidebar: the site logo, then the search,
- * collapse and new-topic buttons. New topic moves to the dock rail where
- * it shows (dock-rail.gjs). While it shows, the bars over the content
+ * collapse and new-topic buttons. New topic moves to the dock rail once
+ * added there (dock-rail.gjs). While it shows, the bars over the content
  * leave their search out (search-popover.scss); admin pages have the admin
  * sidebar's own. In the AI bot's place, new topic starts a conversation
  * instead, as the AI bot's new question button does, which the siderail
@@ -28,6 +28,7 @@ export default class SidebarHeader extends Component {
   @service composer;
   @service currentUser;
   @service discovery;
+  @service dockRail;
   @service router;
   @service siderail;
 
@@ -44,7 +45,8 @@ export default class SidebarHeader extends Component {
       return true;
     }
     return (
-      !!this.currentUser?.can_create_topic && !isDockAvailable(getOwner(this))
+      !!this.currentUser?.can_create_topic &&
+      !(this.dockRail.has("new_topic") && isDockAvailable(getOwner(this)))
     );
   }
 

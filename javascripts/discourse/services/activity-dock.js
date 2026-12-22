@@ -64,7 +64,7 @@ export default class ActivityDock extends Service {
   }
 
   get draftsAvailable() {
-    return this.available && this.dockDrafts.any;
+    return this.available;
   }
 
   get assignsAvailable() {

@@ -12,9 +12,10 @@ edges, and a column beside the content for whatever you're working on.
 - **The siderail** along the start edge holds the forum's places: home, chat,
   live rooms, the AI bot, messages and admin. Live rooms opens the first
   room available to you, and the sidebar lists the rooms only there.
-- **The dock rail** along the end edge holds tools that open in the column:
-  notifications, a new topic or the draft being written, drafts, chat,
-  bookmarks, assigned topics and boards. One card holds the column at a time.
+- **The dock rail** along the end edge holds tools that open in the column.
+  It starts with notifications, and the button under them adds others: a new
+  topic, drafts, chat, bookmarks, assigned topics and boards. A draft being
+  written shows there either way. One card holds the column at a time.
 - **A topic beside its list.** Opening a topic from a list keeps the list
   beside it, and the list follows what you read.
 - **The topic bar** names the topic and its category, carries its actions,
@@ -41,6 +42,7 @@ Per browser, through core's key-value store:
 | -------------------------- | ---------------------------------------- |
 | `tufte_sidebar_width`      | The sidebar's width                      |
 | `tufte_dock_column_width`  | The column's width                       |
+| `tufte_dock_rail_tools`    | The tools added to the dock rail         |
 | `tufte_composer_docked`    | Whether the composer opens in the column |
 | `tufte_topic_split`        | Whether a topic opens beside its list    |
 | `tufte_siderail_last_chat` | The chat channel to return to            |

@@ -4,6 +4,28 @@ module PageObjects
   module Components
     class TufteDockRail < PageObjects::Components::Base
       RAIL = ".dock-rail"
+      MENU = ".dock-rail-tools"
+
+      # Adds the tool, or takes it off when it's on the rail
+      def toggle_tool(item)
+        open_menu
+        find("#{MENU} .dock-rail-tools__item.--#{item}").click
+        has_no_css?(MENU)
+        self
+      end
+
+      def open_menu
+        find("#{RAIL} .dock-rail__add").click
+        self
+      end
+
+      def has_tool_offered?(item)
+        has_css?("#{MENU} .dock-rail-tools__item.--#{item}")
+      end
+
+      def has_no_tool_offered?(item)
+        has_css?(MENU) && has_no_css?("#{MENU} .dock-rail-tools__item.--#{item}")
+      end
 
       def open(item)
         find("#{RAIL} .dock-rail__item.--#{item}").click

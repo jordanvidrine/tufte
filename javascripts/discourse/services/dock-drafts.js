@@ -1,5 +1,4 @@
 import { tracked } from "@glimmer/tracking";
-import { get } from "@ember/object";
 import Service, { service } from "@ember/service";
 import { bind } from "discourse/lib/decorators";
 import UserDraftsStream from "discourse/models/user-drafts-stream";
@@ -16,11 +15,6 @@ export default class DockDrafts extends Service {
   @tracked stream = null;
 
   #generation = 0;
-
-  // Through `get`: core updates the count by `set` as drafts are saved
-  get any() {
-    return get(this.currentUser, "draft_count") > 0;
-  }
 
   /**
    * Loads the drafts into a stream of the column's own: core's drafts page
