@@ -10,7 +10,8 @@ edges, and a column beside the content for whatever you're working on.
   the content and a column beside it. Gutters between them resize the
   sidebar and the column.
 - **The siderail** along the start edge holds the forum's places: home, chat,
-  the AI bot, messages and admin.
+  live rooms, the AI bot, messages and admin. Live rooms opens the first
+  room available to you, and the sidebar lists the rooms only there.
 - **The dock rail** along the end edge holds tools that open in the column:
   notifications, a new topic or the draft being written, drafts, chat,
   bookmarks, assigned topics and boards. One card holds the column at a time.

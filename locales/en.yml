@@ -30,6 +30,7 @@ en:
     label: "Places"
     home: "Home"
     chat: "Chat"
+    live: "Live rooms"
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"

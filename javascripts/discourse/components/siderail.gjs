@@ -15,10 +15,11 @@ import { i18n } from "discourse-i18n";
 
 /**
  * @component Siderail
- * A rail of places along the app frame's start edge: home, chat, the AI
- * bot, messages and, for staff, admin. The sidebar follows the place
- * (tufte.gjs, siderail.scss): chat's panel for chat, the forum's sections
- * elsewhere. Chat carries its unread indicator, and messages their count.
+ * A rail of places along the app frame's start edge: home, chat, live
+ * rooms, the AI bot, messages and, for staff, admin. The sidebar follows the
+ * place (tufte.gjs, siderail.scss): chat's panel for chat, the rooms alone for
+ * live rooms, the forum's sections elsewhere. Chat carries its unread
+ * indicator, and messages their count.
  */
 export default class Siderail extends Component {
   @service chatDock;
@@ -34,6 +35,12 @@ export default class Siderail extends Component {
         icon: "d-chat",
         href: rail.chatUrl,
         show: rail.showChat,
+      },
+      {
+        mode: "live",
+        icon: "microphone-lines",
+        href: rail.liveUrl,
+        show: !!rail.liveUrl,
       },
       { mode: "ai", icon: "robot", href: rail.aiUrl, show: rail.showAi },
       {
@@ -99,6 +106,9 @@ export default class Siderail extends Component {
     {{#if this.siderail.active}}
       {{bodyClass "has-siderail"}}
       {{bodyClass (concat "siderail-mode-" this.siderail.mode)}}
+      {{#if this.siderail.liveUrl}}
+        {{bodyClass "siderail-has-live"}}
+      {{/if}}
       <nav class="siderail" aria-label={{i18n (themePrefix "siderail.label")}}>
         {{#if (gte this.activeIndex 0)}}
           <span class="siderail__indicator" style={{this.indicatorStyle}} />

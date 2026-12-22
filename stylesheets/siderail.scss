@@ -140,6 +140,21 @@ body.has-app-frame.has-siderail {
   &:not(.siderail-mode-chat) .sidebar-section[data-section-name^="chat-"] {
     display: none;
   }
+
+  // Live rooms show only in their own place. A user with no room to go to has
+  // no such place, and keeps the section for creating one.
+  &.siderail-has-live:not(.siderail-mode-live)
+    .sidebar-section[data-section-name^="live-rooms"] {
+    display: none;
+  }
+
+  // Live rooms' place shows its section alone
+  &.siderail-mode-live {
+    .sidebar-section:not([data-section-name="live-rooms"]),
+    .sidebar-add-section {
+      display: none;
+    }
+  }
 }
 
 // Chat's sidebar search reads as a field, like the inputs it leads to

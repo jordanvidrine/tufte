@@ -25,6 +25,7 @@ export default class Siderail extends Service {
   @optionalService chat;
   @optionalService chatChannelsManager;
   @optionalService chatTrackingStateManager;
+  @optionalService liveRooms;
 
   // Kept across reloads, which would otherwise lose chat's pages that aren't
   // a channel, like browsing channels
@@ -54,12 +55,16 @@ export default class Siderail extends Service {
     return !!this.currentUser && isAppFrame(getOwner(this));
   }
 
-  /** @returns {"home" | "chat" | "ai" | "messages" | "admin"} */
+  /** @returns {"home" | "chat" | "live" | "ai" | "messages" | "admin"} */
   get mode() {
     const name = this.router.currentRouteName ?? "";
 
     if (name === "chat" || name.startsWith("chat.")) {
       return "chat";
+    }
+
+    if (name === "live-room" || name === "live-room-invite") {
+      return "live";
     }
 
     if (name.startsWith("admin")) {
@@ -162,6 +167,11 @@ export default class Siderail extends Service {
     return channel
       ? this.router.urlFor("chat.channel", ...channel.routeModels)
       : getURL("/chat/browse");
+  }
+
+  get liveUrl() {
+    const room = this.siteSettings.live_enabled && this.liveRooms?.rooms[0];
+    return room ? getURL(`/live/r/${encodeURIComponent(room.slug)}`) : null;
   }
 
   get aiUrl() {
