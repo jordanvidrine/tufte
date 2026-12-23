@@ -1,4 +1,5 @@
 import { tracked } from "@glimmer/tracking";
+import { action } from "@ember/object";
 import Service, { service } from "@ember/service";
 
 const TOOLS_KEY = "tufte_dock_rail_tools";
@@ -26,6 +27,7 @@ export default class DockRail extends Service {
    *
    * @param {string} name
    */
+  @action
   toggle(name) {
     this.tools = this.has(name)
       ? this.tools.filter((tool) => tool !== name)

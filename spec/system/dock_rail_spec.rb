@@ -21,14 +21,16 @@ RSpec.describe "Dock rail" do
     expect(rail).to have_item(:notifications)
     expect(rail).to have_no_item(:bookmarks)
 
-    rail.toggle_tool(:bookmarks)
+    rail.toggle_tools(:bookmarks, :new_topic)
     expect(rail).to have_item(:bookmarks)
+    expect(rail).to have_item(:new_topic)
 
     visit("/latest")
     expect(rail).to have_item(:bookmarks)
 
-    rail.toggle_tool(:bookmarks)
+    rail.toggle_tools(:bookmarks)
     expect(rail).to have_no_item(:bookmarks)
+    expect(rail).to have_item(:new_topic)
   end
 
   it "lets a user who can only reply resume a minimized reply" do
@@ -49,7 +51,7 @@ RSpec.describe "Dock rail" do
 
   it "offers bookmarks before the first one, and shows it once made" do
     visit("/latest")
-    rail.toggle_tool(:bookmarks)
+    rail.toggle_tools(:bookmarks)
     rail.open(:bookmarks)
 
     expect(rail).to have_no_bookmarks

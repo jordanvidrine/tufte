@@ -13,7 +13,7 @@ edges, and a column beside the content for whatever you're working on.
   live rooms, the AI bot, messages and admin. Live rooms opens the first
   room available to you, and the sidebar lists the rooms only there.
 - **The dock rail** along the end edge holds tools that open in the column.
-  It starts with notifications, and the button under them adds others: a new
+  It starts with notifications, and the button at its foot picks others: a new
   topic, drafts, chat, bookmarks, assigned topics and boards. A draft being
   written shows there either way. One card holds the column at a time.
 - **A topic beside its list.** Opening a topic from a list keeps the list

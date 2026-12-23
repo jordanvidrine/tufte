@@ -6,16 +6,21 @@ module PageObjects
       RAIL = ".dock-rail"
       MENU = ".dock-rail-tools"
 
-      # Adds the tool, or takes it off when it's on the rail
-      def toggle_tool(item)
+      # Adds each tool, or takes it off when it's on the rail
+      def toggle_tools(*items)
         open_menu
-        find("#{MENU} .dock-rail-tools__item.--#{item}").click
-        has_no_css?(MENU)
-        self
+        items.each { |item| find("#{MENU} .dock-rail-tools__item.--#{item}").click }
+        close_menu
       end
 
       def open_menu
         find("#{RAIL} .dock-rail__add").click
+        self
+      end
+
+      def close_menu
+        find("#{RAIL} .dock-rail__add.-expanded").click
+        has_no_css?(MENU)
         self
       end
 

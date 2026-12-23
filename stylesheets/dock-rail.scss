@@ -22,8 +22,9 @@
   padding-inline-end: var(--app-frame-gap);
   background: var(--app-frame-background);
 
-  // Not places: the card each opens lights it
-  &__item.is-active {
+  // Not places: the card each opens lights it, hovered too, where core
+  // clears a transparent button's background
+  .dock-rail__item.btn.is-active {
     --siderail-badge-ring: var(--app-frame-card-background);
     background: var(--app-frame-card-background);
     box-shadow: 0 0 0 var(--app-frame-border-width)
@@ -35,8 +36,10 @@
   }
 }
 
-// Where the next tool goes: an empty place, which opens the menu of tools
+// At the rail's foot, so it stays put while the tools picked from its menu
+// come and go
 .dock-rail .dock-rail__add.btn {
+  margin-top: auto;
   border: 1px dashed var(--rule);
 
   &:hover,
@@ -52,10 +55,15 @@
 }
 
 .dock-rail-tools {
+  // Leads the tool's own icon
   &__check.d-icon {
-    margin-inline: auto 0;
-    padding-inline-start: var(--space-3);
+    order: -1;
+    margin-inline-end: var(--space-1);
     color: var(--primary-medium);
+  }
+
+  &__item[aria-checked="true"] .dock-rail-tools__check.d-icon {
+    color: var(--accent);
   }
 }
 

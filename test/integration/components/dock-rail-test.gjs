@@ -1,8 +1,9 @@
 import { getOwner } from "@ember/owner";
 import Service from "@ember/service";
-import { render } from "@ember/test-helpers";
+import { click, render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
+import DMenus from "discourse/float-kit/components/d-menus";
 import Composer from "discourse/models/composer";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import DockRail from "../../../discourse/components/dock-rail";
@@ -69,5 +70,30 @@ module("Integration | Component | DockRail", function (hooks) {
       ["notifications", "bookmarks", "new_topic"]
     );
     assert.dom(".dock-rail__add").exists("more can be added");
+  });
+
+  test("picks several tools without closing the menu", async function (assert) {
+    this.currentUser.set("can_create_topic", true);
+
+    await render(
+      <template>
+        <DockRail />
+        <DMenus />
+      </template>
+    );
+    await click(".dock-rail__add");
+
+    assert.dom(".dock-rail-tools__item.--bookmarks").isNotChecked();
+
+    await click(".dock-rail-tools__item.--bookmarks");
+    await click(".dock-rail-tools__item.--new_topic");
+
+    assert.dom(".dock-rail-tools__item.--bookmarks").isChecked();
+    assert.dom(".dock-rail__item.--bookmarks").exists("bookmarks is added");
+    assert.dom(".dock-rail__item.--new_topic").exists("so is new topic");
+
+    await click(".dock-rail-tools__item.--bookmarks");
+
+    assert.dom(".dock-rail__item.--bookmarks").doesNotExist("it's taken off");
   });
 });

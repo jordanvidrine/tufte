@@ -19,7 +19,7 @@ import NotificationsBell from "./notifications-bell";
  * @component DockRail
  * A rail along the app frame's end edge, of what can open in the column
  * beside the content: notifications, then the tools the user added from the
- * menu under them (services/dock-rail.js), of a new topic, saved drafts,
+ * menu at its foot (services/dock-rail.js), of a new topic, saved drafts,
  * chat, bookmarks, assignments and boards. Each opens its card, or closes it
  * when it's the one open. While a draft is in progress, new topic stands in
  * for core's minimized composer, which dock-rail.scss hides, and is marked
@@ -139,13 +139,6 @@ export default class DockRail extends Component {
     }
   }
 
-  @action
-  async toggleTool(name, closeMenu) {
-    // First, as the menu hangs from the button a new tool pushes down
-    await closeMenu();
-    this.dockRail.toggle(name);
-  }
-
   <template>
     {{#if this.available}}
       {{bodyClass "has-dock-rail"}}
@@ -188,11 +181,11 @@ export default class DockRail extends Component {
             @ariaLabel={{i18n (themePrefix "dock_rail.customize")}}
             @icon="plus"
             @identifier="dock-rail-tools"
-            @placement="left-start"
+            @placement="left-end"
             @title={{i18n (themePrefix "dock_rail.customize")}}
             @triggerClass="btn-transparent siderail__item dock-rail__add"
           >
-            <:content as |menu|>
+            <:content>
               <DDropdownMenu class="dock-rail-tools" as |dropdown|>
                 {{#each this.tools key="name" as |tool|}}
                   <dropdown.item>
@@ -201,16 +194,18 @@ export default class DockRail extends Component {
                         "btn-transparent dock-rail-tools__item"
                         (concat "--" tool.name)
                       }}
-                      @action={{fn this.toggleTool tool.name menu.close}}
-                      @ariaPressed={{if tool.added true false}}
+                      @action={{fn this.dockRail.toggle tool.name}}
                       @icon={{tool.icon}}
                       @translatedLabel={{i18n
                         (themePrefix (concat "dock_rail." tool.name))
                       }}
+                      aria-checked={{if tool.added "true" "false"}}
+                      role="checkbox"
                     >
-                      {{#if tool.added}}
-                        {{dIcon "check" class="dock-rail-tools__check"}}
-                      {{/if}}
+                      {{dIcon
+                        (if tool.added "square-check" "far-square")
+                        class="dock-rail-tools__check"
+                      }}
                     </DButton>
                   </dropdown.item>
                 {{/each}}
