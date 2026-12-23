@@ -48,6 +48,7 @@ export default class TopicBreadcrumb extends Component {
   @service router;
   @service site;
   @service siteSettings;
+  @service chatDock;
   @service topicSplit;
 
   trackOffset = modifier((element) => {
@@ -536,12 +537,14 @@ export default class TopicBreadcrumb extends Component {
 
               {{#if this.topicSplit.available}}
                 {{#if this.topicSplit.active}}
-                  <DButton
-                    class="btn-transparent topic-breadcrumb__action topic-breadcrumb__swap-split"
-                    @action={{this.swapSplit}}
-                    @icon="tufte-swap"
-                    @title={{themePrefix "topic_breadcrumb.swap_split"}}
-                  />
+                  {{#unless this.chatDock.inContent}}
+                    <DButton
+                      class="btn-transparent topic-breadcrumb__action topic-breadcrumb__swap-split"
+                      @action={{this.swapSplit}}
+                      @icon="tufte-swap"
+                      @title={{themePrefix "topic_breadcrumb.swap_split"}}
+                    />
+                  {{/unless}}
                   <DButton
                     class="btn-transparent topic-breadcrumb__action topic-breadcrumb__split --full"
                     @action={{this.toggleSplit}}
@@ -552,7 +555,11 @@ export default class TopicBreadcrumb extends Component {
                     class="btn-transparent topic-breadcrumb__action topic-breadcrumb__close-split"
                     @action={{this.closeSplit}}
                     @icon="xmark"
-                    @title={{themePrefix "topic_breadcrumb.close_split"}}
+                    @title={{if
+                      this.chatDock.inContent
+                      (themePrefix "topic_breadcrumb.close_beside_chat")
+                      (themePrefix "topic_breadcrumb.close_split")
+                    }}
                   />
                 {{else}}
                   <DButton

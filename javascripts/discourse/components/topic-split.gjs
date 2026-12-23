@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { registerDestructor } from "@ember/destroyable";
-import { next } from "@ember/runloop";
+import { cancel, next } from "@ember/runloop";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
 import bodyClass from "discourse/helpers/body-class";
@@ -21,9 +21,11 @@ function isTopic(routeInfo) {
  * content's grid, so it follows the sidebar. The topic bar switches it off
  * and on (topic-split.js), and swaps the two. Closed to a list, the topic
  * slides out as the cards beside the content do, unless swapped: it then
- * sits where the list takes over.
+ * sits where the list takes over. Chat can take the list's place
+ * (chat-dock.js), and comes back to it after the composer.
  */
 export default class TopicSplit extends Component {
+  @service chatDock;
   @service router;
   @service topicSplit;
 
@@ -44,6 +46,12 @@ export default class TopicSplit extends Component {
         this.topicSplit.listElement = null;
       }
     };
+  });
+
+  // After the render that freed the column, as opening chat changes it
+  bringChatBack = modifier(() => {
+    const timer = next(this.chatDock, "returnBesideTopic");
+    return () => cancel(timer);
   });
 
   #leaving = null;
@@ -110,7 +118,11 @@ export default class TopicSplit extends Component {
       {{#if this.topicSplit.swapped}}
         {{bodyClass "has-topic-split-swapped"}}
       {{/if}}
-      {{#if this.wrapper}}
+      {{#if this.chatDock.returnsBesideTopic}}
+        <span hidden {{this.bringChatBack}}></span>
+      {{else if this.chatDock.inContent}}
+        {{! Chat has the list's place }}
+      {{else if this.wrapper}}
         {{#in-element this.wrapper insertBefore=null}}
           <aside
             aria-label={{i18n (themePrefix "topics_column.label")}}

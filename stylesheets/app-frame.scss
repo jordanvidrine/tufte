@@ -345,21 +345,14 @@ body.has-app-frame:not(
 
   // Where chat can dock it only ever does (chat-dock.js). While another card
   // takes its place, it would show for a frame where it floats.
-  &.has-dock-rail:not(.has-docked-chat) .chat-drawer-outlet-container {
+  &.has-dock-rail:not(.has-docked-chat, .has-content-chat)
+    .chat-drawer-outlet-container {
     visibility: hidden;
   }
 
-  &.has-docked-chat {
-    #main-outlet-wrapper {
-      padding-inline-end: calc(
-        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
-      );
-    }
-
+  &:is(.has-docked-chat, .has-content-chat) {
     .chat-drawer-outlet-container {
       inset-block: var(--app-frame-gap);
-      inset-inline: auto var(--app-frame-end);
-      width: var(--dock-column-width);
       max-height: none;
       padding: 0;
       transition: none;
@@ -379,10 +372,23 @@ body.has-app-frame:not(
     }
 
     // Collapsed, the drawer would float over the content as a bar; chat
-    // either fills this card or is closed
+    // either fills its place or is closed
     .chat-drawer-resizer,
     .c-navbar__toggle-drawer-button {
       display: none;
+    }
+  }
+
+  &.has-docked-chat {
+    #main-outlet-wrapper {
+      padding-inline-end: calc(
+        var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
+      );
+    }
+
+    .chat-drawer-outlet-container {
+      inset-inline: auto var(--app-frame-end);
+      width: var(--dock-column-width);
     }
 
     // The minimized or bottom composer keeps to the content card
@@ -390,6 +396,29 @@ body.has-app-frame:not(
       inset-inline-end: calc(
         var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
       );
+    }
+  }
+
+  // Chat in the content's place, beside a topic in the column (chat-dock.js)
+  &.has-content-chat {
+    .chat-drawer-outlet-container {
+      inset-inline: var(--app-frame-content-left)
+        calc(
+          var(--app-frame-end) + var(--dock-column-width) + var(--app-frame-gap)
+        );
+    }
+
+    // Clear of the button that reopens the sidebar
+    &:not(.has-sidebar-page) .chat-drawer .c-navbar {
+      padding-inline-start: var(--app-frame-reopen-space);
+    }
+
+    // With the sidebar, as the content's grid moves
+    &.sidebar-animate .chat-drawer-outlet-container {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: inset-inline-start var(--d-sidebar-animation-time)
+          var(--d-sidebar-animation-ease);
+      }
     }
   }
 

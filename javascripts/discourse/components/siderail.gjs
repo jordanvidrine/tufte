@@ -24,6 +24,7 @@ import { i18n } from "discourse-i18n";
 export default class Siderail extends Component {
   @service chatDock;
   @service siderail;
+  @service topicSplit;
   @optionalService chatStateManager;
 
   get items() {
@@ -70,7 +71,8 @@ export default class Siderail extends Component {
   }
 
   // Links, so a place opens in a new tab as links do. Chat opens full page,
-  // unless another card closed it in the column, where it goes back.
+  // unless a topic is in the column, which it opens beside (topic-split.js),
+  // or another card closed it in the column, where it goes back.
   @action
   go(item, event) {
     if (wantsNewWindow(event)) {
@@ -78,7 +80,10 @@ export default class Siderail extends Component {
     }
     event.preventDefault();
 
-    if (item.mode === "chat") {
+    if (item.mode === "chat" && this.chatDock.inContent) {
+      return;
+    }
+    if (item.mode === "chat" && !this.topicSplit.fitsChat) {
       if (this.chatDock.displaced && this.chatDock.available) {
         this.chatDock.bringBack();
         return;

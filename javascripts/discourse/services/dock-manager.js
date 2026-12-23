@@ -76,6 +76,7 @@ export default class DockManager extends Service {
   claim(card) {
     if (card === "chat") {
       this.chatDock.displaced = false;
+      this.chatDock.returnsBesideTopic = false;
     }
     // The composer only narrows the topic, which stays
     if (card !== "composer" && this.topicSplit.wasActiveBefore(card)) {

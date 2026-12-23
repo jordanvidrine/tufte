@@ -17,6 +17,7 @@ const CHANNEL_ID_PATTERN = /\/chat\/c\/[^/]+\/(\d+)/;
  * its that was open, a channel or a direct message.
  */
 export default class Siderail extends Service {
+  @service chatDock;
   @service currentUser;
   @service keyValueStore;
   @service router;
@@ -32,12 +33,9 @@ export default class Siderail extends Service {
   @tracked lastChatUrl = this.keyValueStore.get(LAST_CHAT_KEY) ?? null;
 
   #remember = () => {
-    if (this.mode !== "chat") {
-      return;
+    if (this.#onChatPage) {
+      this.rememberChat(this.router.currentURL);
     }
-    const url = getURL(this.router.currentURL.split("?")[0]);
-    this.lastChatUrl = url;
-    this.keyValueStore.set({ key: LAST_CHAT_KEY, value: url });
   };
 
   constructor() {
@@ -55,11 +53,17 @@ export default class Siderail extends Service {
     return !!this.currentUser && isAppFrame(getOwner(this));
   }
 
+  get #onChatPage() {
+    const name = this.router.currentRouteName;
+    return name === "chat" || !!name?.startsWith("chat.");
+  }
+
   /** @returns {"home" | "chat" | "live" | "ai" | "messages" | "admin"} */
   get mode() {
     const name = this.router.currentRouteName ?? "";
 
-    if (name === "chat" || name.startsWith("chat.")) {
+    // Chat can also have the content's place while a topic is the page
+    if (this.#onChatPage || this.chatDock.inContent) {
       return "chat";
     }
 
@@ -184,6 +188,16 @@ export default class Siderail extends Service {
 
   get messagesUrl() {
     return userPath(`${this.currentUser?.username_lower}/messages`);
+  }
+
+  /**
+   * Keeps the chat page the siderail's chat returns to.
+   *
+   * @param {string} path - Without the site's base path.
+   */
+  rememberChat(path) {
+    this.lastChatUrl = getURL(path.split("?")[0]);
+    this.keyValueStore.set({ key: LAST_CHAT_KEY, value: this.lastChatUrl });
   }
 
   // A channel left or deleted since is no way back

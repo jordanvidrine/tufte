@@ -10,6 +10,15 @@ module PageObjects
         self
       end
 
+      def open_chat
+        find("#{RAIL} .siderail__item[href^='/chat']").click
+        self
+      end
+
+      def has_chat_active?
+        has_css?("#{RAIL} .siderail__item.is-active[href^='/chat']")
+      end
+
       def has_live_rooms?
         has_css?("#{RAIL} .siderail__item[href^='/live/r/']")
       end

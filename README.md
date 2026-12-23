@@ -17,7 +17,8 @@ edges, and a column beside the content for whatever you're working on.
   topic, drafts, chat, bookmarks, assigned topics and boards. A draft being
   written shows there either way. One card holds the column at a time.
 - **A topic beside its list.** Opening a topic from a list keeps the list
-  beside it, and the list follows what you read.
+  beside it, and the list follows what you read. Going to chat from there
+  opens chat in the list's place, and the topic stays.
 - **The topic bar** names the topic and its category, carries its actions,
   edits its title, category and tags, and draws a timeline along its edge
   in place of core's.
