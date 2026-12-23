@@ -3,6 +3,7 @@ import { action } from "@ember/object";
 import { apiInitializer } from "discourse/lib/api";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import ActivityDock from "../components/activity-dock";
+import AlienScene from "../components/alien-scene";
 import ChatDock from "../components/chat-dock";
 import ChatHeaderSearch from "../components/chat-header-search";
 import ChatSidebarButton from "../components/chat-sidebar-button";
@@ -301,6 +302,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("topic-list-tags-wrapper", TopicTags);
   api.renderInOutlet("bookmark-list-tags-wrapper", TopicTags);
   api.renderInOutlet("below-site-header", HiddenHeader);
+  api.renderInOutlet("below-site-header", AlienScene);
   api.renderInOutlet("below-site-header", ComposerDock);
   api.renderInOutlet("before-composer-toggles", ComposerDockToggle);
   api.renderInOutlet("below-site-header", ChatDock);

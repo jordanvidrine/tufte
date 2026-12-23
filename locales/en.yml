@@ -35,6 +35,8 @@ en:
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"
+    alien_on: "Take me to your leader"
+    alien_off: "Return to Earth"
     with_count:
       one: "%{place}, %{count} new"
       other: "%{place}, %{count} new"
