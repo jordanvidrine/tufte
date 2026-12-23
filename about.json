@@ -6,7 +6,7 @@
   "learn_more": null,
   "theme_version": "0.0.1",
   "screenshots": ["screenshots/light.png", "screenshots/dark.png"],
-  "minimum_discourse_version": "2026.12.0-latest",
+  "minimum_discourse_version": "2027.1.0-latest",
   "maximum_discourse_version": null,
   "assets": {
     "icons-sprite": "assets/icons-sprite.svg"

@@ -1,5 +1,4 @@
 import { tracked } from "@glimmer/tracking";
-import { action } from "@ember/object";
 import Service, { service } from "@ember/service";
 
 const TOOLS_KEY = "tufte_dock_rail_tools";
@@ -23,15 +22,17 @@ export default class DockRail extends Service {
   }
 
   /**
-   * Adds a tool after the others, or takes it off.
+   * Keeps the tools picked, new ones after the others. Tools that weren't
+   * offered, as while their plugin is off, stay as they were.
    *
-   * @param {string} name
+   * @param {string[]} names - Every tool now picked.
+   * @param {string[]} offered - The tools there were to pick from.
    */
-  @action
-  toggle(name) {
-    this.tools = this.has(name)
-      ? this.tools.filter((tool) => tool !== name)
-      : [...this.tools, name];
+  pick(names, offered) {
+    const kept = this.tools.filter(
+      (name) => names.includes(name) || !offered.includes(name)
+    );
+    this.tools = [...kept, ...names.filter((name) => !kept.includes(name))];
     this.keyValueStore.setObject({ key: TOOLS_KEY, value: this.tools });
   }
 

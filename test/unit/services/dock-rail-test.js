@@ -20,13 +20,23 @@ module("Unit | Service | dock-rail", function (hooks) {
     const dockRail = getOwner(this).lookup("service:dock-rail");
     assert.deepEqual(dockRail.tools, [], "starts without any");
 
-    dockRail.toggle("drafts");
-    dockRail.toggle("bookmarks");
-    dockRail.toggle("chat");
-    dockRail.toggle("bookmarks");
+    const offered = ["bookmarks", "chat", "drafts"];
+    dockRail.pick(["drafts"], offered);
+    dockRail.pick(["bookmarks", "drafts"], offered);
+    dockRail.pick(["bookmarks", "chat", "drafts"], offered);
+    dockRail.pick(["chat", "drafts"], offered);
 
     assert.deepEqual(dockRail.tools, ["drafts", "chat"], "one was taken off");
     assert.deepEqual(this.store.getObject(KEY), ["drafts", "chat"], "saved");
+  });
+
+  test("keeps tools that weren't there to pick from", function (assert) {
+    const dockRail = getOwner(this).lookup("service:dock-rail");
+    dockRail.tools = ["boards", "drafts"];
+
+    dockRail.pick(["chat"], ["chat", "drafts"]);
+
+    assert.deepEqual(dockRail.tools, ["boards", "chat"]);
   });
 
   test("starts without tools when what was saved can't be read", function (assert) {

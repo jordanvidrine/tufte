@@ -1,11 +1,12 @@
 import { getOwner } from "@ember/owner";
 import Service from "@ember/service";
-import { click, render } from "@ember/test-helpers";
+import { render } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
 import DMenus from "discourse/float-kit/components/d-menus";
 import Composer from "discourse/models/composer";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
+import dSelect from "discourse/tests/helpers/ui-kit/select/d-select-helper";
 import DockRail from "../../../discourse/components/dock-rail";
 
 module("Integration | Component | DockRail", function (hooks) {
@@ -81,18 +82,19 @@ module("Integration | Component | DockRail", function (hooks) {
         <DMenus />
       </template>
     );
-    await click(".dock-rail__add");
 
-    assert.dom(".dock-rail-tools__item.--bookmarks").isNotChecked();
+    const tools = dSelect.byIdentifier("dock-rail-tools");
+    await tools.open();
+    assert.dSelect(tools).hasNoSelection();
 
-    await click(".dock-rail-tools__item.--bookmarks");
-    await click(".dock-rail-tools__item.--new_topic");
+    await tools.select("bookmarks");
+    await tools.select("new_topic");
 
-    assert.dom(".dock-rail-tools__item.--bookmarks").isChecked();
+    assert.dSelect(tools).isOpen("the menu stays open");
     assert.dom(".dock-rail__item.--bookmarks").exists("bookmarks is added");
     assert.dom(".dock-rail__item.--new_topic").exists("so is new topic");
 
-    await click(".dock-rail-tools__item.--bookmarks");
+    await tools.select("bookmarks");
 
     assert.dom(".dock-rail__item.--bookmarks").doesNotExist("it's taken off");
   });

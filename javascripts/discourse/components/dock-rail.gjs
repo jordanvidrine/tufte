@@ -1,16 +1,15 @@
 import Component from "@glimmer/component";
-import { concat, fn } from "@ember/helper";
+import { concat, fn, hash } from "@ember/helper";
 import { action, get } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import { service } from "@ember/service";
-import DMenu from "discourse/float-kit/components/d-menu";
+import { trustHTML } from "@ember/template";
 import bodyClass from "discourse/helpers/body-class";
 import Composer from "discourse/models/composer";
-import { or } from "discourse/truth-helpers";
+import { gte, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
-import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
-import dIcon from "discourse/ui-kit/helpers/d-icon";
+import DSelect from "discourse/ui-kit/select/d-select";
 import { i18n } from "discourse-i18n";
 import { isDockAvailable } from "../lib/dock-available";
 import NotificationsBell from "./notifications-bell";
@@ -87,7 +86,16 @@ export default class DockRail extends Component {
       },
     ]
       .filter((tool) => tool.show)
-      .map((tool) => ({ ...tool, added: this.dockRail.has(tool.name) }));
+      .map((tool) => ({
+        ...tool,
+        label: i18n(themePrefix(`dock_rail.${tool.name}`)),
+      }));
+  }
+
+  get pickedTools() {
+    return this.dockRail.tools.filter((name) =>
+      this.tools.some((tool) => tool.name === name)
+    );
   }
 
   get items() {
@@ -104,6 +112,19 @@ export default class DockRail extends Component {
           : this.tools.find((tool) => tool.name === name)
       )
       .filter(Boolean);
+  }
+
+  // Notifications come first
+  get activeIndex() {
+    return this.activityDock.notificationsShown
+      ? 0
+      : this.items.findIndex((item) => item.open) + 1 || -1;
+  }
+
+  // Places the card that slides between the tools, as between the siderail's
+  // places (siderail.scss)
+  get indicatorStyle() {
+    return trustHTML(`--siderail-active-index: ${this.activeIndex}`);
   }
 
   get #newTopicItem() {
@@ -139,6 +160,14 @@ export default class DockRail extends Component {
     }
   }
 
+  @action
+  pickTools(names) {
+    this.dockRail.pick(
+      names,
+      this.tools.map((tool) => tool.name)
+    );
+  }
+
   <template>
     {{#if this.available}}
       {{bodyClass "has-dock-rail"}}
@@ -149,6 +178,9 @@ export default class DockRail extends Component {
         class="dock-rail"
         aria-label={{i18n (themePrefix "dock_rail.label")}}
       >
+        {{#if (gte this.activeIndex 0)}}
+          <span class="siderail__indicator" style={{this.indicatorStyle}} />
+        {{/if}}
         {{! With the unread count }}
         <NotificationsBell
           class="siderail__item dock-rail__item --notifications"
@@ -177,41 +209,30 @@ export default class DockRail extends Component {
           {{/let}}
         {{/each}}
         {{#if this.currentUser}}
-          <DMenu
-            @ariaLabel={{i18n (themePrefix "dock_rail.customize")}}
+          {{! Only the icon: what's picked shows on the rail }}
+          <DSelect
+            class="dock-rail__add"
+            @contentClass="dock-rail-tools"
             @icon="plus"
+            @iconField="icon"
             @identifier="dock-rail-tools"
+            @labelField="label"
+            @maxVisibleChips={{0}}
+            @multiple={{true}}
+            @onChange={{this.pickTools}}
+            @options={{this.tools}}
             @placement="left-end"
-            @title={{i18n (themePrefix "dock_rail.customize")}}
-            @triggerClass="btn-transparent siderail__item dock-rail__add"
-          >
-            <:content>
-              <DDropdownMenu class="dock-rail-tools" as |dropdown|>
-                {{#each this.tools key="name" as |tool|}}
-                  <dropdown.item>
-                    <DButton
-                      class={{dConcatClass
-                        "btn-transparent dock-rail-tools__item"
-                        (concat "--" tool.name)
-                      }}
-                      @action={{fn this.dockRail.toggle tool.name}}
-                      @icon={{tool.icon}}
-                      @translatedLabel={{i18n
-                        (themePrefix (concat "dock_rail." tool.name))
-                      }}
-                      aria-checked={{if tool.added "true" "false"}}
-                      role="checkbox"
-                    >
-                      {{dIcon
-                        (if tool.added "square-check" "far-square")
-                        class="dock-rail-tools__check"
-                      }}
-                    </DButton>
-                  </dropdown.item>
-                {{/each}}
-              </DDropdownMenu>
-            </:content>
-          </DMenu>
+            @showCaret={{false}}
+            @texts={{hash
+              ariaLabel=(i18n (themePrefix "dock_rail.customize"))
+              compactCount=""
+              placeholder=""
+            }}
+            @value={{this.pickedTools}}
+            @valueField="name"
+            @variant="static"
+            title={{i18n (themePrefix "dock_rail.customize")}}
+          />
         {{/if}}
       </nav>
     {{/if}}

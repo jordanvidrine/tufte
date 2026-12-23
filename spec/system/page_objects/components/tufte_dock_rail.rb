@@ -4,32 +4,27 @@ module PageObjects
   module Components
     class TufteDockRail < PageObjects::Components::Base
       RAIL = ".dock-rail"
-      MENU = ".dock-rail-tools"
+      TOOLS = ".dock-rail-tools"
 
       # Adds each tool, or takes it off when it's on the rail
       def toggle_tools(*items)
-        open_menu
-        items.each { |item| find("#{MENU} .dock-rail-tools__item.--#{item}").click }
-        close_menu
-      end
-
-      def open_menu
-        find("#{RAIL} .dock-rail__add").click
+        tools.open
+        items.each { |item| tools.select(item) }
+        tools.close
         self
       end
 
-      def close_menu
-        find("#{RAIL} .dock-rail__add.-expanded").click
-        has_no_css?(MENU)
+      def open_menu
+        tools.open
         self
       end
 
       def has_tool_offered?(item)
-        has_css?("#{MENU} .dock-rail-tools__item.--#{item}")
+        has_css?(option(item))
       end
 
       def has_no_tool_offered?(item)
-        has_css?(MENU) && has_no_css?("#{MENU} .dock-rail-tools__item.--#{item}")
+        has_css?("#{TOOLS} [role='option']") && has_no_css?(option(item))
       end
 
       def open(item)
@@ -68,6 +63,16 @@ module PageObjects
 
       def has_bookmark?(bookmark)
         has_css?(".bookmarks-column .bookmark-list-item", text: bookmark.bookmarkable.topic.title)
+      end
+
+      private
+
+      def tools
+        PageObjects::Components::UiKit::DSelect.by_identifier("dock-rail-tools")
+      end
+
+      def option(item)
+        "#{TOOLS} [role='option'][data-value='#{item}']"
       end
     end
   end
