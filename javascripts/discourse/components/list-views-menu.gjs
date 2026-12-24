@@ -10,9 +10,22 @@ import lazyHash from "discourse/helpers/lazy-hash";
 import { filterTypeForMode } from "discourse/lib/filter-mode";
 import { eq } from "discourse/truth-helpers";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
+import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
 const NEW = "new";
+
+const SubsetLinks = <template>
+  {{#each @subsets as |subset|}}
+    <li class="list-views-menu__subset">
+      <a
+        class={{if subset.active "active"}}
+        href={{subset.href}}
+        aria-current={{if subset.active "page"}}
+      >{{subset.label}}</a>
+    </li>
+  {{/each}}
+</template>;
 
 /**
  * @component ListViewsMenu
@@ -25,6 +38,8 @@ const NEW = "new";
  * @param {Category} [category]
  * @param {Tag} [tag]
  * @param {boolean} [noSubcategories]
+ * @param {boolean} [subsetsOnly] - Only New's subsets, where the views are
+ *   somewhere else
  */
 export default class ListViewsMenu extends Component {
   @service currentUser;
@@ -41,6 +56,13 @@ export default class ListViewsMenu extends Component {
       navItems.find((item) => item.active === true) ||
       navItems.find((item) => item.filterType === filterType) ||
       navItems[0]
+    );
+  }
+
+  get triggerClass() {
+    return dConcatClass(
+      "list-views-menu__trigger",
+      this.args.subsetsOnly ? "--subsets" : null
     );
   }
 
@@ -144,16 +166,27 @@ export default class ListViewsMenu extends Component {
       @identifier="list-views-menu"
       @onRegisterApi={{this.onRegisterApi}}
       @placement="bottom-start"
-      @triggerClass="list-views-menu__trigger"
+      @triggerClass={{this.triggerClass}}
     >
       <:trigger>
-        <span class="list-views-menu__label">
-          {{this.selectedNavItem.displayName}}
-        </span>
-        {{#if this.currentSubsetLabel}}
-          <span class="list-views-menu__subset-label">
-            {{this.currentSubsetLabel}}
+        {{#if @subsetsOnly}}
+          <span class="list-views-menu__label">
+            {{if
+              this.currentSubsetLabel
+              this.currentSubsetLabel
+              (i18n (themePrefix "list_views_menu.all_new"))
+            }}
           </span>
+          {{dIcon "angle-down"}}
+        {{else}}
+          <span class="list-views-menu__label">
+            {{this.selectedNavItem.displayName}}
+          </span>
+          {{#if this.currentSubsetLabel}}
+            <span class="list-views-menu__subset-label">
+              {{this.currentSubsetLabel}}
+            </span>
+          {{/if}}
         {{/if}}
       </:trigger>
 
@@ -161,45 +194,41 @@ export default class ListViewsMenu extends Component {
         {{! Links navigate on their own; any click inside closes the menu }}
         {{! template-lint-disable no-invalid-interactive }}
         <ul class="list-views-menu__items" {{on "click" this.close}}>
-          {{#each @navItems as |navItem|}}
-            <NavigationItem
-              class={{dConcatClass
-                "list-views-menu__item"
-                (concat "nav-item_" navItem.name)
-              }}
-              @category={{@category}}
-              @content={{navItem}}
-              @filterMode={{@filterMode}}
-            />
+          {{#if @subsetsOnly}}
+            <SubsetLinks @subsets={{this.subsets}} />
+          {{else}}
+            {{#each @navItems as |navItem|}}
+              <NavigationItem
+                class={{dConcatClass
+                  "list-views-menu__item"
+                  (concat "nav-item_" navItem.name)
+                }}
+                @category={{@category}}
+                @content={{navItem}}
+                @filterMode={{@filterMode}}
+              />
 
-            {{#if (eq navItem.name "new")}}
-              {{#if this.showSubsets}}
-                <li class="list-views-menu__subsets">
-                  <ul>
-                    {{#each this.subsets as |subset|}}
-                      <li class="list-views-menu__subset">
-                        <a
-                          class={{if subset.active "active"}}
-                          href={{subset.href}}
-                          aria-current={{if subset.active "page"}}
-                        >{{subset.label}}</a>
-                      </li>
-                    {{/each}}
-                  </ul>
-                </li>
+              {{#if (eq navItem.name "new")}}
+                {{#if this.showSubsets}}
+                  <li class="list-views-menu__subsets">
+                    <ul>
+                      <SubsetLinks @subsets={{this.subsets}} />
+                    </ul>
+                  </li>
+                {{/if}}
               {{/if}}
-            {{/if}}
-          {{/each}}
+            {{/each}}
 
-          <PluginOutlet
-            @connectorTagName="li"
-            @name="extra-nav-item"
-            @outletArgs={{lazyHash
-              category=@category
-              tag=@tag
-              filterMode=@filterMode
-            }}
-          />
+            <PluginOutlet
+              @connectorTagName="li"
+              @name="extra-nav-item"
+              @outletArgs={{lazyHash
+                category=@category
+                tag=@tag
+                filterMode=@filterMode
+              }}
+            />
+          {{/if}}
         </ul>
       </:content>
     </DMenu>

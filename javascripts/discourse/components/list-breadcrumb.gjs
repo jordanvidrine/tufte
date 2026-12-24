@@ -73,9 +73,10 @@ export default class ListBreadcrumb extends Component {
     return !!this.#filterType && !this.#additionalTags;
   }
 
-  // Core's mobile tab bar carries the list's views itself.
+  // Core's mobile tab bar carries the list's views itself, but not New's
+  // subsets.
   get showViewsMenu() {
-    return !this.mobileTabBar.enabled;
+    return !this.mobileTabBar.enabled || this.#hasSubsets;
   }
 
   get category() {
@@ -142,6 +143,12 @@ export default class ListBreadcrumb extends Component {
       : this.#attributes?.filterType;
   }
 
+  get #hasSubsets() {
+    return (
+      this.#filterType === "new" && !!this.currentUser?.unified_new_enabled
+    );
+  }
+
   get #isCategoriesRoute() {
     return this.router.currentRouteName === "discovery.categories";
   }
@@ -164,6 +171,7 @@ export default class ListBreadcrumb extends Component {
                 @filterMode={{this.filterMode}}
                 @navItems={{this.navItems}}
                 @noSubcategories={{this.noSubcategories}}
+                @subsetsOnly={{this.mobileTabBar.enabled}}
                 @tag={{this.tag}}
               />
             {{/if}}

@@ -265,6 +265,15 @@
       flex-basis: 100%;
       flex-wrap: wrap;
     }
+
+    // New's subsets alone follow the filters, on their line while they fit
+    .list-views-menu__trigger.--subsets {
+      order: 0;
+    }
+
+    .list-filters:has(~ .--subsets) {
+      flex-basis: auto;
+    }
   }
 }
 
@@ -314,6 +323,12 @@
     border: 0;
     background: var(--rule);
     color: var(--primary);
+  }
+
+  &.--subsets .d-icon {
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: 0.625rem;
   }
 }
 
