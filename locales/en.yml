@@ -10,6 +10,8 @@ en:
     new_topic: "New topic"
   list_filters:
     clear: "Remove filter"
+  list_views_menu:
+    all_new: "All new"
   topic_breadcrumb:
     jump_end: "Jump to the last post"
     messages: "Messages"

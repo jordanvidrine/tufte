@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+module PageObjects
+  module Components
+    class TufteListBar < PageObjects::Components::Base
+      TRIGGER = ".topic-breadcrumb.--list .list-views-menu__trigger"
+      SUBSET = ".list-views-menu__subset"
+
+      def pick_subset(name)
+        find(TRIGGER).click
+        find("#{SUBSET} a", text: name).click
+        self
+      end
+
+      def open_views
+        find(TRIGGER).click
+        self
+      end
+
+      def has_view?(name)
+        has_css?(TRIGGER, text: name)
+      end
+
+      def has_no_views_menu?
+        has_css?(".topic-breadcrumb.--list") && has_no_css?(TRIGGER)
+      end
+
+      def has_choice?(name)
+        has_css?(".list-views-menu__items a", text: name)
+      end
+    end
+  end
+end
