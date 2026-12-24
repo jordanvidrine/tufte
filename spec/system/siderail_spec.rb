@@ -40,6 +40,26 @@ RSpec.describe "Siderail" do
     expect(siderail).to have_no_sidebar_section("live-rooms-chat")
   end
 
+  it "shows My threads in the sidebar only in chat's place" do
+    skip("needs the chat plugin") if !defined?(::Chat)
+
+    SiteSetting.chat_enabled = true
+    SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:everyone]
+    channel = Fabricate(:chat_channel, threading_enabled: true)
+    channel.add(admin)
+    thread = Fabricate(:chat_thread, channel:, original_message_user: admin)
+    reply = Fabricate(:chat_message, chat_channel: channel, thread:, user: admin)
+    thread.update!(last_message: reply, replies_count: 1)
+    thread.add(admin)
+
+    visit("/chat/browse/open")
+    expect(siderail).to have_sidebar_section("user-threads")
+
+    visit("/latest")
+    expect(siderail).to have_sidebar_section("categories")
+    expect(siderail).to have_no_sidebar_section("user-threads")
+  end
+
   it "keeps the section for a user who can create a room but has none to go to" do
     Live::Room.destroy_all
     Fabricate(:live_room, public: false)

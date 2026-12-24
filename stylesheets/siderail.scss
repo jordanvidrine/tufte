@@ -136,8 +136,12 @@ body.has-app-frame.has-siderail {
     display: none;
   }
 
-  // Chat's sections show only in chat's place
-  &:not(.siderail-mode-chat) .sidebar-section[data-section-name^="chat-"] {
+  // Chat's sections show only in chat's place, My threads among them
+  &:not(.siderail-mode-chat)
+    .sidebar-section:is(
+      [data-section-name^="chat-"],
+      [data-section-name="user-threads"]
+    ) {
     display: none;
   }
 
