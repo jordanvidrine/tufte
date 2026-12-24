@@ -1,0 +1,17 @@
+// A new look spreads from its button, or shrinks back into it (look.js)
+html.look-travel {
+  &::view-transition-group(root),
+  &::view-transition-image-pair(root) {
+    animation: none;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  &.--leaving::view-transition-old(root) {
+    z-index: 1;
+  }
+}

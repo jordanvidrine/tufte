@@ -3,16 +3,17 @@ import { action } from "@ember/object";
 import { apiInitializer } from "discourse/lib/api";
 import { wantsNewWindow } from "discourse/lib/intercept-click";
 import ActivityDock from "../components/activity-dock";
-import AlienScene from "../components/alien-scene";
 import ChatDock from "../components/chat-dock";
 import ChatHeaderSearch from "../components/chat-header-search";
 import ChatSidebarButton from "../components/chat-sidebar-button";
+import Christmas from "../components/christmas";
 import ComposerDock from "../components/composer-dock";
 import ComposerDockToggle from "../components/composer-dock-toggle";
 import DockAnimation from "../components/dock-animation";
 import DockClaims from "../components/dock-claims";
 import DockRail from "../components/dock-rail";
 import FrameGutters from "../components/frame-gutters";
+import Hearth from "../components/hearth";
 import HiddenHeader from "../components/hidden-header";
 import ListBreadcrumb from "../components/list-breadcrumb";
 import ListNavOffset from "../components/list-nav-offset";
@@ -292,6 +293,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("topic-above-posts", TopicBreadcrumb);
 
   api.renderInOutlet("after-sidebar-sections", SidebarAddSection);
+  api.renderInOutlet("after-sidebar-sections", Hearth);
   api.renderInOutlet("after-sidebar-sections", UserPanel);
   api.renderInOutlet("before-sidebar-sections", SidebarHeader);
   api.renderInOutlet("discovery-navigation-bar-above", ListNavOffset);
@@ -302,7 +304,7 @@ export default apiInitializer((api) => {
   api.renderInOutlet("topic-list-tags-wrapper", TopicTags);
   api.renderInOutlet("bookmark-list-tags-wrapper", TopicTags);
   api.renderInOutlet("below-site-header", HiddenHeader);
-  api.renderInOutlet("below-site-header", AlienScene);
+  api.renderInOutlet("below-site-header", Christmas);
   api.renderInOutlet("below-site-header", ComposerDock);
   api.renderInOutlet("before-composer-toggles", ComposerDockToggle);
   api.renderInOutlet("below-site-header", ChatDock);

@@ -1,0 +1,87 @@
+// Christmas mode's fire
+// Block: .hearth (hearth.gjs)
+.hearth {
+  position: relative;
+  flex: none;
+
+  // Its glow on the sidebar over it
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 7rem;
+    background: radial-gradient(
+      ellipse 75% 100% at 50% 100%,
+      rgb(255 150 50 / 30%),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  &__scene {
+    position: relative;
+
+    // As high as it's drawn (hearth-scene.js)
+    height: 150px;
+    overflow: hidden;
+
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+    }
+  }
+
+  // Over the radio, placed as it's drawn (hearth.gjs)
+  &__radio {
+    position: absolute;
+    padding: 0;
+    border-radius: var(--d-border-radius);
+    cursor: pointer;
+
+    &:hover {
+      background: rgb(255 200 110 / 16%);
+    }
+
+    &:focus-visible,
+    &.--over {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  }
+
+  &__sound.btn {
+    position: absolute;
+    bottom: 0.25rem;
+    left: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--d-border-radius);
+    background: rgb(30 12 8 / 70%);
+    opacity: 0;
+
+    .d-icon {
+      color: #fff1d6;
+      font-size: 0.875rem;
+    }
+
+    &:hover .d-icon,
+    &:focus-visible .d-icon {
+      color: #fff;
+    }
+
+    &:focus-visible,
+    &.--muted {
+      opacity: 1;
+    }
+  }
+
+  &:hover &__sound.btn {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    &__sound.btn {
+      opacity: 1;
+    }
+  }
+}

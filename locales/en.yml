@@ -35,11 +35,18 @@ en:
     ai: "AI bot"
     messages: "Messages"
     admin: "Admin"
-    alien_on: "Take me to your leader"
-    alien_off: "Return to Earth"
+    christmas_on: "Merry Christmas"
+    christmas_off: "Pack Christmas away"
     with_count:
       one: "%{place}, %{count} new"
       other: "%{place}, %{count} new"
+  hearth:
+    label: "A fireplace with stockings on the mantel, and a radio beside it"
+    radio_on: "Turn on the radio, or drop a song on it to play your own"
+    radio_off: "Turn off the radio"
+    not_a_song: "The radio only plays audio files"
+    mute: "Mute the fire"
+    unmute: "Hear the fire"
   notifications_bell:
     with_count:
       one: "Notifications, %{count} new"

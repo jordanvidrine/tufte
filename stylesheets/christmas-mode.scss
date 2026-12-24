@@ -1,0 +1,159 @@
+// Christmas mode
+// Block: .christmas (christmas.gjs), .siderail__christmas (christmas-button.gjs)
+//
+// A palette of its own over whichever is in use, by the root's class, in
+// light and dark: the rest of the theme mixes its colours from these
+// (simple-palette.scss). Behind the app frame's cards is wrapping paper.
+
+// Candy stripes, close in colour for the rails' icons to be clear on them
+$wrapping-paper: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M0 14L14 0h14L0 28zM14 28L28 14v14z' fill='%23000' opacity='.13'/%3E%3Cpath d='M-1 8l9-9M6 29L29 6' stroke='%23fff1d6' opacity='.2'/%3E%3C/svg%3E";
+
+html.christmas-mode {
+  --christmas-red: light-dark(#a9232b, #a82a31);
+  --christmas-cream: #fff1d6;
+  --christmas-gold: #d9a441;
+  --primary: light-dark(#3b1f16, #f6e8d2);
+  --secondary: light-dark(#fff9ec, #231311);
+  --tertiary: light-dark(#1b6a42, #8fcf9f);
+  --quaternary: light-dark(#a9232b, #ef8078);
+  --header_background: var(--secondary);
+  --header_primary: var(--primary);
+  --highlight: light-dark(#f0c766, #8a6420);
+  --danger: light-dark(#b5301f, #f58070);
+  --success: light-dark(#2c7a4b, #7cc793);
+  --love: light-dark(#b3202a, #f0736f);
+  --d-selected: light-dark(#f5e2c0, #40241f);
+  --d-hover: light-dark(#fbf0da, #301b18);
+
+  // Another palette's shares may be for less contrast (ink-contrast.scss)
+  --ink-faint-mix: 64%;
+  --ink-muted-mix: 78%;
+  --accent-ink-mix: 0%;
+  --paper-under: light-dark(#a9232b, #571318);
+  --app-frame-border-color: light-dark(#cf9a3c, #94692a);
+  --d-button-primary-bg-color: var(--christmas-red);
+  --d-button-primary-bg-color--hover: light-dark(#8a1a21, #c0383f);
+  --d-button-primary-text-color: var(--christmas-cream);
+  --d-button-primary-icon-color: var(--christmas-cream);
+  --d-button-primary-text-color--hover: var(--christmas-cream);
+  --d-button-primary-icon-color--hover: var(--christmas-cream);
+
+  ::selection {
+    background: var(--christmas-red);
+    color: var(--christmas-cream);
+  }
+}
+
+// Fixed to the window wherever it shows, so its pieces line up. The first
+// layer darkens it by night.
+@mixin wrapping-paper {
+  background:
+    linear-gradient(light-dark(transparent, rgb(38 6 10 / 58%)) 0 100%),
+    url("#{$wrapping-paper}") var(--christmas-red);
+  background-attachment: fixed;
+  background-size:
+    auto,
+    1.75rem 1.75rem;
+}
+
+html.christmas-mode:has(> body.has-app-frame) {
+  @include wrapping-paper;
+}
+
+html.christmas-mode body.has-app-frame {
+  background: none;
+
+  // The card's sticky edges fill only its corners: the paper's own strips
+  // hide what scrolls past them (christmas.gjs)
+  #main-outlet-wrapper::before {
+    clip-path: inset(0 0 1px);
+  }
+
+  #main-outlet-wrapper::after {
+    clip-path: inset(1px 0 0);
+  }
+
+  #main-outlet,
+  .sidebar-wrapper,
+  .topic-split__list,
+  .activity-dock,
+  .chat-drawer-container {
+    box-shadow: 0 1px 6px rgb(40 0 0 / 35%);
+  }
+
+  .dock-rail {
+    @include wrapping-paper;
+  }
+
+  .siderail__item:not(.is-active),
+  .dock-rail .dock-rail__add.d-select {
+    .d-icon {
+      color: var(--christmas-cream);
+    }
+
+    &:hover .d-icon,
+    &:focus-visible .d-icon {
+      color: #fff;
+    }
+  }
+
+  .dock-rail .dock-rail__add.d-select {
+    border-color: rgb(255 241 214 / 60%);
+  }
+}
+
+.christmas {
+  &__paper {
+    @include wrapping-paper;
+    position: fixed;
+    inset-inline: 0;
+    z-index: z("timeline") + 1;
+    height: var(--app-frame-gap);
+    pointer-events: none;
+
+    &.--top {
+      top: 0;
+    }
+
+    &.--bottom {
+      bottom: 0;
+    }
+  }
+
+  // Placed over the content card (string-lights.js), under menus
+  &__lights {
+    position: fixed;
+    top: calc(var(--app-frame-gap) + var(--app-frame-border-width));
+    z-index: z("timeline") + 2;
+    height: calc(
+      100% - 2 * (var(--app-frame-gap) + var(--app-frame-border-width))
+    );
+    border-radius: var(--app-frame-radius);
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+}
+
+.siderail .siderail__christmas.btn {
+  .emoji {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover .emoji {
+      animation: christmas-sway 0.5s ease-in-out infinite alternate;
+      transform-origin: 50% 100%;
+    }
+  }
+}
+
+@keyframes christmas-sway {
+  from {
+    rotate: -8deg;
+  }
+
+  to {
+    rotate: 8deg;
+  }
+}

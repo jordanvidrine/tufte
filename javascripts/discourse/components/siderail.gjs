@@ -12,7 +12,7 @@ import { and, eq, gte } from "discourse/truth-helpers";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import AlienButton from "./alien-button";
+import ChristmasButton from "./christmas-button";
 
 /**
  * @component Siderail
@@ -149,7 +149,9 @@ export default class Siderail extends Component {
             {{/if}}
           </a>
         {{/each}}
-        <AlienButton />
+        <div class="siderail__foot">
+          <ChristmasButton />
+        </div>
       </nav>
     {{/if}}
   </template>

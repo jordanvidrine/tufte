@@ -2,56 +2,59 @@ import { tracked } from "@glimmer/tracking";
 import { later } from "@ember/runloop";
 import Service, { service } from "@ember/service";
 
-const KEY = "tufte_alien_mode";
+const KEY = "tufte_look";
 const TRAVEL_MS = 1100;
 
 /**
- * An easter egg: the alien at the siderail's foot (alien-button.gjs) turns the
- * site into its ship, and back. The colours are in alien-mode.scss, and the
- * scene behind the cards in alien-scene.gjs. Kept per browser.
+ * The look the site wears over its own, put on from the siderail's foot:
+ * Christmas (christmas.gjs), or none. Kept per browser.
  */
-export default class AlienMode extends Service {
+export default class Look extends Service {
   @service keyValueStore;
   @service siderail;
 
-  @tracked on = this.keyValueStore.get(KEY) === "true";
+  /** @type {"christmas" | null} */
+  @tracked current = this.keyValueStore.get(KEY) || null;
 
   #travelling = false;
 
-  /** Whether it shows: only along with the siderail, which has the way back. */
+  /** The one that shows: only along with the siderail, which has the way back. */
   get active() {
-    return this.on && this.siderail.active;
+    return this.siderail.active ? this.current : null;
   }
 
   /**
-   * Turns it on or off, spreading from an element, or shrinking back into it.
+   * Puts a look on, spreading from an element, or takes it off, shrinking back
+   * into it.
    *
+   * @param {"christmas"} name
    * @param {Element} origin
    */
-  async toggle(origin) {
+  async toggle(name, origin) {
     if (this.#travelling) {
       return;
     }
+    const leaving = this.current === name;
+    const next = leaving ? null : name;
     if (
       !document.startViewTransition ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      this.#flip();
+      this.#wear(next);
       return;
     }
 
     const root = document.documentElement;
-    const leaving = this.on;
     const { x, y, width, height } = origin.getBoundingClientRect();
     const at = `${x + width / 2}px ${y + height / 2}px`;
     const reach = Math.hypot(window.innerWidth, window.innerHeight);
     const circles = [`circle(0px at ${at})`, `circle(${reach}px at ${at})`];
 
     this.#travelling = true;
-    root.classList.add("alien-travel", leaving ? "--leaving" : "--arriving");
+    root.classList.add("look-travel", leaving ? "--leaving" : "--arriving");
     try {
       const transition = document.startViewTransition(async () => {
-        this.#flip();
+        this.#wear(next);
         // The scene renders and draws its first frame. Not an animation
         // frame: none come while the page is held for the transition.
         await new Promise((resolve) => later(resolve, 60));
@@ -71,12 +74,12 @@ export default class AlienMode extends Service {
       // Skipped, as when the tab is hidden: the mode has changed all the same
     } finally {
       this.#travelling = false;
-      root.classList.remove("alien-travel", "--leaving", "--arriving");
+      root.classList.remove("look-travel", "--leaving", "--arriving");
     }
   }
 
-  #flip() {
-    this.on = !this.on;
-    this.keyValueStore.set({ key: KEY, value: String(this.on) });
+  #wear(name) {
+    this.current = name;
+    this.keyValueStore.set({ key: KEY, value: name ?? "" });
   }
 }

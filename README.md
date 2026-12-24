@@ -24,8 +24,8 @@ edges, and a column beside the content for whatever you're working on.
   in place of core's.
 - **Lists** show compact rows, with a bar of filters for categories, tags and
   views.
-- **An alien** at the siderail's foot, who has something to say, and a ship to
-  show you.
+- **A Christmas tree** at the siderail's foot, for the season: wrapping
+  paper, string lights, and a fire with a radio beside it.
 
 ## Supported setup
 
@@ -50,7 +50,8 @@ Per browser, through core's key-value store:
 | `tufte_topic_split`        | Whether a topic opens beside its list    |
 | `tufte_siderail_last_chat` | The chat channel to return to            |
 | `tufte_page_bar_names`     | Names of sidebar pages, for the page bar |
-| `tufte_alien_mode`         | Whether alien mode is on                 |
+| `tufte_look`               | Whether Christmas mode is on             |
+| `tufte_hearth_muted`       | Whether the fire is silent               |
 
 ## How it's built
 
@@ -63,9 +64,11 @@ Per browser, through core's key-value store:
   resolves the boards plugin's modules together, or nothing.
 - **The topic beside its list** is `services/topic-split.js`, with the list's
   state in `services/topics-column.js`.
-- **Alien mode** is `services/alien-mode.js`, with its colours in
-  `stylesheets/alien-mode.scss` and its scene, a WebGL shader, in
-  `lib/alien-scene.js`.
+- **Christmas** is `components/christmas.gjs`, switched on and off by
+  `services/look.js`. Its fire is `components/hearth.gjs`, drawn by
+  `lib/hearth-scene.js` and heard through `lib/fire-sound.js`. The radio beside
+  it (`lib/radio.js`) plays carols out of copyright, or an audio file dropped
+  on it, which stays in the browser (IndexedDB, `tufte-radio`).
 - Layout custom properties are listed atop `stylesheets/app-frame.scss`, by
   the file that sets them.
 
