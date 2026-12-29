@@ -355,8 +355,10 @@
 @container topic-breadcrumb (width < 56rem) {
   .topic-breadcrumb {
     &__segment.--category {
-      flex-shrink: 4;
-      min-width: 2.5em;
+      // Grows from the basis with the room the title leaves, up to its name:
+      // a `min-width` would leave a gap after shorter names
+      flex: 1 0 4em;
+      max-width: max-content;
       overflow: hidden;
 
       .badge-category__wrapper,

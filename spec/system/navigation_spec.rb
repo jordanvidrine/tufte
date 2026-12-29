@@ -2,6 +2,7 @@
 
 require_relative "page_objects/components/tufte_sidebar"
 require_relative "page_objects/components/tufte_timeline"
+require_relative "page_objects/components/tufte_topic_bar"
 
 RSpec.describe "Navigation in the app frame" do
   fab!(:user) { Fabricate(:user, refresh_auto_groups: true) }
@@ -65,6 +66,20 @@ RSpec.describe "Navigation in the app frame" do
 
     expect(page).to have_css(".topic-breadcrumb__title", text: "A title saved from the keyboard")
     expect(topic.reload.title).to eq("A title saved from the keyboard")
+  end
+
+  it "fits a short category name exactly beside a long title", mobile: true do
+    parent = Fabricate(:category)
+    category = Fabricate(:category, name: "AI", parent_category: parent)
+    topic.update!(
+      category: category,
+      title: "A title much too long to fit in the bar on a phone " * 2,
+    )
+    visit(topic.relative_url)
+
+    expect(PageObjects::Components::TufteTopicBar.new.space_after_category_name).to be_within(1).of(
+      0,
+    )
   end
 
   it "shows a list's path and views in the list bar alone" do
