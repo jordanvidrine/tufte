@@ -26,7 +26,7 @@ module PageObjects
       end
 
       def has_choice?(name)
-        has_css?(".list-views-menu__items a", text: name)
+        has_css?(".list-views-menu-content a", text: name)
       end
     end
   end

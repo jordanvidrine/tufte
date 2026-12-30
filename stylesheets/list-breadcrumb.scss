@@ -342,66 +342,7 @@
   }
 }
 
-.list-views-menu-content .list-views-menu__items {
-  display: flex;
-  flex-direction: column;
-  min-width: 11rem;
-  margin: 0;
-  padding: var(--space-1);
-  list-style: none;
-
-  li {
-    margin: 0;
-  }
-
-  // Links in the list bar; buttons in the topic list column's copy
-  // (topics-column-views.gjs)
-  a,
-  .list-views-menu__choice {
-    display: block;
-    width: 100%;
-    border: 0;
-    background: none;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--d-border-radius);
-    color: var(--primary);
-
-    &:hover,
-    &:focus-visible {
-      background: var(--d-hover);
-    }
-
-    &.active {
-      background: var(--d-selected);
-      color: var(--d-selected-text-color);
-      font-weight: 600;
-    }
-  }
-}
-
-// Under New, its subsets carry the highlight
-.list-views-menu__item:has(+ .list-views-menu__subsets)
-  :is(a, .list-views-menu__choice).active {
-  background: transparent;
-}
-
-.list-views-menu__subsets ul {
-  margin: 0 0 var(--space-1);
-  padding: 0;
+// New's subsets, indented under it
+.list-views-menu__subset {
   padding-inline-start: var(--space-3);
-  list-style: none;
-
-  a,
-  .list-views-menu__choice {
-    color: var(--primary-medium);
-    font-size: var(--font-down-1);
-
-    &.active {
-      background: transparent;
-      color: var(--primary);
-    }
-  }
 }

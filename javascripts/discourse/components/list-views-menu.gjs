@@ -8,7 +8,9 @@ import PluginOutlet from "discourse/components/plugin-outlet";
 import DMenu from "discourse/float-kit/components/d-menu";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { filterTypeForMode } from "discourse/lib/filter-mode";
-import { eq } from "discourse/truth-helpers";
+import { and, eq, not } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
+import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
@@ -17,15 +19,33 @@ const NEW = "new";
 
 const SubsetLinks = <template>
   {{#each @subsets as |subset|}}
-    <li class="list-views-menu__subset">
-      <a
-        class={{if subset.active "active"}}
-        href={{subset.href}}
+    <@item class="list-views-menu__subset">
+      <DButton
         aria-current={{if subset.active "page"}}
-      >{{subset.label}}</a>
-    </li>
+        class={{if subset.active "-selected"}}
+        @href={{subset.href}}
+        @translatedLabel={{subset.label}}
+      />
+    </@item>
   {{/each}}
 </template>;
+
+// Core's nav item as a row of a menu. Where its subsets are listed under it,
+// they carry the highlight.
+class ViewLink extends NavigationItem {
+  <template>
+    {{#unless this.isHidden}}
+      <@item title={{@content.title}} ...attributes>
+        <DButton
+          aria-current={{if this.active "page"}}
+          class={{if (and this.active (not @hasSubsets)) "-selected"}}
+          @href={{this.hrefLink}}
+          @translatedLabel={{@content.displayName}}
+        />
+      </@item>
+    {{/unless}}
+  </template>
+}
 
 /**
  * @component ListViewsMenu
@@ -192,31 +212,29 @@ export default class ListViewsMenu extends Component {
 
       <:content>
         {{! Links navigate on their own; any click inside closes the menu }}
-        {{! template-lint-disable no-invalid-interactive }}
-        <ul class="list-views-menu__items" {{on "click" this.close}}>
+        <DDropdownMenu {{on "click" this.close}} as |dropdown|>
           {{#if @subsetsOnly}}
-            <SubsetLinks @subsets={{this.subsets}} />
+            <SubsetLinks @item={{dropdown.item}} @subsets={{this.subsets}} />
           {{else}}
             {{#each @navItems as |navItem|}}
-              <NavigationItem
-                class={{dConcatClass
-                  "list-views-menu__item"
-                  (concat "nav-item_" navItem.name)
-                }}
-                @category={{@category}}
-                @content={{navItem}}
-                @filterMode={{@filterMode}}
-              />
-
-              {{#if (eq navItem.name "new")}}
-                {{#if this.showSubsets}}
-                  <li class="list-views-menu__subsets">
-                    <ul>
-                      <SubsetLinks @subsets={{this.subsets}} />
-                    </ul>
-                  </li>
+              {{#let
+                (and (eq navItem.name "new") this.showSubsets)
+                as |hasSubsets|
+              }}
+                <ViewLink
+                  class={{concat "nav-item_" navItem.name}}
+                  @content={{navItem}}
+                  @filterMode={{@filterMode}}
+                  @hasSubsets={{hasSubsets}}
+                  @item={{dropdown.item}}
+                />
+                {{#if hasSubsets}}
+                  <SubsetLinks
+                    @item={{dropdown.item}}
+                    @subsets={{this.subsets}}
+                  />
                 {{/if}}
-              {{/if}}
+              {{/let}}
             {{/each}}
 
             <PluginOutlet
@@ -229,7 +247,7 @@ export default class ListViewsMenu extends Component {
               }}
             />
           {{/if}}
-        </ul>
+        </DDropdownMenu>
       </:content>
     </DMenu>
   </template>

@@ -1,12 +1,12 @@
 import Component from "@glimmer/component";
 import { fn } from "@ember/helper";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import DMenu from "discourse/float-kit/components/d-menu";
 import NavItem from "discourse/models/nav-item";
-import { and, eq } from "discourse/truth-helpers";
-import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
+import { and, eq, not } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
+import DDropdownMenu from "discourse/ui-kit/d-dropdown-menu";
 import { i18n } from "discourse-i18n";
 
 /**
@@ -122,44 +122,36 @@ export default class TopicsColumnViews extends Component {
         {{/if}}
       </:trigger>
       <:content>
-        <ul class="list-views-menu__items">
+        <DDropdownMenu as |dropdown|>
           {{#each this.views as |item|}}
-            <li class="list-views-menu__item">
-              <button
-                aria-pressed={{if
-                  (eq item.name this.selected.name)
-                  "true"
-                  "false"
-                }}
-                class={{dConcatClass
-                  "list-views-menu__choice"
-                  (if (eq item.name this.selected.name) "active")
-                }}
-                type="button"
-                {{on "click" (fn this.pick item.name)}}
-              >{{item.displayName}}</button>
-            </li>
-            {{#if (and (eq item.name "new") this.showSubsets)}}
-              <li class="list-views-menu__subsets">
-                <ul>
-                  {{#each this.subsets as |subset|}}
-                    <li class="list-views-menu__subset">
-                      <button
-                        aria-pressed={{if subset.active "true" "false"}}
-                        class={{dConcatClass
-                          "list-views-menu__choice"
-                          (if subset.active "active")
-                        }}
-                        type="button"
-                        {{on "click" (fn this.pick "new" subset.key)}}
-                      >{{subset.label}}</button>
-                    </li>
-                  {{/each}}
-                </ul>
-              </li>
-            {{/if}}
+            {{#let
+              (and (eq item.name "new") this.showSubsets)
+              (eq item.name this.selected.name)
+              as |hasSubsets active|
+            }}
+              <dropdown.item>
+                <DButton
+                  class={{if (and active (not hasSubsets)) "-selected"}}
+                  @action={{fn this.pick item.name null}}
+                  @ariaPressed={{active}}
+                  @translatedLabel={{item.displayName}}
+                />
+              </dropdown.item>
+              {{#if hasSubsets}}
+                {{#each this.subsets as |subset|}}
+                  <dropdown.item class="list-views-menu__subset">
+                    <DButton
+                      class={{if subset.active "-selected"}}
+                      @action={{fn this.pick "new" subset.key}}
+                      @ariaPressed={{subset.active}}
+                      @translatedLabel={{subset.label}}
+                    />
+                  </dropdown.item>
+                {{/each}}
+              {{/if}}
+            {{/let}}
           {{/each}}
-        </ul>
+        </DDropdownMenu>
       </:content>
     </DMenu>
   </template>
