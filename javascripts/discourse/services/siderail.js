@@ -95,7 +95,7 @@ export default class Siderail extends Service {
   /**
    * Chat's unread badge, by the user's chat indicator preference, as chat's
    * header icon shows it: a count of mentions and direct messages, or a dot
-   * for other unread messages.
+   * for other unread messages. None while notifications are paused.
    *
    * @returns {{ count: string } | { dot: true } | null}
    */
@@ -103,7 +103,11 @@ export default class Siderail extends Service {
     const tracking = this.chatTrackingStateManager;
     const preference =
       this.currentUser?.user_option?.chat_header_indicator_preference;
-    if (!tracking || preference === "never") {
+    if (
+      !tracking ||
+      preference === "never" ||
+      this.currentUser?.isInDoNotDisturb()
+    ) {
       return null;
     }
 
@@ -120,12 +124,13 @@ export default class Siderail extends Service {
     return preference === "all_new" && hasUnread ? { dot: true } : null;
   }
 
+  // None while notifications are paused.
   // Through `get`: the count updates by `set`, which plain reads don't track
   get unreadMessagesCount() {
-    return (
-      this.currentUser &&
-      get(this.currentUser, "new_personal_messages_notifications_count")
-    );
+    const user = this.currentUser;
+    return user && !user.isInDoNotDisturb()
+      ? get(user, "new_personal_messages_notifications_count")
+      : 0;
   }
 
   get showChat() {

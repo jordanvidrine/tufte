@@ -1,5 +1,5 @@
 import Service from "@ember/service";
-import { render } from "@ember/test-helpers";
+import { render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
@@ -36,5 +36,23 @@ module("Integration | Component | Siderail", function (hooks) {
 
     assert.dom(".siderail").exists("the rail is shown");
     assert.dom('.siderail a[href*="/live/r/"]').doesNotExist("no room link");
+  });
+
+  test("shows no messages count while notifications are paused", async function (assert) {
+    const badge = '.siderail__item[title^="Messages"] .badge-notification';
+    this.currentUser.set("new_personal_messages_notifications_count", 3);
+    await render(<template><Siderail /></template>);
+    assert.dom(badge).hasText("3", "the count is shown");
+
+    this.currentUser.updateDoNotDisturbStatus(moment().add(1, "hour").format());
+    await settled();
+    assert.dom(badge).doesNotExist("no count while paused");
+    assert
+      .dom('.siderail__item[title="Messages"]')
+      .exists("nor in the place's name");
+
+    this.currentUser.updateDoNotDisturbStatus(null);
+    await settled();
+    assert.dom(badge).hasText("3", "the count is back");
   });
 });

@@ -1,6 +1,6 @@
 import { getOwner } from "@ember/owner";
 import Service from "@ember/service";
-import { render } from "@ember/test-helpers";
+import { render, settled } from "@ember/test-helpers";
 import { module, test } from "qunit";
 import sinon from "sinon";
 import DMenus from "discourse/float-kit/components/d-menus";
@@ -18,6 +18,22 @@ module("Integration | Component | DockRail", function (hooks) {
     sinon.stub(this.site, "desktopView").value(true);
     this.site.set("narrowDesktopView", false);
     this.siteSettings.navigation_menu = "sidebar";
+  });
+
+  test("the bell shows no count while notifications are paused", async function (assert) {
+    const badge = ".notifications-bell .badge-notification";
+    this.currentUser.setProperties({
+      new_personal_messages_notifications_count: 0,
+      unseen_reviewable_count: 0,
+      all_unread_notifications_count: 4,
+    });
+    await render(<template><DockRail /></template>);
+    assert.dom(badge).hasText("4", "the count is shown");
+
+    this.currentUser.updateDoNotDisturbStatus(moment().add(1, "hour").format());
+    await settled();
+    assert.dom(".notifications-bell").exists("the bell stays");
+    assert.dom(badge).doesNotExist("no count while paused");
   });
 
   test("offers a draft to a user who can only reply", async function (assert) {

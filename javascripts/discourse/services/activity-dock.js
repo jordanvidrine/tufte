@@ -75,15 +75,18 @@ export default class ActivityDock extends Service {
     return this.available && this.dockBoards.available;
   }
 
-  // The badge core shows on the header avatar, in the same order of priority.
+  // The badge core shows on the header avatar, in the same order of priority,
+  // and as there, none while notifications are paused.
   // Through `get`: the counts update by `set`, which plain reads don't track
   get count() {
     const user = this.currentUser;
+    if (!user || user.isInDoNotDisturb()) {
+      return 0;
+    }
     return (
-      user &&
-      (get(user, "new_personal_messages_notifications_count") ||
-        get(user, "unseen_reviewable_count") ||
-        get(user, "all_unread_notifications_count"))
+      get(user, "new_personal_messages_notifications_count") ||
+      get(user, "unseen_reviewable_count") ||
+      get(user, "all_unread_notifications_count")
     );
   }
 
