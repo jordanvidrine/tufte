@@ -41,11 +41,28 @@
       height: 1.75rem;
     }
 
-    // Core only places the status emoji on the avatar in its own header.
-    .user-status-background {
+    // Core only places the status emoji and the paused notifications icon on
+    // the avatar in its own header.
+    .user-status-background,
+    .do-not-disturb-background {
       position: absolute;
-      inset-inline-end: -3px;
       bottom: -1px;
+    }
+
+    .user-status-background {
+      inset-inline-end: -3px;
+    }
+
+    .do-not-disturb-background {
+      inset-inline-start: -3px;
+      background-color: var(--d-sidebar-background);
+      box-shadow: 0 0 0 2px var(--d-sidebar-background);
+      font-size: 0.75rem;
+
+      // The button's gap between an icon and its label
+      .d-icon {
+        margin: 0;
+      }
     }
   }
 
