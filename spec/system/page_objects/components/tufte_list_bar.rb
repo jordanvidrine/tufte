@@ -39,6 +39,10 @@ module PageObjects
         has_css?(SUBSET, count: 3) && has_no_css?("#{SUBSET}.--nested")
       end
 
+      def has_only_dismiss_button?
+        has_css?("#dismiss-new-top") && has_no_css?("#dismiss-new-bottom")
+      end
+
       def has_choice?(name)
         has_css?(".list-views-menu-content a", text: name)
       end

@@ -299,6 +299,11 @@
   display: none;
 }
 
+// The bar has the dismiss button, so core's second one under the list goes
+#main-outlet:has(.topic-breadcrumb.--list) .dismiss-container-bottom {
+  display: none;
+}
+
 // Views menu
 // Block: .list-views-menu (list-views-menu.gjs)
 .list-views-menu__trigger.btn {

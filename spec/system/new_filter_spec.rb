@@ -52,4 +52,13 @@ RSpec.describe "New's types in the list bar" do
     expect(list_bar).to have_choice("Topics (1)")
     expect(list_bar).to have_indented_subsets
   end
+
+  it "has the only dismiss button on desktop" do
+    # Core repeats the button under lists of more than five topics
+    Fabricate.times(4, :post)
+
+    visit("/new")
+    expect(topic_list).to have_topics(count: 6)
+    expect(list_bar).to have_only_dismiss_button
+  end
 end
