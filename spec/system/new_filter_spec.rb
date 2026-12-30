@@ -24,6 +24,10 @@ RSpec.describe "New's types in the list bar" do
       expect(list_bar).to have_view("All new")
       expect(topic_list).to have_topics(count: 2)
 
+      list_bar.open_views
+      expect(list_bar).to have_no_indented_subsets
+      list_bar.close_views
+
       list_bar.pick_subset("Replies")
       expect(list_bar).to have_view("Replies (1)")
       expect(topic_list).to have_topic(topic_with_reply)
@@ -46,5 +50,6 @@ RSpec.describe "New's types in the list bar" do
     list_bar.open_views
     expect(list_bar).to have_choice("Latest")
     expect(list_bar).to have_choice("Topics (1)")
+    expect(list_bar).to have_indented_subsets
   end
 end

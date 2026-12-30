@@ -1,5 +1,5 @@
 import Component from "@glimmer/component";
-import { concat } from "@ember/helper";
+import { array, concat } from "@ember/helper";
 import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
@@ -19,7 +19,9 @@ const NEW = "new";
 
 const SubsetLinks = <template>
   {{#each @subsets as |subset|}}
-    <@item class="list-views-menu__subset">
+    <@item
+      class={{dConcatClass "list-views-menu__subset" (if @nested "--nested")}}
+    >
       <DButton
         aria-current={{if subset.active "page"}}
         class={{if subset.active "-selected"}}
@@ -183,6 +185,7 @@ export default class ListViewsMenu extends Component {
   <template>
     <DMenu
       @autofocus={{true}}
+      @fallbackPlacements={{array "bottom-end" "top-start" "top-end"}}
       @identifier="list-views-menu"
       @onRegisterApi={{this.onRegisterApi}}
       @placement="bottom-start"
@@ -231,6 +234,7 @@ export default class ListViewsMenu extends Component {
                 {{#if hasSubsets}}
                   <SubsetLinks
                     @item={{dropdown.item}}
+                    @nested={{true}}
                     @subsets={{this.subsets}}
                   />
                 {{/if}}

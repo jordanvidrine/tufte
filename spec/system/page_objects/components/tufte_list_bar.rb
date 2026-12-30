@@ -17,12 +17,26 @@ module PageObjects
         self
       end
 
+      def close_views
+        find(TRIGGER).click
+        has_no_css?(SUBSET)
+        self
+      end
+
       def has_view?(name)
         has_css?(TRIGGER, text: name)
       end
 
       def has_no_views_menu?
         has_css?(".topic-breadcrumb.--list") && has_no_css?(TRIGGER)
+      end
+
+      def has_indented_subsets?
+        has_css?("#{SUBSET}.--nested", count: 3)
+      end
+
+      def has_no_indented_subsets?
+        has_css?(SUBSET, count: 3) && has_no_css?("#{SUBSET}.--nested")
       end
 
       def has_choice?(name)

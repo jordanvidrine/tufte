@@ -139,7 +139,7 @@ export default class TopicsColumnViews extends Component {
               </dropdown.item>
               {{#if hasSubsets}}
                 {{#each this.subsets as |subset|}}
-                  <dropdown.item class="list-views-menu__subset">
+                  <dropdown.item class="list-views-menu__subset --nested">
                     <DButton
                       class={{if subset.active "-selected"}}
                       @action={{fn this.pick "new" subset.key}}
