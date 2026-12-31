@@ -286,6 +286,11 @@ body.has-app-frame:not(
     // Core's offsets for a composer along the bottom of the page
     --composer-height: 0px;
 
+    // As tall as what the iPad's keyboard leaves in view
+    --docked-composer-height: calc(
+      var(--composer-vh, 1dvh) * 100 - 2 * var(--app-frame-gap)
+    );
+
     #main-outlet-wrapper {
       padding-inline-end: calc(
         var(--app-frame-end) + var(--app-frame-gap) + var(--dock-column-width)
@@ -293,12 +298,12 @@ body.has-app-frame:not(
     }
 
     #reply-control:is(.open, .saving):not(.fullscreen) {
-      inset-block: var(--app-frame-gap);
+      inset-block: var(--app-frame-gap) auto;
       inset-inline: auto var(--app-frame-end);
       box-sizing: border-box;
       width: var(--dock-column-width);
       max-width: none;
-      height: auto;
+      height: var(--docked-composer-height);
       min-height: 0;
       max-height: none;
       margin: 0;
@@ -307,6 +312,10 @@ body.has-app-frame:not(
       box-shadow: none;
       pointer-events: auto;
       transition: none;
+
+      // On iPad core shifts it up by its height. Above the viewport, core
+      // would keep scrolling the page to bring it back.
+      transform: none;
 
       .grippie {
         display: none;
@@ -323,7 +332,7 @@ body.has-app-frame:not(
     &.has-docked-composer-saving #reply-control.saving:not(.fullscreen) {
       flex-direction: column;
       align-items: stretch;
-      height: auto !important;
+      height: var(--docked-composer-height) !important;
       background: var(--secondary);
       color: var(--primary);
 

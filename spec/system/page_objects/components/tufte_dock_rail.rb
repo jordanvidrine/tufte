@@ -37,6 +37,26 @@ module PageObjects
         self
       end
 
+      # What core sets on iPad, where the keyboard leaves this much in view
+      def emulate_ipad(visible_height:)
+        page.execute_script(<<~JS, visible_height)
+          const root = document.documentElement;
+          root.classList.add("ipados-device");
+          root.style.setProperty("--composer-vh", `${arguments[0] / 100}px`);
+        JS
+        self
+      end
+
+      def has_docked_composer_within?(height)
+        has_css?("body.has-docked-composer #reply-control.open") do |card|
+          top, bottom =
+            card.evaluate_script(
+              "(({ top, bottom }) => [top, bottom])(this.getBoundingClientRect())",
+            )
+          top >= 0 && bottom > top && bottom <= height
+        end
+      end
+
       def has_item?(item)
         has_css?("#{RAIL} .dock-rail__item.--#{item}")
       end

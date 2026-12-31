@@ -49,6 +49,15 @@ RSpec.describe "Dock rail" do
     expect(composer).to have_content("A reply worth keeping for later")
   end
 
+  it "keeps the docked composer in view on iPad, above its keyboard" do
+    topic_page.visit_topic(post.topic)
+    rail.emulate_ipad(visible_height: 500)
+    topic_page.click_reply_button
+
+    expect(composer).to be_opened
+    expect(rail).to have_docked_composer_within(500)
+  end
+
   it "offers bookmarks before the first one, and shows it once made" do
     visit("/latest")
     rail.toggle_tools(:bookmarks)
